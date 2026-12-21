@@ -34,6 +34,8 @@ def test_package_is_404_then_409_while_generating_then_served(client: TestClient
     run_id = client.post("/v1/runs", json={"concept": "orbit"}).json()["run_id"]
     set_run(client, run_id, status="running", concept_id=concept_id)
     assert error(client.get(url)) == (409, "not_ready")
+    # The run creates depth 1 only, so nobody should wait for depth 2.
+    assert error(client.get(f"/v1/concepts/{concept_id}/packages/2")) == (404, "not_found")
 
     add_package(client, concept_id)
     response = client.get(url)

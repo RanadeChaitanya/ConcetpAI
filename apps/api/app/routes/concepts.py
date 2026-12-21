@@ -51,8 +51,12 @@ def latest_package(session: Session, concept_id: UUID, depth: int) -> Package:
     )
     if package:
         return package
-    # One run creates every depth, so any active run for the concept will deliver this one.
-    generating = exists().where(Run.concept_id == concept_id, Run.status.in_(ACTIVE))
+    # A run creates only the depth it was asked for (docs/DECISIONS.md).
+    generating = exists().where(
+        Run.concept_id == concept_id,
+        Run.status.in_(ACTIVE),
+        Run.request_json["depth"].as_integer() == depth,
+    )
     if session.scalar(select(generating)):
         raise ApiFailure(409, ApiErrorBody(code="not_ready", message="Still generating."))
     raise not_found()
