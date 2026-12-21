@@ -1,6 +1,7 @@
 """Section 12.1, row by row, against real Redis. Per-run rows belong to Phase 3."""
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 
 import pytest
 import redis
@@ -8,7 +9,7 @@ from app import rate_limit
 from app.deps import sha256
 from app.rate_limit import HOUR, Limit, RateLimiter
 
-from tests.conftest import ClientFactory, pass_time
+from tests.conftest import ClientFactory, assert_exact
 from tests.unit.test_settings import load
 
 
@@ -25,31 +26,32 @@ def test_limit_is_atomic_under_concurrency(limiter: RateLimiter) -> None:
     assert sum(decision.allowed for decision in decisions) == 5
 
 
-def test_limits_are_exact_in_any_rolling_window(
-    limiter: RateLimiter, redis_client: redis.Redis
-) -> None:
+def test_limits_are_exact_in_any_rolling_window(limiter: RateLimiter) -> None:
     ip_runs, learner_hour, learner_day = limiter.new_run("ip", "learner")
-    limits = {
-        "ip_runs": (ip_runs, 20, HOUR),
-        "learner_runs_hour": (learner_hour, 5, HOUR),
-        "learner_sims": (limiter.runtime_sims("learner"), 3, HOUR),
-        "learner_answers": (limiter.answers("learner"), 10, HOUR),
-        "learner_runs_day": (learner_day, 20, 24 * HOUR),
-        "ip_post": (limiter.ip_posts("ip"), 30, 60),
-    }
-    for name, (limit, capacity, window) in limits.items():
-        redis_client.flushdb()
-        # Spread over almost the whole window, where a token bucket would have refilled.
-        step = 0.9 * window / capacity
-        for _ in range(capacity):
-            assert limiter.take(limit).allowed, name
-            pass_time(redis_client, step)
-        denied = limiter.take(limit)
-        assert (denied.allowed, denied.limit, denied.remaining) == (False, capacity, 0), name
-        assert 0 < denied.retry_after_s <= 0.1 * window + 1, name
-
-        pass_time(redis_client, 0.1 * window)  # only the oldest request leaves the window
-        assert [limiter.take(limit).allowed for _ in range(2)] == [True, False], name
+    limits = [
+        (ip_runs, 20, HOUR),
+        (learner_hour, 5, HOUR),
+        (limiter.runtime_sims("learner"), 3, HOUR),
+        (limiter.answers("learner"), 10, HOUR),
+        (learner_day, 20, 24 * HOUR),
+        (limiter.ip_posts("ip"), 30, 60),
+    ]
+    assert [(limit.capacity, limit.window_s) for limit, *_ in limits] == [
+        (capacity, window) for _, capacity, window in limits
+    ]
+    # The same limits with a two second window, so that whole windows pass during the test.
+    short = [replace(limit, window_s=2) for limit, *_ in limits]
+    with ThreadPoolExecutor(len(short)) as pool:
+        checks = [
+            pool.submit(assert_exact, lambda one=one: limiter.take(one).allowed, one.capacity, 2)
+            for one in short
+        ]
+    failures = [
+        f"{one.scope}: {str(error).splitlines()[0]}"
+        for one, check in zip(short, checks, strict=True)
+        if (error := check.exception())
+    ]
+    assert failures == []
 
 
 def test_denied_request_is_not_recorded_in_the_other_limits(limiter: RateLimiter) -> None:

@@ -78,6 +78,9 @@ Where the code deviates from, or adds to, the build specification.
   window that ends now has room. No period of the window's length can hold more than the limit.
 - Scope: every windowed limit, not only the hourly ones. The daily and per-minute limits had the
   same flaw, and a new run is checked against hourly and daily limits in one atomic step.
+- Evidence: the tests send real requests for several short windows and check that no window holds
+  more than the limit. They do not depend on how the state is stored, and they fail against the
+  token buckets of commit `901315a`.
 - Refused requests are not recorded, so retrying does not extend the wait.
 - Specification: Section 12.2 updated.
 
@@ -140,9 +143,9 @@ Where the code deviates from, or adds to, the build specification.
 | Area | Files | Tests |
 |---|---|---|
 | Contracts | `test_contracts.py` 175, `test_isolation.py` 17 | 192 |
-| API | `test_runs.py` 26, `test_concepts.py` 10, `test_errors.py` 5, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 49 |
+| API | `test_runs.py` 27, `test_concepts.py` 10, `test_errors.py` 5, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 50 |
 | Input guard | `test_input_guard.py` 24 | 24 |
 | Rate limiting | `test_rate_limit.py` 7 | 7 |
 | Settings | `test_settings.py` 5 | 5 |
 | Migrations | `test_migrations.py` 3 | 3 |
-| **Total** | 12 files | **280** |
+| **Total** | 12 files | **281** |

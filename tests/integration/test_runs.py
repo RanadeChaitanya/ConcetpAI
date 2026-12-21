@@ -3,7 +3,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-import redis
+from app import rate_limit
 from app.routes import runs
 from app.tables import Run, RunAnswer, RunEventRow
 from contracts.models.api import ApiError, RunStatus
@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from orchestrator.guards.input_guard import REFUSAL
 from sqlalchemy import func, select
 
-from tests.conftest import ClientFactory, pass_time, sign_up
+from tests.conftest import ClientFactory, assert_exact, sign_up
 from tests.integration.data import (
     QUESTION,
     add_concept,
@@ -288,19 +288,23 @@ def assert_limited(client: TestClient, limit: int) -> None:
     assert response.json()["error"]["retry_after_s"] > 0
 
 
-def test_row_learner_new_runs_per_hour(
-    make_client: ClientFactory, redis_client: redis.Redis
-) -> None:
+def test_row_learner_new_runs_per_hour(make_client: ClientFactory) -> None:
     client = make_client(rl_active_runs=99)
     sign_up(client)
     for _ in range(5):
         new_run(client)
-        pass_time(redis_client, 11 * 60)
-    assert_limited(client, 5)  # the 6th run, 55 minutes after the 1st
-    assert count(client, Run) == 5
-    pass_time(redis_client, 6 * 60)  # the 1st run is now 61 minutes old
-    new_run(client)
     assert_limited(client, 5)
+    assert count(client, Run) == 5
+
+
+def test_hourly_run_limit_is_exact_through_the_api(
+    make_client: ClientFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rate_limit, "HOUR", 2)  # an "hour" of two seconds
+    roomy = ("rl_active_runs", "rl_ip_post_per_min", "rl_ip_runs_per_hour", "rl_runs_per_day")
+    client = make_client(global_pending_run_limit=9999, **dict.fromkeys(roomy, 9999))
+    sign_up(client)
+    assert_exact(lambda: client.post("/v1/runs", json=ORBIT).status_code == 202, 5, 2)
 
 
 def test_row_learner_new_runs_per_day(make_client: ClientFactory) -> None:

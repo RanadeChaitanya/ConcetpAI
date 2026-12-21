@@ -1,6 +1,7 @@
 """Integration tests use the real Postgres and Redis from docker compose, in their own databases."""
 
 import os
+import time
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
 from pathlib import Path
@@ -97,10 +98,17 @@ def sign_up(client: TestClient, **body: object) -> str:
     return learner_id
 
 
-def pass_time(client: redis.Redis, seconds: float) -> None:
-    """Make every recorded request older, as if this much time had passed."""
-    with client.pipeline() as pipeline:
-        for key in client.scan_iter("rl:*"):
-            for member in client.zrange(key, 0, -1):
-                pipeline.zincrby(key, -seconds * 1_000_000, member)
-        pipeline.execute()
+def assert_exact(attempt: Callable[[], bool], capacity: int, window_s: float) -> None:
+    """Keep trying for over two windows; no window may hold more than `capacity` accepted requests.
+
+    Uses real time and knows nothing about how the limiter stores its state.
+    """
+    accepted = []
+    end = time.perf_counter() + 2.5 * window_s
+    while (started := time.perf_counter()) < end:
+        if attempt():
+            accepted.append((started, time.perf_counter()))
+        time.sleep(0.005)
+    for (first, _), (_, last) in zip(accepted, accepted[capacity:], strict=False):
+        assert last - first > 0.99 * window_s, f"{capacity + 1} requests in {last - first:.2f}s"
+    assert len(accepted) > 2 * capacity, "room must come back once old requests leave the window"
