@@ -31,3 +31,84 @@ Where the code deviates from, or adds to, the build specification.
   version 7 would leave linting unsupported.
 - Revisit when `typescript-eslint` supports TypeScript 7.
 - Specification: Section 3.2 points here.
+
+## ApiError forbids unexpected fields
+
+- Date: 2026-12-21
+- Deviation: the specification's sample for `ApiError` had no `extra="forbid"`, although Section 8
+  requires it on every model.
+- Decision: keep `extra="forbid"`.
+- Specification: sample in Section 8.17 corrected.
+
+## Cached runs return RunStatus
+
+- Date: 2026-12-21
+- Conflict: Section 10.3 returns `concept_id` and `status: completed` for a repeated request, but
+  `RunCreated` has no `concept_id` and only allows `queued`.
+- Decision: a cached request returns HTTP 200 with `RunStatus`, status `completed` and the
+  `concept_id`. A new run still returns HTTP 202 with `RunCreated`.
+- A cache hit creates no run, so it does not use up the new-run limits. The per-IP limit on POST
+  requests still applies.
+- The cache key is a hash of the normalized concept, depth, time, nearby flag, normalized prompt
+  and a `cache_version`. Raise `CACHE_VERSION` when equal requests should stop sharing a package,
+  for example when the prompt sanitizer arrives.
+- Specification: Section 10.3 updated.
+
+## Per-run limits are deferred to Phase 3
+
+- Date: 2026-12-21
+- Conflict: Phase 2 asks for tests of every row in Section 12.1, but five rows are counted by the
+  orchestrator, which is Phase 3.
+- Decision: the Phase 2 rate-limit criterion is **partial**. The deferred rows and their owners:
+
+| Limit | Phase 3 owner |
+|---|---|
+| Storyteller output tokens per run | Budget ledger (`RunState.budget`), checked in the storyteller node |
+| Reviewer calls per run | Budget ledger (`RunState.budget`), checked in the reviewer node |
+| `ask_followup` calls per run | Storyteller node (`RunState.followups_used`) |
+| Web searches per run | Reviewer node (`RunState.searches_used`) |
+| Simulation attempts per widget | Simulation nodes (`SimArtifact.attempts`) |
+
+## Learners can declare that they are under 13
+
+- Date: 2026-12-21
+- Conflict: Section 13.1 stores and checks an age flag, but the learner endpoint took no input and
+  the table had no column.
+- Decision: `LearnerCreate` has an optional `under_13` boolean, stored on `learners`. When it is
+  true, creating a run is refused with code `invalid_request` and a fixed message.
+- Limit: this is self-declared. It is not age verification and not a parental consent process.
+- Specification: Sections 8.2, 10, 11 and 13.1 updated. Contracts version 1.1.0.
+
+## Database keys and JSON columns
+
+- Date: 2026-12-21
+- Conflict: Section 11 asked for UUID keys everywhere and JSON only for raw model outputs, but its
+  own table listed text keys and other JSON columns.
+- Decision:
+  - UUID primary keys everywhere except `glossary_terms.term_id` and `glossary_senses.sense_id`,
+    which are text.
+  - JSON only for write-once snapshots: `request_json`, `payload_json`, `spec_json`, `report_json`,
+    `package_json` and raw model outputs. Queried fields use typed columns.
+- What that changes in the table:
+  - `reviews.provenance_json` is dropped. Every reviewer result already carries its provenance, so
+    it is inside `payload_json`.
+  - `segments.visual_spec` and `segments.animation_spec` become typed columns.
+  - Lists of strings are text arrays.
+  - `packages.duration_s` and `runs.updated_at` are added, because `ConceptSummary` and `RunStatus`
+    return them.
+- Specification: Section 11 updated.
+
+## API behaviour the specification leaves open
+
+- Date: 2026-12-21
+- A missing or unknown learner token returns HTTP 401 with code `invalid_request`, because
+  `ApiError` has no code for it. The under-13 refusal is HTTP 403.
+- A run that belongs to another learner returns 404.
+- Answers are accepted only for questions that were asked, with one of the offered options, because
+  their values later reach a model prompt.
+- Graph edges are read from the concept outwards: `requires` edges are prerequisites, all other
+  edges are follow-ups.
+- `GET /v1/terms/{term_id}` takes an optional `sense_id`, and returns 409 when the term has several
+  senses and none was named.
+- Simulations return 404. Progress returns 404 while `PROGRESS_ENABLED` is false.
+- `RL_ANSWERS_PER_HOUR` (default 10) is added to Section 17.
