@@ -1,0 +1,46 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "static_scan_ok": true,
+        "runtime_ok": true,
+        "runtime_errors": [],
+        "series": [
+          {
+            "name": "period",
+            "min": 2.006,
+            "max": 2.011,
+            "final": 2.011,
+            "drift_pct": 0.2
+          },
+          {
+            "name": "energy",
+            "min": 0.195,
+            "max": 0.22,
+            "final": 0.22,
+            "drift_pct": 12.0
+          }
+        ],
+        "invariant_results": [
+          {
+            "name": "energy stays constant",
+            "passed": false,
+            "detail": "12 percent drift"
+          }
+        ],
+        "reference_ok": true,
+        "reference_detail": null,
+        "duration_ms": 4200,
+        "failure": {
+          "stage": "invariant",
+          "message": "Energy drifts by 12 percent, the limit is 1 percent.",
+          "line": null
+        }
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "latency_ms": 4200
+    }
+  ]
+}

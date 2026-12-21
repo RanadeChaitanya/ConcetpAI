@@ -1,0 +1,79 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "entries": [
+    {
+      "term_id": "pendulum",
+      "label": "Pendulum",
+      "domain": "mechanics",
+      "aliases": [
+        "swinging weight"
+      ],
+      "senses": [
+        {
+          "sense_id": "pendulum-simple",
+          "label": "simple pendulum",
+          "definition": "A weight that hangs from a fixed point and swings freely.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "restoring-force",
+      "label": "Restoring force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "restoring-force-mechanics",
+          "label": "restoring force",
+          "definition": "A force that pulls an object back toward its resting place.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "amplitude",
+      "label": "Amplitude",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "amplitude-swing",
+          "label": "amplitude of a swing",
+          "definition": "The largest distance from the middle position.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "period",
+      "label": "Period",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "period-geology",
+          "label": "geological period",
+          "definition": "A long span of time in the history of the Earth.",
+          "domains": [
+            "geology"
+          ]
+        },
+        {
+          "sense_id": "period-oscillation",
+          "label": "period of a swing",
+          "definition": "The time one full cycle of a repeating motion takes.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    }
+  ]
+}

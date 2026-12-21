@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "gloss": "The time one full swing takes, there and back.",
+        "definition_script": "The period is the time that one full cycle of a repeating motion takes. For a swing, it is the time to go across and come back to where it started. If a child returns to your hands every three seconds, the period is three seconds. Frequency says the same thing the other way around. It counts how many cycles fit into one second, not how long one lasts.",
+        "has_example": true,
+        "has_contrast": true
+      },
+      "tokens_in": 200,
+      "tokens_out": 110,
+      "latency_ms": 600
+    }
+  ]
+}

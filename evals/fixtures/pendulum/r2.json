@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "issues": [],
+        "evidence": [],
+        "overall": "pass",
+        "failed_segment_ids": []
+      },
+      "tokens_in": 1200,
+      "tokens_out": 120,
+      "latency_ms": 1500
+    }
+  ]
+}

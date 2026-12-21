@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "gloss": "A force that always pulls something back toward its resting place.",
+        "definition_script": "A restoring force is a force that always pulls something back toward its resting place. Stretch a rubber band, and it pulls your fingers back together. Pull a hanging weight aside, and gravity draws it back to the middle. Friction is different. Friction only slows a motion down, whichever way it goes, while a restoring force has a favorite place and always points toward it.",
+        "has_example": true,
+        "has_contrast": true
+      },
+      "tokens_in": 200,
+      "tokens_out": 110,
+      "latency_ms": 600
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "static_scan_ok": true,
+        "runtime_ok": true,
+        "runtime_errors": [],
+        "series": [
+          {
+            "name": "period",
+            "min": 2.006,
+            "max": 2.011,
+            "final": 2.011,
+            "drift_pct": 0.2
+          },
+          {
+            "name": "energy",
+            "min": 0.195,
+            "max": 0.196,
+            "final": 0.195,
+            "drift_pct": 0.3
+          }
+        ],
+        "invariant_results": [
+          {
+            "name": "energy stays constant",
+            "passed": true,
+            "detail": "0.3 percent drift"
+          }
+        ],
+        "reference_ok": true,
+        "reference_detail": null,
+        "duration_ms": 4200,
+        "failure": null
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "latency_ms": 4200
+    }
+  ]
+}

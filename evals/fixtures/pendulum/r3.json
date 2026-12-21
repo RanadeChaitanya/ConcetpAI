@@ -1,0 +1,14 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "verdict": "pass",
+        "issues": []
+      },
+      "tokens_in": 250,
+      "tokens_out": 20,
+      "latency_ms": 300
+    }
+  ]
+}

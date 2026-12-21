@@ -1,0 +1,11 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": "this is not JSON",
+      "tokens_in": 1200,
+      "tokens_out": 50,
+      "latency_ms": 1500
+    }
+  ]
+}

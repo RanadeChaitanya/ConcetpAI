@@ -1,0 +1,26 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "issues": [
+          {
+            "segment_id": "seg-003",
+            "issue_type": "inaccurate",
+            "explanation": "For small swings the period hardly depends on the width.",
+            "suggested_fix": "Say that the period barely changes.",
+            "severity": "blocking"
+          }
+        ],
+        "evidence": [],
+        "overall": "revise",
+        "failed_segment_ids": [
+          "seg-003"
+        ]
+      },
+      "tokens_in": 1200,
+      "tokens_out": 200,
+      "latency_ms": 1500
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "duration_s": 118.0,
+        "boundaries": [
+          {
+            "segment_id": "seg-001",
+            "start_s": 0.0,
+            "end_s": 21.196
+          },
+          {
+            "segment_id": "seg-002",
+            "start_s": 21.446,
+            "end_s": 46.033
+          },
+          {
+            "segment_id": "seg-003",
+            "start_s": 46.283,
+            "end_s": 72.141
+          },
+          {
+            "segment_id": "seg-004",
+            "start_s": 72.391,
+            "end_s": 93.587
+          },
+          {
+            "segment_id": "seg-005",
+            "start_s": 93.837,
+            "end_s": 118.0
+          }
+        ]
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "latency_ms": 8000,
+      "artifacts": {
+        "audio_uri": "narration.mp3",
+        "wav_uri": "narration.wav"
+      }
+    }
+  ]
+}
