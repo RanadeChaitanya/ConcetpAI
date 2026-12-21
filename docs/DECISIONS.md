@@ -225,10 +225,9 @@ Where the code deviates from, or adds to, the build specification.
   - `fact_sensitive` is always false. Nothing says who decides it, and the search tool itself belongs
     to Phase 5. The limit of 3 searches is enforced and tested already.
 - Storyteller:
-  - A concept-level `ask_followup` gets its default sense and is recorded. Pausing the run for it
-    (Section 6.2) is not built, because the graph in Section 7.3 has no edge for it.
-  - Section 5.1 stores prompts in a `prompt_versions` table that Section 11 does not define. The exact
-    text is kept in the run's checkpoint only, and no table was added.
+  - A concept-level `ask_followup` gets its default sense and is recorded. The run does not pause.
+  - The exact prompt text is kept in the run's checkpoint only.
+  - Both are listed under "Known gaps after Phase 3".
 - Audio: a duration outside the time budget has no route in Section 7.3. See "Audio that misses the
   time budget is reported".
 - Stored results:
@@ -285,6 +284,16 @@ Where the code deviates from, or adds to, the build specification.
 - The admin review queue (`GET /v1/admin/review-queue`) is **not built yet**. Phase 11 owns it, and
   has to read these rows, because the queue in Section 16.3 lists `human_review` items only.
 
+## Known gaps after Phase 3
+
+- Date: 2026-12-21
+- **Pausing for a concept-level follow-up question.** Section 6.2 pauses the run for the learner, but
+  the graph in Section 7.3 has no edge for it. The default sense is used. Owner: **Phase 4**, which
+  brings the first storyteller that asks real questions. Section 7.3 needs the edge first.
+- **The `prompt_versions` table.** Section 5.1 names it, and Section 11 does not define it. Decision:
+  **not built, spec amendment required**. Owner: **Phase 4**, which adds the versioned prompt files,
+  once Section 11 defines the table.
+
 ## How tests are counted
 
 - Date: 2026-12-21
@@ -298,13 +307,13 @@ Where the code deviates from, or adds to, the build specification.
 |---|---|---|
 | Contracts | `test_contracts.py` 175, `test_isolation.py` 17 | 192 |
 | Validators and story rules | `test_validators.py` 43, `test_story_rules.py` 25 | 68 |
-| API | `test_runs.py` 27, `test_concepts.py` 10, `test_errors.py` 5, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 50 |
-| Orchestrator runs | `test_paths.py` 19, `test_review_failures.py` 11, `test_interruptions.py` 9 | 39 |
+| API | `test_runs.py` 27, `test_concepts.py` 12, `test_errors.py` 5, `test_cache.py` 4, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 56 |
+| Orchestrator runs | `test_paths.py` 25, `test_review_failures.py` 11, `test_interruptions.py` 9 | 45 |
 | Fixtures | `test_fixtures.py` 33 | 33 |
 | Input guard | `test_input_guard.py` 24 | 24 |
 | Model calls | `test_calls.py` 21 | 21 |
-| Per-run limits | `test_limits.py` 11 | 11 |
+| Per-run limits | `test_limits.py` 12 | 12 |
 | Rate limiting | `test_rate_limit.py` 7 | 7 |
 | Settings | `test_settings.py` 5 | 5 |
 | Migrations | `test_migrations.py` 5 | 5 |
-| **Total** | 20 files | **455** |
+| **Total** | 21 files | **468** |
