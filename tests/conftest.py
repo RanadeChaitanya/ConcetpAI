@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+import redis
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import NullPool, create_engine, make_url, text
@@ -15,6 +16,8 @@ SERVER_URL = make_url(
         "postgresql+psycopg://concept:dev-only-password@127.0.0.1:5432/concept",
     )
 )
+# Database 15 is only ever used by tests, which flush it.
+REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://127.0.0.1:6379/15")
 ALEMBIC_INI = Path(__file__).parents[1] / "apps/api/alembic.ini"
 
 
@@ -39,3 +42,10 @@ def database_url() -> Iterator[str]:
     url = empty_database("test_api")
     command.upgrade(alembic_config(url), "head")
     yield url
+
+
+@pytest.fixture
+def redis_client() -> Iterator[redis.Redis]:
+    with redis.Redis.from_url(REDIS_URL, decode_responses=True) as client:
+        client.flushdb()
+        yield client
