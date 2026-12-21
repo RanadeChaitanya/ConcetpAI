@@ -99,11 +99,13 @@ Where the code deviates from, or adds to, the build specification.
 - Decision:
   - UUID primary keys everywhere except `glossary_terms.term_id` and `glossary_senses.sense_id`,
     which are text.
-  - JSON only for write-once snapshots: `request_json`, `payload_json`, `spec_json`, `report_json`,
-    `package_json` and raw model outputs. Queried fields use typed columns.
+  - JSON only for write-once snapshots: `request_json`, `payload_json`, `provenance_json`,
+    `spec_json`, `report_json`, `package_json` and raw model outputs. Queried fields use typed
+    columns.
 - What that changes in the table:
-  - `reviews.provenance_json` is dropped. Every reviewer result already carries its provenance, so
-    it is inside `payload_json`.
+  - `reviews.provenance_json` stays, as a write-once snapshot. It was dropped at first because
+    reviewer results also carry their provenance in `payload_json`; migration `0002` restores it so
+    that a review's model and prompt can be audited without its payload.
   - `segments.visual_spec` and `segments.animation_spec` become typed columns.
   - Lists of strings are text arrays.
   - `packages.duration_s` and `runs.updated_at` are added, because `ConceptSummary` and `RunStatus`

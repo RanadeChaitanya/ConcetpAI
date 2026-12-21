@@ -134,6 +134,7 @@ class Review(Base):
     subject_id: Mapped[str]
     verdict: Mapped[str]
     payload_json: Mapped[Json]
+    provenance_json: Mapped[Json]
     created_at: Mapped[CreatedAt]
 
 

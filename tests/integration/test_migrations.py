@@ -5,7 +5,14 @@ from sqlalchemy import NullPool, create_engine, inspect, text
 from tests.conftest import alembic_config, empty_database
 
 TEXT_KEYS = {"glossary_terms": "term_id", "glossary_senses": "sense_id"}
-JSON_COLUMNS = {"request_json", "payload_json", "spec_json", "report_json", "package_json"}
+JSON_COLUMNS = {
+    "request_json",
+    "payload_json",
+    "provenance_json",
+    "spec_json",
+    "report_json",
+    "package_json",
+}
 
 
 def test_migrations_run_from_an_empty_database_and_back() -> None:
