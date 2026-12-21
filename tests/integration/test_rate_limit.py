@@ -6,8 +6,10 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 import redis
 from app import rate_limit
+from app.deps import sha256
 from app.rate_limit import Bucket, RateLimiter
 
+from tests.conftest import ClientFactory
 from tests.unit.test_settings import load
 
 
@@ -63,3 +65,19 @@ def test_row_global_gpu_jobs_in_flight(
     limiter.client.delete(rate_limit.GPU_KEY)
     monkeypatch.setattr(rate_limit, "GPU_LEASE_S", 0)  # every holder crashed long ago
     assert all(limiter.acquire_gpu() for _ in range(8))
+
+
+def test_row_ip_posts_per_minute(make_client: ClientFactory, redis_client: redis.Redis) -> None:
+    client = make_client()
+    first = client.post("/v1/learners")
+    assert (first.headers["RateLimit-Limit"], first.headers["RateLimit-Remaining"]) == ("30", "29")
+    # Drain in one step: a token comes back every two seconds, so 30 slow requests could refill it.
+    limiter = RateLimiter(redis_client, load())
+    limiter.take(limiter.ip_posts(sha256("testclient")), cost=29)
+    denied = client.post("/v1/learners")
+    error = denied.json()["error"]
+    assert (denied.status_code, error["code"]) == (429, "rate_limited")
+    assert denied.headers["Retry-After"] == str(error["retry_after_s"])
+    assert denied.headers["RateLimit-Remaining"] == "0"
+    assert client.get("/v1/health").status_code == 200  # reads are not limited
+    assert not [key for key in redis_client.scan_iter("rl:*") if "testclient" in key]
