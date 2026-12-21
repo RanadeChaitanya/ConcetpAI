@@ -221,8 +221,8 @@ Where the code deviates from, or adds to, the build specification.
     (Section 6.2) is not built, because the graph in Section 7.3 has no edge for it.
   - Section 5.1 stores prompts in a `prompt_versions` table that Section 11 does not define. The exact
     text is kept in the run's checkpoint only, and no table was added.
-- Audio: a story whose measured duration misses the time budget by more than 5 percent is recorded as
-  an error in the run state, and the run goes on. Section 7.3 gives no route for it.
+- Audio: a duration outside the time budget has no route in Section 7.3. See "Audio that misses the
+  time budget is reported".
 - Stored results:
   - Segment rows are written with the package, once their status is final. `revise` and the internal
     failure reason never reach a table.
@@ -265,6 +265,17 @@ Where the code deviates from, or adds to, the build specification.
 - No contract changed: `verdicts` is already a list of free-form records. `reviewer_summary` was not
   used, because it describes a segment, and the segment itself passed.
 - Owner of showing it: the Terms panel in Phase 10.
+
+## Audio that misses the time budget is reported
+
+- Date: 2026-12-21
+- Decision: when the measured duration is more than 5 percent off the time budget, the orchestrator
+  writes a `run_events` row of the existing type `audio.progress` with `stage`
+  `duration_off_target`, `measured_s` and `target_s`. The run still completes, and its status does
+  not change.
+- Who sees it today: everybody who reads the run's event stream.
+- The admin review queue (`GET /v1/admin/review-queue`) is **not built yet**. Phase 11 owns it, and
+  has to read these rows, because the queue in Section 16.3 lists `human_review` items only.
 
 ## How tests are counted
 

@@ -1,5 +1,6 @@
 """The full graph with fixture answers (spec 18.3 and the Phase 3 acceptance criteria)."""
 
+import json
 from collections.abc import Callable
 from itertools import groupby
 from typing import Any
@@ -24,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from tests.conftest import sign_up
 from tests.integration.data import add_concept
-from tests.integration.orchestration import Orchestra, reply
+from tests.integration.orchestration import Orchestra, fixture_reply, reply
 
 Build = Callable[..., Orchestra]
 
@@ -349,6 +350,22 @@ def test_a_badly_aligned_segment_is_spoken_again_once(orchestra: Build) -> None:
     assert always.start().status == "completed_with_review"
     assert len(always.jobs("tts")) == 2
     assert always.state["segment_status"]["seg-002"] == "human_review"
+
+
+@pytest.mark.parametrize(("factor", "reported"), [(1.04, False), (1.2, True), (0.8, True)])
+def test_audio_off_the_time_budget_is_an_event(
+    orchestra: Build, factor: float, reported: bool
+) -> None:
+    def stretch(request: ModelRequest) -> ModelReply:
+        audio = json.loads(fixture_reply(run, request).text)
+        return reply(audio | {"duration_s": 120 * factor})
+
+    run = orchestra("", {"tts": stretch})
+    assert run.start().status == "completed"
+    events = [e for e in run.events if e.payload.get("stage") == "duration_off_target"]
+    expected = {"stage": "duration_off_target", "measured_s": 120 * factor, "target_s": 120}
+    assert [(e.type, e.payload) for e in events] == [("audio.progress", expected)] * reported
+    assert run.package.duration_s == 120 * factor
 
 
 def test_depth_is_lowered_when_the_time_does_not_fit(orchestra: Build) -> None:

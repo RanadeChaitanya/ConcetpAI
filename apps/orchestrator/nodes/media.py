@@ -93,11 +93,16 @@ def sync_check(node: Node, state: RunState) -> Update:
         return {"to_resynthesize": again}
     for issue in issues:
         node.error(issue.code, issue.message, issue.segment_id)
-    # Section 7.3 gives no route for a wrong duration, so it is recorded and the run goes on.
-    for issue in audio_budget_issues(
-        audio.duration_s, time_budget(node, state), settings.time_tolerance_pct
-    ):
+    # Section 7.3 gives no route for a wrong duration, so it is reported and the run goes on.
+    target = time_budget(node, state)
+    for issue in audio_budget_issues(audio.duration_s, target, settings.time_tolerance_pct):
         node.error(issue.code, issue.message)
+        node.emit(
+            "audio.progress",
+            stage="duration_off_target",
+            measured_s=audio.duration_s,
+            target_s=target,
+        )
     status: dict[str, SegmentStatus] = dict(state["segment_status"])
     for id_ in bad:
         status[id_] = "human_review"
