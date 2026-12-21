@@ -34,7 +34,6 @@ plugins = ["pydantic.mypy"]
 explicit_package_bases = true
 mypy_path = "$MYPY_CONFIG_FILE_DIR/apps/api:$MYPY_CONFIG_FILE_DIR/apps:$MYPY_CONFIG_FILE_DIR/packages"
 files = ["apps", "packages"]
-exclude = ["apps/api/migrations/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
