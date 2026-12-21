@@ -127,3 +127,22 @@ Where the code deviates from, or adds to, the build specification.
   senses and none was named.
 - Simulations return 404. Progress returns 404 while `PROGRESS_ENABLED` is false.
 - `RL_ANSWERS_PER_HOUR` (default 10) is added to Section 17.
+
+## How tests are counted
+
+- Date: 2026-12-21
+- Problem: a first Phase 2 report listed six rate-limit tests under two areas, so its areas added up
+  to 277 while the suite had 271 tests.
+- Decision: a test file belongs to exactly one area, and a test counts once, for its file. The six
+  rate-limit rows that need runs are in `test_runs.py`, so they count as API tests.
+- Python tests at the end of Phase 2:
+
+| Area | Files | Tests |
+|---|---|---|
+| Contracts | `test_contracts.py` 175, `test_isolation.py` 17 | 192 |
+| API | `test_runs.py` 26, `test_concepts.py` 10, `test_errors.py` 5, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 49 |
+| Input guard | `test_input_guard.py` 24 | 24 |
+| Rate limiting | `test_rate_limit.py` 7 | 7 |
+| Settings | `test_settings.py` 5 | 5 |
+| Migrations | `test_migrations.py` 3 | 3 |
+| **Total** | 12 files | **280** |
