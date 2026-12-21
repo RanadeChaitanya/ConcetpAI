@@ -13,6 +13,7 @@ services:
   api:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     env_file: .env
+    command: sh -c "alembic -c apps/api/alembic.ini upgrade head && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000"
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -34,6 +35,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
+    ports: ["127.0.0.1:5432:5432"] # migrations and tests run from the host
     volumes: ["postgres-data:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -42,6 +44,7 @@ services:
 
   redis:
     image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s

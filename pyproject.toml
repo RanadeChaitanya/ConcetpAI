@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Intuition-first concept learning platform"
 requires-python = "==3.12.*"
 dependencies = [
+  "alembic>=1.20.1",
   "fastapi",
   "httpx",
   "psycopg[binary]",
@@ -11,6 +12,7 @@ dependencies = [
   "pydantic-settings",
   "redis",
   "sqlalchemy>=2",
+  "structlog>=26.1.0",
   "uvicorn",
 ]
 
@@ -32,6 +34,7 @@ plugins = ["pydantic.mypy"]
 explicit_package_bases = true
 mypy_path = "$MYPY_CONFIG_FILE_DIR/apps/api:$MYPY_CONFIG_FILE_DIR/apps:$MYPY_CONFIG_FILE_DIR/packages"
 files = ["apps", "packages"]
+exclude = ["apps/api/migrations/"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
