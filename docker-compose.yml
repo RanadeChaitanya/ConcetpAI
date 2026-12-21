@@ -56,6 +56,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY}
       MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+    ports: ["127.0.0.1:9000:9000"] # tests run from the host
     volumes: ["minio-data:/data"]
 
   searxng:
