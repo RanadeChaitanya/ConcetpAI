@@ -1,0 +1,13 @@
+{
+  "$id": "contracts/1.2.0/LearnerCreate",
+  "additionalProperties": false,
+  "properties": {
+    "under_13": {
+      "default": false,
+      "title": "Under 13",
+      "type": "boolean"
+    }
+  },
+  "title": "LearnerCreate",
+  "type": "object"
+}

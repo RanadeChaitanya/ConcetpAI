@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/SegmentPatch",
+  "$id": "contracts/1.2.0/SegmentPatch",
   "$defs": {
     "AnimationSpec": {
       "additionalProperties": false,

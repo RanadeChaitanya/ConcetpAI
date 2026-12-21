@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ArchitectPhaseBInput",
+  "$id": "contracts/1.2.0/ArchitectPhaseBInput",
   "$defs": {
     "AnswerItem": {
       "additionalProperties": false,

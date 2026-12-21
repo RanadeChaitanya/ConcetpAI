@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/Equation",
+  "$id": "contracts/1.2.0/Equation",
   "additionalProperties": false,
   "properties": {
     "latex": {

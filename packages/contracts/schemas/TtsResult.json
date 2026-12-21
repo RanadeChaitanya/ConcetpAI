@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/TtsResult",
+  "$id": "contracts/1.2.0/TtsResult",
   "$defs": {
     "Provenance": {
       "additionalProperties": false,

@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/EquationItem",
+  "$id": "contracts/1.2.0/EquationItem",
   "additionalProperties": false,
   "properties": {
     "segment_id": {

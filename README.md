@@ -21,8 +21,12 @@ docker compose up --build
 
 ```sh
 uv sync && pnpm install
+docker compose up -d postgres redis
 make check
 ```
+
+The integration tests create their own `test_*` databases in that Postgres, and flush Redis
+databases 6 to 15. To run test files side by side, give each process its own `TEST_SLOT` (0 to 9).
 
 ## Status
 

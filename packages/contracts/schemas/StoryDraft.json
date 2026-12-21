@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/StoryDraft",
+  "$id": "contracts/1.2.0/StoryDraft",
   "$defs": {
     "AnimationSpec": {
       "additionalProperties": false,

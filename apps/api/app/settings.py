@@ -49,6 +49,7 @@ class Settings(BaseSettings):
     rl_runs_per_day: int = 20
     rl_active_runs: int = 1
     rl_runtime_sims_per_hour: int = 3
+    rl_answers_per_hour: int = 10
     rl_ip_post_per_min: int = 30
     rl_ip_runs_per_hour: int = 20
     global_pending_run_limit: int = 50

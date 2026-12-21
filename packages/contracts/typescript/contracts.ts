@@ -116,6 +116,7 @@ export interface ApiError {
 export interface ApiErrorBody {
   code:
     | "invalid_request"
+    | "unauthorized"
     | "not_found"
     | "not_ready"
     | "conflict"
@@ -565,6 +566,13 @@ export interface InvariantSpec {
   limit?: number | null;
   min?: number | null;
   max?: number | null;
+}
+/**
+ * This interface was referenced by `Contracts`'s JSON-Schema
+ * via the `definition` "LearnerCreate".
+ */
+export interface LearnerCreate {
+  under_13?: boolean;
 }
 /**
  * This interface was referenced by `Contracts`'s JSON-Schema

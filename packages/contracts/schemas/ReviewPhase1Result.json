@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ReviewPhase1Result",
+  "$id": "contracts/1.2.0/ReviewPhase1Result",
   "$defs": {
     "Provenance": {
       "additionalProperties": false,

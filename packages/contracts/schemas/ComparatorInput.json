@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ComparatorInput",
+  "$id": "contracts/1.2.0/ComparatorInput",
   "additionalProperties": false,
   "description": "Exactly these three fields.",
   "properties": {

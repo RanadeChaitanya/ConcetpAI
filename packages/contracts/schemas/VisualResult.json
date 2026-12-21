@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/VisualResult",
+  "$id": "contracts/1.2.0/VisualResult",
   "$defs": {
     "Provenance": {
       "additionalProperties": false,

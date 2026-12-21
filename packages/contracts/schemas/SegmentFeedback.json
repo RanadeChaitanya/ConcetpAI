@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/SegmentFeedback",
+  "$id": "contracts/1.2.0/SegmentFeedback",
   "$defs": {
     "ComparatorVerdict": {
       "additionalProperties": false,

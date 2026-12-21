@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/GraphLink",
+  "$id": "contracts/1.2.0/GraphLink",
   "additionalProperties": false,
   "properties": {
     "concept_id": {

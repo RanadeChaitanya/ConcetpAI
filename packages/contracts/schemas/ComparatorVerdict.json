@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ComparatorVerdict",
+  "$id": "contracts/1.2.0/ComparatorVerdict",
   "additionalProperties": false,
   "properties": {
     "segment_id": {

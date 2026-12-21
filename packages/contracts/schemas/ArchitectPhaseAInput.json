@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ArchitectPhaseAInput",
+  "$id": "contracts/1.2.0/ArchitectPhaseAInput",
   "$defs": {
     "GlossaryMatch": {
       "additionalProperties": false,

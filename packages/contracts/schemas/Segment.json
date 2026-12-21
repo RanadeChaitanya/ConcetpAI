@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/Segment",
+  "$id": "contracts/1.2.0/Segment",
   "$defs": {
     "AnimationSpec": {
       "additionalProperties": false,

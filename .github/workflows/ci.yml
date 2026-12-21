@@ -9,6 +9,15 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: concept, POSTGRES_PASSWORD: dev-only-password, POSTGRES_DB: concept }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U concept" --health-interval 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

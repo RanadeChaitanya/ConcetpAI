@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ReviewReport",
+  "$id": "contracts/1.2.0/ReviewReport",
   "$defs": {
     "ComparatorVerdict": {
       "additionalProperties": false,

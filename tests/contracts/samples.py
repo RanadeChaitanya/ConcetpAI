@@ -256,6 +256,7 @@ SAMPLES: dict[str, Json] = {
     "Provenance": provenance,
     "ValidationIssue": {"code": "word_budget_exceeded", "severity": "error", **SEG, "message": "x"},
     "ConceptRequest": concept_request,
+    "LearnerCreate": {"under_13": True},
     "RunCreated": {**RUN, "status": "queued", "events_url": "/e", "status_url": "/s"},
     "AnswerItem": answer_item,
     "Answers": answers,
