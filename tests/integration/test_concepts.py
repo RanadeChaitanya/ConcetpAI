@@ -43,6 +43,27 @@ def test_package_is_404_then_409_while_generating_then_served(client: TestClient
     assert ConceptPackage.model_validate(response.json()).concept_id == str(concept_id)
 
 
+@pytest.mark.parametrize("linked", [False, True])  # the orchestrator links the concept late
+def test_lowered_depth_is_the_one_that_is_generating(client: TestClient, linked: bool) -> None:
+    concept_id = add_concept(client)
+    body = {"concept": "Orbit", "depth": 3, "time_s": 240}  # time for depth 2 only
+    run_id = client.post("/v1/runs", json=body).json()["run_id"]
+    if linked:
+        set_run(client, run_id, status="running", concept_id=concept_id)
+    url = f"/v1/concepts/{concept_id}/packages"
+    assert error(client.get(f"{url}/2")) == (409, "not_ready")
+    assert error(client.get(f"/v1/concepts/{concept_id}/terms?depth=2")) == (409, "not_ready")
+    # This run will never create these depths, so nobody should wait for them.
+    assert error(client.get(f"{url}/1")) == (404, "not_found")
+    assert error(client.get(f"{url}/3")) == (404, "not_found")
+    # Nor any depth of another concept.
+    other = add_concept(client, "slingshot")
+    assert error(client.get(f"/v1/concepts/{other}/packages/2")) == (404, "not_found")
+
+    client.post(f"/v1/runs/{run_id}/cancel")
+    assert error(client.get(f"{url}/2")) == (404, "not_found")
+
+
 def test_package_etag_is_the_version(client: TestClient) -> None:
     concept_id = add_concept(client)
     url = f"/v1/concepts/{concept_id}/packages/1"

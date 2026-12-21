@@ -10,6 +10,7 @@ from orchestrator.calls import SchemaError
 from orchestrator.context import Node
 from orchestrator.guards.sanitizer import apply_rules
 from orchestrator.records import digest
+from orchestrator.requests import slug
 from orchestrator.state import Internal, RunFailed, RunState, Update
 from orchestrator.validators import (
     count_words,
@@ -109,10 +110,6 @@ def build_prompt(
         prompt_text=message,
         prompt_hash=digest(message),
     )
-
-
-def slug(concept: str) -> str:
-    return "-".join(concept.casefold().split())
 
 
 def domain_glossary(glossary: list[GlossaryEntry], domain: str) -> list[GlossaryEntry]:

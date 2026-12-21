@@ -4,12 +4,13 @@ from contracts.models.architect import (
     SkippedReason,
 )
 from contracts.models.common import Provenance
-from contracts.models.request import AnswerItem, Answers, ConceptRequest
+from contracts.models.request import AnswerItem, Answers
 from contracts.models.terms import GlossaryEntry, GlossaryMatch
 from langgraph.types import interrupt
 
 from orchestrator.calls import SchemaError
 from orchestrator.context import Node
+from orchestrator.requests import fit_depth
 from orchestrator.state import RunState, Update
 from orchestrator.validators import architect_problems
 
@@ -25,14 +26,6 @@ def lookup(glossary: list[GlossaryEntry], text: str, limit: int = 5) -> list[Glo
         )
     ]
     return [GlossaryMatch(term_id=entry.term_id, senses=entry.senses) for entry in found[:limit]]
-
-
-def fit_depth(request: ConceptRequest, defaults: dict[int, int]) -> ConceptRequest:
-    """Lower the depth to the deepest one whose default time fits the requested time."""
-    if request.time_s is None:
-        return request
-    fitting = [d for d in range(1, request.depth + 1) if defaults[d] <= request.time_s]
-    return ConceptRequest.model_validate(request.model_dump() | {"depth": max(fitting, default=1)})
 
 
 def load_context(node: Node, state: RunState) -> Update:

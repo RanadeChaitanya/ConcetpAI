@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tests.conftest import sign_up
+from tests.integration.data import add_concept
 from tests.integration.orchestration import Orchestra, reply
 
 Build = Callable[..., Orchestra]
@@ -320,6 +321,30 @@ def test_depth_is_lowered_when_the_time_does_not_fit(orchestra: Build) -> None:
     assert run.package.depth == 1
     adjusted = [e.payload.get("depth_adjusted") for e in run.events]
     assert adjusted[0] == {"from": 3, "to": 1}
+
+
+def test_lowered_depth_is_not_ready_during_the_run_and_served_after_it(
+    orchestra: Build, make_client: Callable[..., TestClient]
+) -> None:
+    client = make_client()
+    sign_up(client)
+    concept_id = add_concept(client, "pendulum")
+    seen = []
+
+    def look() -> list[int]:
+        url = f"/v1/concepts/{concept_id}/packages"
+        return [client.get(f"{url}/{depth}").status_code for depth in (1, 2, 3)]
+
+    def look_while_running(request: ModelRequest) -> None:
+        seen.append(look())
+
+    run = orchestra("", dict.fromkeys(("architect_a", "tts"), look_while_running))
+    body = {"concept": "Pendulum", "depth": 3, "time_s": 120}
+    run.run_id = client.post("/v1/runs", json=body).json()["run_id"]
+    assert look() == [409, 404, 404]
+    assert run.execute().status == "completed"
+    assert seen == [[409, 404, 404]] * 2
+    assert look() == [200, 404, 404]
 
 
 def test_preferences_reach_the_prompt_only_inside_their_block(orchestra: Build) -> None:

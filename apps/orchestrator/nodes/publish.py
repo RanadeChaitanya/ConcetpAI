@@ -15,8 +15,8 @@ from contracts.models.visual import VisualResult
 
 from orchestrator.context import Node
 from orchestrator.nodes.review import reviewer_summary
-from orchestrator.nodes.story import slug
 from orchestrator.records import first_uses
+from orchestrator.requests import slug
 from orchestrator.state import RunState, Update
 
 

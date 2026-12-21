@@ -6,9 +6,9 @@ from contracts.models.simulation import SandboxReport
 from contracts.models.story import SegmentPatch, StoryDraft
 from orchestrator.clients.fixtures import FIXTURES
 from orchestrator.guards.sanitizer import apply_rules
-from orchestrator.nodes.context import fit_depth
 from orchestrator.nodes.sims import sandbox_failure
 from orchestrator.nodes.story import merge_patch
+from orchestrator.requests import fit_depth
 
 from tests.unit.fixture_files import load
 

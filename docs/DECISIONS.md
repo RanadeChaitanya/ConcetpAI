@@ -234,6 +234,18 @@ Where the code deviates from, or adds to, the build specification.
 - Term length: Section 8.10 allows 60 to 90 words but also at most 32 seconds, which is 74 words at
   140 words per minute. Both rules are enforced, so the shorter one decides.
 
+## Which depth is still being generated
+
+- Date: 2026-12-21
+- Problem: a time budget can lower the depth of a run (Section 8.1), but the package endpoint compared
+  the requested depth only. The depth being generated returned 404, and the depth that would never
+  come returned 409.
+- Decision: the endpoint applies the same rule as the orchestrator. The depth a run really creates
+  returns 409 `not_ready` while the run is active. Every other depth without a package returns 404.
+- A run is linked to its concept only when the package is assembled. Until then it is matched by the
+  concept's name. The domain is not known yet, so another concept with exactly the same name in
+  another domain also returns 409 during that time.
+
 ## How tests are counted
 
 - Date: 2026-12-21
