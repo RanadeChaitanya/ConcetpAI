@@ -189,6 +189,51 @@ Where the code deviates from, or adds to, the build specification.
   - One segment's comparator check is invalid twice: only that segment gets `reviewer_error`.
 - Both cases are tested separately.
 
+## New runs no longer stay queued
+
+- Date: 2026-12-21
+- Problem: in Phase 2 nothing consumed the queue, so every new run stayed `queued`.
+- Decision: that ends here. `POST /v1/runs` and submitted answers put a job in the Redis queue, and
+  the `worker-cpu` service runs the orchestrator as its Celery consumer. There is no `worker-gpu`.
+- A job only says "continue this run". Postgres holds the state and a lock per run, so a job that is
+  lost, repeated or late does no harm. Every 30 seconds the worker looks for runs that were answered,
+  ran out of time to answer, or have not moved for 5 minutes.
+- LangGraph creates and migrates its own checkpoint tables when the worker starts. They are not part
+  of the Alembic migrations.
+- All model clients replay fixtures until Phase 4, so only the concept "pendulum" can succeed. Any
+  other concept fails with the reason `not_configured`.
+
+## Orchestrator behaviour the specification leaves open
+
+- Date: 2026-12-21
+- Reviews:
+  - R1 stays invalid after its repair call: the rule for R2 applies, so only the equation segments in
+    that call get `reviewer_error`.
+  - Section 7.3 draws no way back from the claims check, but Section 14.4 counts it as an attempt. A
+    contradicted claim therefore sends the simulation back to the maker while attempts are left. A
+    claim that stays unclear marks the simulation `human_review`.
+  - A review of a patch still receives the unchanged segments as context (Section 8.8). Complaints
+    about them are ignored.
+  - `fact_sensitive` is always false. Nothing says who decides it, and the search tool itself belongs
+    to Phase 5. The limit of 3 searches is enforced and tested already.
+- Storyteller:
+  - A concept-level `ask_followup` gets its default sense and is recorded. Pausing the run for it
+    (Section 6.2) is not built, because the graph in Section 7.3 has no edge for it.
+  - Section 5.1 stores prompts in a `prompt_versions` table that Section 11 does not define. The exact
+    text is kept in the run's checkpoint only, and no table was added.
+- Audio: a story whose measured duration misses the time budget by more than 5 percent is recorded as
+  an error in the run state, and the run goes on. Section 7.3 gives no route for it.
+- Stored results:
+  - Segment rows are written with the package, once their status is final. `revise` and the internal
+    failure reason never reach a table.
+  - A term without a verified definition is left out of the package's term list. It does not change
+    the status of the run, because Section 7.5 only names segments and simulations.
+  - Until a simulation is verified, its artifact in the run state has the status `human_review`.
+- Cost: the cap adds the seconds reported by the workers and one second per 50 output tokens. The
+  rate is a guess until real serving is measured in Phase 4.
+- Term length: Section 8.10 allows 60 to 90 words but also at most 32 seconds, which is 74 words at
+  140 words per minute. Both rules are enforced, so the shorter one decides.
+
 ## How tests are counted
 
 - Date: 2026-12-21
@@ -196,14 +241,19 @@ Where the code deviates from, or adds to, the build specification.
   to 277 while the suite had 271 tests.
 - Decision: a test file belongs to exactly one area, and a test counts once, for its file. The six
   rate-limit rows that need runs are in `test_runs.py`, so they count as API tests.
-- Python tests at the end of Phase 2:
+- Python tests at the end of Phase 3:
 
 | Area | Files | Tests |
 |---|---|---|
 | Contracts | `test_contracts.py` 175, `test_isolation.py` 17 | 192 |
+| Validators and story rules | `test_validators.py` 43, `test_story_rules.py` 25 | 68 |
 | API | `test_runs.py` 27, `test_concepts.py` 10, `test_errors.py` 5, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 50 |
+| Orchestrator runs | `test_paths.py` 19, `test_review_failures.py` 11, `test_interruptions.py` 9 | 39 |
+| Fixtures | `test_fixtures.py` 33 | 33 |
 | Input guard | `test_input_guard.py` 24 | 24 |
+| Model calls | `test_calls.py` 21 | 21 |
+| Per-run limits | `test_limits.py` 11 | 11 |
 | Rate limiting | `test_rate_limit.py` 7 | 7 |
 | Settings | `test_settings.py` 5 | 5 |
 | Migrations | `test_migrations.py` 5 | 5 |
-| **Total** | 12 files | **283** |
+| **Total** | 20 files | **455** |

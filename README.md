@@ -14,6 +14,7 @@ docker compose up --build
 
 - Web: http://localhost:5173
 - API: http://localhost:8000/v1/health
+- The worker that creates the stories replays fixtures until Phase 4, so try "pendulum".
 - Readiness: http://localhost:8000/v1/ready returns 503 until the model servers are up. They need
   GPUs and start with `docker compose --profile gpu up`.
 
@@ -21,12 +22,13 @@ docker compose up --build
 
 ```sh
 uv sync && pnpm install
-docker compose up -d postgres redis
+docker compose up -d postgres redis minio
 make check
 ```
 
 The integration tests create their own `test_*` databases in that Postgres, and flush Redis
-databases 6 to 15. To run test files side by side, give each process its own `TEST_SLOT` (0 to 9).
+databases 6 to 15. They also fill `test-*` buckets in MinIO. `pytest -n 4` runs them in parallel, each
+process with its own set. No model is called: see [evals/fixtures](evals/fixtures/README.md).
 
 ## Status
 
