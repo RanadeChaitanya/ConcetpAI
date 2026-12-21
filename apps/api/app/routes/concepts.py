@@ -3,7 +3,7 @@ from uuid import UUID
 
 from contracts.models.api import ApiErrorBody, ConceptSummary, ProgressUpdate
 from contracts.models.common import Contract
-from contracts.models.graph import ConceptGraph, GraphLink
+from contracts.models.graph import ConceptGraph
 from contracts.models.package import ConceptPackage
 from contracts.models.terms import TermListItem
 from fastapi import APIRouter, Header, Path, Query, Response
@@ -13,9 +13,10 @@ from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, SessionDep, SettingsDep
 from app.errors import ApiFailure, not_found
+from app.queries import concept_graph
 from app.routes.runs import ACTIVE, conflict
 from app.settings import Settings
-from app.tables import Concept, GlossaryTerm, GraphEdge, Package, Progress, Run, Term
+from app.tables import Concept, GlossaryTerm, Package, Progress, Run, Term
 
 router = APIRouter(prefix="/v1")
 
@@ -140,21 +141,7 @@ def read_term(
 @router.get("/concepts/{concept_id}/graph")
 def read_graph(concept_id: UUID, _: LearnerDep, session: SessionDep) -> ConceptGraph:
     get_concept(session, concept_id)
-    rows = session.execute(
-        select(GraphEdge.relation, Concept.id, Concept.title)
-        .join(Concept, Concept.id == GraphEdge.to_concept_id)
-        .where(GraphEdge.from_concept_id == concept_id, GraphEdge.status == "approved")
-        .order_by(Concept.title)
-    )
-    links = [
-        GraphLink.model_validate({"concept_id": str(id_), "title": title, "relation": relation})
-        for relation, id_, title in rows
-    ]
-    return ConceptGraph(
-        concept_id=str(concept_id),
-        prerequisites=[link for link in links if link.relation == "requires"],
-        follow_ups=[link for link in links if link.relation != "requires"],
-    )
+    return concept_graph(session, concept_id)
 
 
 @router.get("/catalog")

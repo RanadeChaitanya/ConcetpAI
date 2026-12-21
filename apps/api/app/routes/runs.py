@@ -1,6 +1,6 @@
 import json
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any, get_args
+from typing import Annotated, get_args
 from uuid import UUID
 
 from contracts.models.api import ApiErrorBody, RunStatus
@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, LimiterDep, SessionDep, SettingsDep, client_ip, sha256
 from app.errors import ApiFailure, not_found
-from app.sse import event_stream
+from app.sse import add_event, event_stream
 from app.tables import Learner, Package, Run, RunAnswer, RunEventRow
 
 router = APIRouter(prefix="/v1/runs")
@@ -117,12 +117,6 @@ def run_status(session: Session, run: Run) -> RunStatus:
             "updated_at": run.updated_at,
         }
     )
-
-
-def add_event(session: Session, run: Run, kind: str, payload: dict[str, Any]) -> None:
-    """The caller holds the lock on the run row, so sequence numbers cannot collide."""
-    last = session.scalar(select(func.max(RunEventRow.seq)).where(RunEventRow.run_id == run.id))
-    session.add(RunEventRow(run_id=run.id, seq=(last or 0) + 1, type=kind, payload_json=payload))
 
 
 def asked_questions(session: Session, run: Run) -> list[ArchitectQuestion]:
