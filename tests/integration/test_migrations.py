@@ -9,7 +9,7 @@ JSON_COLUMNS = {"request_json", "payload_json", "spec_json", "report_json", "pac
 
 
 def test_migrations_run_from_an_empty_database_and_back() -> None:
-    url = empty_database("test_migrations")
+    url = empty_database("migrations")
     config = alembic_config(url)
     engine = create_engine(url, poolclass=NullPool)
     assert inspect(engine).get_table_names() == []
