@@ -109,6 +109,9 @@ Where the code deviates from, or adds to, the build specification.
   - `reviews.provenance_json` stays, as a write-once snapshot. It was dropped at first because
     reviewer results also carry their provenance in `payload_json`; migration `0002` restores it so
     that a review's model and prompt can be audited without its payload.
+  - Write-once is enforced for `reviews.provenance_json`, not a convention: migration `0003` adds a
+    trigger that rejects every `UPDATE` of the column. Other columns of the row stay editable. The
+    other snapshot columns have no trigger yet, so for them write-once is still a convention.
   - `segments.visual_spec` and `segments.animation_spec` become typed columns.
   - Lists of strings are text arrays.
   - `packages.duration_s` and `runs.updated_at` are added, because `ConceptSummary` and `RunStatus`
@@ -147,5 +150,5 @@ Where the code deviates from, or adds to, the build specification.
 | Input guard | `test_input_guard.py` 24 | 24 |
 | Rate limiting | `test_rate_limit.py` 7 | 7 |
 | Settings | `test_settings.py` 5 | 5 |
-| Migrations | `test_migrations.py` 4 | 4 |
-| **Total** | 12 files | **282** |
+| Migrations | `test_migrations.py` 5 | 5 |
+| **Total** | 12 files | **283** |

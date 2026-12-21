@@ -1,8 +1,11 @@
+import pytest
 from alembic import command
 from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
-from app.tables import Base
-from sqlalchemy import NullPool, create_engine, inspect, text
+from app.tables import Base, Review, Run
+from sqlalchemy import NullPool, create_engine, inspect, text, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from tests.conftest import alembic_config, empty_database
 
@@ -57,6 +60,32 @@ def test_schema_follows_section_11(database_url: str) -> None:
                 assert name in JSON_COLUMNS, f"{table}.{name}"
             if str(kind) == "TIMESTAMP":
                 assert kind.timezone, f"{table}.{name}"  # type: ignore[attr-defined]
+
+
+def test_review_provenance_cannot_be_updated(database_url: str) -> None:
+    engine = create_engine(database_url, poolclass=NullPool)
+    with Session(engine) as session:
+        run = Run(request_json={}, canonical_hash="", status="", phase="", progress=0)
+        session.add(run)
+        session.flush()
+        review = Review(
+            run_id=run.id,
+            job="r1",
+            subject_id="seg-001",
+            verdict="pass",
+            payload_json={},
+            provenance_json={"model_id": "original"},
+        )
+        session.add(review)
+        session.commit()
+
+        for value in ({"model_id": "changed"}, {}):
+            with pytest.raises(IntegrityError, match="reviews.provenance_json is write-once"):
+                session.execute(update(Review).values(provenance_json=value))
+            session.rollback()
+        session.execute(update(Review).values(verdict="revise"))  # other columns stay editable
+        session.commit()
+        assert (review.verdict, review.provenance_json) == ("revise", {"model_id": "original"})
 
 
 def test_indexes_of_section_11_exist(database_url: str) -> None:
