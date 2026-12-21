@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/SegmentBoundary",
+  "$id": "contracts/1.1.0/SegmentBoundary",
   "additionalProperties": false,
   "properties": {
     "segment_id": {

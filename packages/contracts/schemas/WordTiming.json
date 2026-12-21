@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/WordTiming",
+  "$id": "contracts/1.1.0/WordTiming",
   "additionalProperties": false,
   "properties": {
     "segment_id": {

@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/VisualSpec",
+  "$id": "contracts/1.1.0/VisualSpec",
   "additionalProperties": false,
   "properties": {
     "kind": {

@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/SkippedReason",
+  "$id": "contracts/1.1.0/SkippedReason",
   "additionalProperties": false,
   "properties": {
     "field": {

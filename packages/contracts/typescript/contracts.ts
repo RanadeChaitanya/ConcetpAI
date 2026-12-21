@@ -568,6 +568,13 @@ export interface InvariantSpec {
 }
 /**
  * This interface was referenced by `Contracts`'s JSON-Schema
+ * via the `definition` "LearnerCreate".
+ */
+export interface LearnerCreate {
+  under_13?: boolean;
+}
+/**
+ * This interface was referenced by `Contracts`'s JSON-Schema
  * via the `definition` "NarrationItem".
  */
 export interface NarrationItem {

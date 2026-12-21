@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/SimClaimsInput",
+  "$id": "contracts/1.1.0/SimClaimsInput",
   "$defs": {
     "InvariantResult": {
       "additionalProperties": false,

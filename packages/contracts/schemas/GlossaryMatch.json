@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/GlossaryMatch",
+  "$id": "contracts/1.1.0/GlossaryMatch",
   "$defs": {
     "GlossarySense": {
       "additionalProperties": false,

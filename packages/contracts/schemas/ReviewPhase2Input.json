@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ReviewPhase2Input",
+  "$id": "contracts/1.1.0/ReviewPhase2Input",
   "$defs": {
     "EquationCheckItem": {
       "additionalProperties": false,

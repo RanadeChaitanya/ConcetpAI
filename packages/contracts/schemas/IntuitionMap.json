@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/IntuitionMap",
+  "$id": "contracts/1.1.0/IntuitionMap",
   "additionalProperties": false,
   "properties": {
     "problem": {

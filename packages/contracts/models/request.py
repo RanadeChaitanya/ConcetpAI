@@ -15,6 +15,10 @@ class ConceptRequest(Contract):
     learner_id: str | None = None
 
 
+class LearnerCreate(Contract):
+    under_13: bool = False  # self-declared, not a consent process
+
+
 class RunCreated(Contract):
     run_id: str
     status: Literal["queued"]

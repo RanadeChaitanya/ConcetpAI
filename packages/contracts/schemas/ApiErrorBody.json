@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/ApiErrorBody",
+  "$id": "contracts/1.1.0/ApiErrorBody",
   "additionalProperties": false,
   "properties": {
     "code": {

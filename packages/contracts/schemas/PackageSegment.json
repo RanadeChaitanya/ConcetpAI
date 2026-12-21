@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/PackageSegment",
+  "$id": "contracts/1.1.0/PackageSegment",
   "$defs": {
     "Equation": {
       "additionalProperties": false,

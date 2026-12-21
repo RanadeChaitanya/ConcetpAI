@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.0.0/RunEvent",
+  "$id": "contracts/1.1.0/RunEvent",
   "additionalProperties": false,
   "properties": {
     "run_id": {
