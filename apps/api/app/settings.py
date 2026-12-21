@@ -1,0 +1,89 @@
+from pydantic import SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+FAMILIES = ("deepseek", "qwen", "mistral")
+
+
+def model_family(repo_id: str) -> str:
+    """Family of a pinned repo id. Unknown or mixed ids (e.g. distills) are refused, not guessed."""
+    found = [family for family in FAMILIES if family in repo_id.lower()]
+    if len(found) != 1:
+        raise ValueError(f"cannot determine a single model family for {repo_id!r}")
+    return found[0]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    model_story_id: str = "deepseek-ai/DeepSeek-V4-Pro"
+    model_story_url: str = "http://vllm-story:8000/v1"
+    model_maker_id: str = "Qwen/Qwen3-Coder-480B-A35B-Instruct"
+    model_maker_url: str = "http://vllm-maker:8000/v1"
+    model_review_id: str = "mistralai/Mistral-Large-Instruct-2411"
+    model_review_url: str = "http://vllm-review:8000/v1"
+    model_small_id: str = "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
+    model_small_url: str = "http://vllm-small:8000/v1"
+    tts_model_id: str = "hexgrad/Kokoro-82M"
+    tts_voice_id: str = "af_heart"
+    align_model_id: str = "openai/whisper-large-v3"
+    image_model_id: str = "black-forest-labs/FLUX.1-schnell"
+    visual_style_profile: str = "app-default"
+
+    family_required_distinct: bool = True
+
+    time_default_s: dict[int, int] = {1: 120, 2: 240, 3: 480}
+    time_tolerance_pct: float = 5
+    wpm: int = 140
+
+    max_story_output_tokens: int = 12000
+    max_reviewer_calls_per_run: int = 40
+    max_followups_per_run: int = 2
+    max_searches_per_run: int = 3
+    max_revisions_per_segment: int = 3
+    max_sim_attempts: int = 3
+    max_questions: int = 3
+    answer_timeout_min: int = 30
+    run_cost_cap_gpu_s: int = 3600
+
+    rl_runs_per_hour: int = 5
+    rl_runs_per_day: int = 20
+    rl_active_runs: int = 1
+    rl_runtime_sims_per_hour: int = 3
+    rl_ip_post_per_min: int = 30
+    rl_ip_runs_per_hour: int = 20
+    global_pending_run_limit: int = 50
+    gpu_concurrency: int = 4
+
+    runtime_sim_enabled: bool = False
+    progress_enabled: bool = False
+    langfuse_enabled: bool = False
+    fact_check_enabled: bool = True
+
+    align_unmatched_ratio_max: float = 0.05
+    sentence_gap_max_s: float = 0.6
+    sentence_boundary_gap_max_s: float = 1.2
+
+    # No defaults for anything that carries a credential.
+    database_url: SecretStr
+    redis_url: str = "redis://redis:6379/0"
+    s3_endpoint: str = "http://minio:9000"
+    s3_bucket: str = "concept-artifacts"
+    s3_access_key: SecretStr
+    s3_secret_key: SecretStr
+    searxng_url: str = "http://searxng:8080"
+    admin_token_hash: SecretStr
+
+    @model_validator(mode="after")
+    def check_family_separation(self) -> "Settings":
+        if not self.family_required_distinct:
+            raise ValueError("FAMILY_REQUIRED_DISTINCT is a hard constraint and cannot be disabled")
+        families = {
+            "story": model_family(self.model_story_id),
+            "maker": model_family(self.model_maker_id),
+            "review": model_family(self.model_review_id),
+        }
+        if len(set(families.values())) != len(families):
+            raise ValueError(
+                f"story, maker and review must be different model families: {families}"
+            )
+        return self
