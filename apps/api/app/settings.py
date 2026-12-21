@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -15,13 +17,20 @@ def model_family(repo_id: str) -> str:
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
+    # `fixtures` replays saved answers. `real` calls the model servers.
+    model_clients: Literal["fixtures", "real"] = "fixtures"
+
     model_story_id: str = "deepseek-ai/DeepSeek-V4-Pro"
+    model_story_revision: str = "b5968e9190ef611bbf34a7229255be88a0e937c1"
     model_story_url: str = "http://vllm-story:8000/v1"
     model_maker_id: str = "Qwen/Qwen3-Coder-480B-A35B-Instruct"
+    model_maker_revision: str = "9d90cf8fca1bf7b7acca42d3fc9ae694a2194069"
     model_maker_url: str = "http://vllm-maker:8000/v1"
     model_review_id: str = "mistralai/Mistral-Large-Instruct-2411"
+    model_review_revision: str = "d1490ce9ce24d80866a4d7269f1b67fc0c07829f"
     model_review_url: str = "http://vllm-review:8000/v1"
     model_small_id: str = "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
+    model_small_revision: str = "6422280d08bb8453a133c022ef110d6fdef41559"
     model_small_url: str = "http://vllm-small:8000/v1"
     tts_model_id: str = "hexgrad/Kokoro-82M"
     tts_voice_id: str = "af_heart"

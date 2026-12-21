@@ -208,7 +208,7 @@ Where the code deviates from, or adds to, the build specification.
   ran out of time to answer, or have not moved for 5 minutes.
 - LangGraph creates and migrates its own checkpoint tables when the worker starts. They are not part
   of the Alembic migrations.
-- All model clients replay fixtures until Phase 4, so only the concept "pendulum" can succeed. Any
+- All model clients replay fixtures by default, so only the concept "pendulum" can succeed. Any
   other concept fails with the reason `not_configured`.
 
 ## Orchestrator behaviour the specification leaves open
@@ -293,6 +293,32 @@ Where the code deviates from, or adds to, the build specification.
 - **The `prompt_versions` table.** Section 5.1 names it, and Section 11 does not define it. Decision:
   **not built, spec amendment required**. Owner: **Phase 4**, which adds the versioned prompt files,
   once Section 11 defines the table.
+
+## How the models are called
+
+- Date: 2026-12-22
+- **Revisions.** Section 17 pins model ids only, but Phase 4 records revisions. `MODEL_*_REVISION`
+  pins the current commit of each repository. A server answers only to `<model id>@<revision>`, so the
+  recorded revision is the one that answered.
+- **Fixtures or models.** `MODEL_CLIENTS` is `fixtures` or `real`. The default stays `fixtures`,
+  because no model server exists. Section 17 does not list these five settings yet.
+- **Prompt versions.** A version names its files, for example
+  `storyteller.user.v1+storyteller.system.v1`, so provenance records both. The job table in
+  `apps/orchestrator/calls.py` holds the versions.
+- **No `architect.phase_b.v1` file.** Section 20.1 lists it, but Section 5.1 makes phase B fixed
+  text. Its template is `storyteller.user.v1`.
+- **Glossary and current story.** The storyteller may only use known term ids, and has to patch a draft
+  it cannot remember. The glossary of the domain follows the fixed message of Section 8.5, and the
+  revision requests include the current story. Both are data blocks.
+- **`prompt_text`** is the system rules and the whole user message. The JSON Schema of the answer, and
+  the error messages of a repair, are added when the request is sent.
+- **Tools and `response_format`.** vLLM applies the format to every token, so a model with a format
+  cannot call a tool. A request with tools is sent without the format, and the answer is validated in
+  code. Its repair call has the format and no tools.
+- **Not tested with a model.** All tests use a local stand-in server. The scripts in `infra/vllm` have
+  never been started.
+- Still open: a real run, the measured cost values, and the model part of the input guard, for which
+  Section 20.1 lists no prompt. See `docs/PLAN.md`.
 
 ## How tests are counted
 

@@ -142,9 +142,10 @@ def test_a_finished_call_is_never_made_twice(orchestra: Build) -> None:
 def test_real_clients_refuse_to_pretend(orchestra: Build) -> None:
     run = orchestra()
     run.create()
-    context = Context.build(run.run_id, run.settings, run.engine, run.store, real_clients())
+    clients = real_clients(run.settings)
+    context = Context.build(run.run_id, run.settings, run.engine, run.store, clients)
     payload = TtsRequest(run_id=run.run_id, depth=1, voice_id="v", segments=[])
-    for job in JOBS:
+    for job in (name for name in JOBS if not JOBS[name].is_llm):
         with pytest.raises(NotConfigured):
             context.caller.call(job, payload, TtsResult, log=[])
     assert run.calls == []

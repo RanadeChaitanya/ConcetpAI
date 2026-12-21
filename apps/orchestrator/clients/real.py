@@ -1,11 +1,9 @@
-"""Real clients. None is built yet: calling one fails instead of pretending to work."""
+"""Real clients. One that is not built yet fails instead of pretending to work."""
 
-from orchestrator.clients.base import Client, Clients, ModelReply, ModelRequest, NotConfigured
+from app.settings import Settings
 
-
-class LlmClient:
-    def call(self, request: ModelRequest) -> ModelReply:
-        raise NotConfigured("the LLM client is built in Phase 4")
+from orchestrator.clients.base import Clients, ModelReply, ModelRequest, NotConfigured
+from orchestrator.clients.llm import LlmClient
 
 
 class SearchClient:
@@ -38,10 +36,9 @@ class MermaidClient:
         raise NotConfigured("diagram validation is built in Phase 9")
 
 
-def real_clients() -> Clients:
-    llm: Client = LlmClient()
+def real_clients(settings: Settings) -> Clients:
     return Clients(
-        llm=llm,
+        llm=LlmClient(settings),
         tts=TtsClient(),
         align=AlignClient(),
         image=ImageClient(),

@@ -11,6 +11,7 @@ from celery.signals import worker_init
 from contracts.models.request import ConceptRequest
 from orchestrator.clients.base import Clients
 from orchestrator.clients.fixtures import fixture_clients, seed_glossary
+from orchestrator.clients.real import real_clients
 from orchestrator.runner import RunBusy, Runner, due_runs
 from orchestrator.store import ObjectStore
 from sqlalchemy import create_engine
@@ -33,7 +34,8 @@ def runner() -> Runner:
     store = ObjectStore(settings)
 
     def clients(request: ConceptRequest) -> Clients:
-        # Phase 4 replaces this with the real clients. Until then only fixture concepts succeed.
+        if settings.model_clients == "real":
+            return real_clients(settings)
         return fixture_clients(store, request.concept, SCENARIO)
 
     return Runner(settings, engine, store, clients)
