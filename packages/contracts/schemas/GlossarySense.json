@@ -1,0 +1,33 @@
+{
+  "$id": "contracts/1.0.0/GlossarySense",
+  "additionalProperties": false,
+  "properties": {
+    "sense_id": {
+      "title": "Sense Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "definition": {
+      "title": "Definition",
+      "type": "string"
+    },
+    "domains": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Domains",
+      "type": "array"
+    }
+  },
+  "required": [
+    "sense_id",
+    "label",
+    "definition",
+    "domains"
+  ],
+  "title": "GlossarySense",
+  "type": "object"
+}

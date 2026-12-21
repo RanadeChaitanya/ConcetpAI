@@ -1,0 +1,39 @@
+[project]
+name = "concept-learn"
+version = "0.1.0"
+description = "Intuition-first concept learning platform"
+requires-python = "==3.12.*"
+dependencies = [
+  "fastapi",
+  "httpx",
+  "psycopg[binary]",
+  "pydantic>=2",
+  "pydantic-settings",
+  "redis",
+  "sqlalchemy>=2",
+  "uvicorn",
+]
+
+[dependency-groups]
+dev = ["mypy", "pre-commit", "pytest", "pytest-asyncio", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "T20"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+explicit_package_bases = true
+mypy_path = "$MYPY_CONFIG_FILE_DIR/apps/api:$MYPY_CONFIG_FILE_DIR/apps:$MYPY_CONFIG_FILE_DIR/packages"
+files = ["apps", "packages"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["apps/api", "apps", "packages"]

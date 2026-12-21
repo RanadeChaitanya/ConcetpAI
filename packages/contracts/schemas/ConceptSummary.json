@@ -1,0 +1,77 @@
+{
+  "$id": "contracts/1.0.0/ConceptSummary",
+  "additionalProperties": false,
+  "properties": {
+    "concept_id": {
+      "title": "Concept Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "available_depths": {
+      "items": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "type": "integer"
+      },
+      "title": "Available Depths",
+      "type": "array"
+    },
+    "default_depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Default Depth",
+      "type": "integer"
+    },
+    "duration_by_depth": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Duration By Depth",
+      "type": "object"
+    },
+    "status": {
+      "enum": [
+        "published",
+        "in_review",
+        "draft"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "concept_id",
+    "title",
+    "summary",
+    "domain",
+    "available_depths",
+    "default_depth",
+    "duration_by_depth",
+    "status",
+    "updated_at"
+  ],
+  "title": "ConceptSummary",
+  "type": "object"
+}

@@ -1,0 +1,68 @@
+{
+  "$id": "contracts/1.0.0/InvariantSpec",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "series": {
+      "title": "Series",
+      "type": "string"
+    },
+    "rule": {
+      "enum": [
+        "max_abs_drift_pct",
+        "within_range",
+        "non_negative",
+        "monotonic_non_decreasing",
+        "finite"
+      ],
+      "title": "Rule",
+      "type": "string"
+    },
+    "limit": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limit"
+    },
+    "min": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Min"
+    },
+    "max": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max"
+    }
+  },
+  "required": [
+    "name",
+    "series",
+    "rule"
+  ],
+  "title": "InvariantSpec",
+  "type": "object"
+}

@@ -1,0 +1,22 @@
+{
+  "$id": "contracts/1.0.0/Restatement",
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "restatement": {
+      "maxLength": 800,
+      "minLength": 10,
+      "title": "Restatement",
+      "type": "string"
+    }
+  },
+  "required": [
+    "segment_id",
+    "restatement"
+  ],
+  "title": "Restatement",
+  "type": "object"
+}

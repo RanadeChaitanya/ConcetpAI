@@ -1,0 +1,44 @@
+{
+  "$id": "contracts/1.0.0/VisualRequest",
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "equation",
+        "scene"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "spec": {
+      "title": "Spec",
+      "type": "string"
+    },
+    "alt_text": {
+      "title": "Alt Text",
+      "type": "string"
+    },
+    "style_profile": {
+      "title": "Style Profile",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "segment_id",
+    "kind",
+    "spec",
+    "alt_text",
+    "style_profile"
+  ],
+  "title": "VisualRequest",
+  "type": "object"
+}

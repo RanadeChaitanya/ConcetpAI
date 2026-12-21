@@ -1,0 +1,202 @@
+{
+  "$id": "contracts/1.0.0/SandboxReport",
+  "$defs": {
+    "InvariantResult": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "detail"
+      ],
+      "title": "InvariantResult",
+      "type": "object"
+    },
+    "SeriesSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "final": {
+          "title": "Final",
+          "type": "number"
+        },
+        "drift_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Drift Pct"
+        }
+      },
+      "required": [
+        "name",
+        "min",
+        "max",
+        "final",
+        "drift_pct"
+      ],
+      "title": "SeriesSummary",
+      "type": "object"
+    },
+    "SimFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "enum": [
+            "static_scan",
+            "runtime",
+            "invariant",
+            "reference",
+            "timeout",
+            "claims",
+            "schema"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 800,
+          "title": "Message",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        }
+      },
+      "required": [
+        "stage",
+        "message"
+      ],
+      "title": "SimFailure",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sim_id": {
+      "title": "Sim Id",
+      "type": "string"
+    },
+    "attempt": {
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "static_scan_ok": {
+      "title": "Static Scan Ok",
+      "type": "boolean"
+    },
+    "runtime_ok": {
+      "title": "Runtime Ok",
+      "type": "boolean"
+    },
+    "runtime_errors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Runtime Errors",
+      "type": "array"
+    },
+    "series": {
+      "items": {
+        "$ref": "#/$defs/SeriesSummary"
+      },
+      "title": "Series",
+      "type": "array"
+    },
+    "invariant_results": {
+      "items": {
+        "$ref": "#/$defs/InvariantResult"
+      },
+      "title": "Invariant Results",
+      "type": "array"
+    },
+    "reference_ok": {
+      "title": "Reference Ok",
+      "type": "boolean"
+    },
+    "reference_detail": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reference Detail"
+    },
+    "duration_ms": {
+      "title": "Duration Ms",
+      "type": "integer"
+    },
+    "failure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SimFailure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "sim_id",
+    "attempt",
+    "static_scan_ok",
+    "runtime_ok",
+    "runtime_errors",
+    "series",
+    "invariant_results",
+    "reference_ok",
+    "reference_detail",
+    "duration_ms",
+    "failure"
+  ],
+  "title": "SandboxReport",
+  "type": "object"
+}

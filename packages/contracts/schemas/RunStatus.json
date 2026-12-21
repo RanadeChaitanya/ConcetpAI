@@ -1,0 +1,153 @@
+{
+  "$id": "contracts/1.0.0/RunStatus",
+  "$defs": {
+    "ApiErrorBody": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_request",
+            "not_found",
+            "not_ready",
+            "conflict",
+            "rate_limited",
+            "unsafe_content",
+            "run_failed",
+            "internal"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "retry_after_s": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry After S"
+        },
+        "field_errors": {
+          "anyOf": [
+            {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Errors"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ApiErrorBody",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "concept_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Concept Id"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "awaiting_answers",
+        "completed",
+        "completed_with_review",
+        "failed",
+        "cancelled"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "phase": {
+      "title": "Phase",
+      "type": "string"
+    },
+    "progress": {
+      "title": "Progress",
+      "type": "number"
+    },
+    "available_depths": {
+      "items": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "type": "integer"
+      },
+      "title": "Available Depths",
+      "type": "array"
+    },
+    "waiting_for": {
+      "anyOf": [
+        {
+          "const": "answers",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Waiting For"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ApiErrorBody"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "concept_id",
+    "status",
+    "phase",
+    "progress",
+    "available_depths",
+    "waiting_for",
+    "error",
+    "updated_at"
+  ],
+  "title": "RunStatus",
+  "type": "object"
+}

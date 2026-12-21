@@ -1,0 +1,231 @@
+{
+  "$id": "contracts/1.0.0/ArchitectPhaseAResult",
+  "$defs": {
+    "ArchitectQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "starting_point",
+            "angle",
+            "example_domain",
+            "math_level",
+            "concept_sense"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "prompt_text": {
+          "maxLength": 160,
+          "title": "Prompt Text",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/QuestionOption"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "default": {
+          "type": "string",
+          "title": "Default"
+        }
+      },
+      "required": [
+        "field",
+        "prompt_text",
+        "options",
+        "default"
+      ],
+      "title": "ArchitectQuestion",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "architect",
+            "storyteller",
+            "term_writer",
+            "reviewer",
+            "comparator",
+            "maker",
+            "tts",
+            "align",
+            "image",
+            "sanitizer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "model_id",
+        "model_version",
+        "temperature",
+        "prompt_version",
+        "input_hash",
+        "latency_ms"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "QuestionOption": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 60,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "title": "QuestionOption",
+      "type": "object"
+    },
+    "ResolvedSense": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "title": "Term Id",
+          "type": "string"
+        },
+        "sense_id": {
+          "title": "Sense Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term_id",
+        "sense_id"
+      ],
+      "title": "ResolvedSense",
+      "type": "object"
+    },
+    "SkippedReason": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "not_changing_story",
+            "model_error",
+            "limit_reached",
+            "glossary_resolved"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "reason"
+      ],
+      "title": "SkippedReason",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "verdict": {
+      "enum": [
+        "clear",
+        "term_ambiguous",
+        "concept_ambiguous"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/ArchitectQuestion"
+      },
+      "maxItems": 3,
+      "title": "Questions",
+      "type": "array"
+    },
+    "resolved_senses": {
+      "items": {
+        "$ref": "#/$defs/ResolvedSense"
+      },
+      "title": "Resolved Senses",
+      "type": "array"
+    },
+    "domain_hint": {
+      "maxLength": 60,
+      "title": "Domain Hint",
+      "type": "string"
+    },
+    "skipped_reasons": {
+      "items": {
+        "$ref": "#/$defs/SkippedReason"
+      },
+      "title": "Skipped Reasons",
+      "type": "array"
+    }
+  },
+  "required": [
+    "provenance",
+    "verdict",
+    "questions",
+    "resolved_senses",
+    "domain_hint",
+    "skipped_reasons"
+  ],
+  "title": "ArchitectPhaseAResult",
+  "type": "object"
+}

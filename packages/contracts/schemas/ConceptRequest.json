@@ -1,0 +1,77 @@
+{
+  "$id": "contracts/1.0.0/ConceptRequest",
+  "additionalProperties": false,
+  "properties": {
+    "concept": {
+      "maxLength": 120,
+      "minLength": 2,
+      "title": "Concept",
+      "type": "string"
+    },
+    "depth": {
+      "default": 1,
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth",
+      "type": "integer"
+    },
+    "time_s": {
+      "anyOf": [
+        {
+          "maximum": 900,
+          "minimum": 30,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Time S"
+    },
+    "cover_nearby": {
+      "default": false,
+      "title": "Cover Nearby",
+      "type": "boolean"
+    },
+    "prompt": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Prompt"
+    },
+    "language": {
+      "const": "en",
+      "default": "en",
+      "title": "Language",
+      "type": "string"
+    },
+    "learner_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Learner Id"
+    }
+  },
+  "required": [
+    "concept"
+  ],
+  "title": "ConceptRequest",
+  "type": "object"
+}

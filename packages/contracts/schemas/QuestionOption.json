@@ -1,0 +1,21 @@
+{
+  "$id": "contracts/1.0.0/QuestionOption",
+  "additionalProperties": false,
+  "properties": {
+    "value": {
+      "title": "Value",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 60,
+      "title": "Label",
+      "type": "string"
+    }
+  },
+  "required": [
+    "value",
+    "label"
+  ],
+  "title": "QuestionOption",
+  "type": "object"
+}

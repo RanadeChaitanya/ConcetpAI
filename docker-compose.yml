@@ -1,0 +1,79 @@
+name: conceptai
+
+x-vllm: &vllm
+  image: vllm/vllm-openai:latest # Phase 4 pins the version together with the serving scripts
+  profiles: [gpu]
+  ipc: host
+  deploy:
+    resources:
+      reservations:
+        devices: [{ driver: nvidia, count: all, capabilities: [gpu] }]
+
+services:
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: .env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/v1/health').raise_for_status()"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile }
+    ports: ["127.0.0.1:5173:5173"]
+    volumes: ["./apps/web/src:/srv/apps/web/src:ro"]
+    depends_on: [api]
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:c20251e189233dc49ed79646784d8ffa01ce5571f9a77754d2a53af0447ab904
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY}
+    volumes: ["minio-data:/data"]
+
+  searxng:
+    image: searxng/searxng:2026.12.20-7338ddb46
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+    volumes: ["./infra/searxng/settings.yml:/etc/searxng/settings.yml:ro"]
+
+  vllm-story:
+    <<: *vllm
+    command: ["--model", "${MODEL_STORY_ID}", "--max-model-len", "32768"]
+  vllm-maker:
+    <<: *vllm
+    command: ["--model", "${MODEL_MAKER_ID}"]
+  vllm-review:
+    <<: *vllm
+    command: ["--model", "${MODEL_REVIEW_ID}", "--max-model-len", "65536"]
+  vllm-small:
+    <<: *vllm
+    command: ["--model", "${MODEL_SMALL_ID}"]
+
+volumes:
+  postgres-data:
+  minio-data:

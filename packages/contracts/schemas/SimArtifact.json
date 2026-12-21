@@ -1,0 +1,670 @@
+{
+  "$id": "contracts/1.0.0/SimArtifact",
+  "$defs": {
+    "ClaimVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "title": "Claim",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "supported",
+            "contradicted",
+            "unclear"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "claim",
+        "verdict",
+        "detail"
+      ],
+      "title": "ClaimVerdict",
+      "type": "object"
+    },
+    "ExpectedValue": {
+      "additionalProperties": false,
+      "properties": {
+        "series": {
+          "title": "Series",
+          "type": "string"
+        },
+        "at_t": {
+          "title": "At T",
+          "type": "number"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "tolerance": {
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "series",
+        "at_t",
+        "value",
+        "tolerance"
+      ],
+      "title": "ExpectedValue",
+      "type": "object"
+    },
+    "InvariantResult": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "detail"
+      ],
+      "title": "InvariantResult",
+      "type": "object"
+    },
+    "InvariantSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "series": {
+          "title": "Series",
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "max_abs_drift_pct",
+            "within_range",
+            "non_negative",
+            "monotonic_non_decreasing",
+            "finite"
+          ],
+          "title": "Rule",
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        }
+      },
+      "required": [
+        "name",
+        "series",
+        "rule"
+      ],
+      "title": "InvariantSpec",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "architect",
+            "storyteller",
+            "term_writer",
+            "reviewer",
+            "comparator",
+            "maker",
+            "tts",
+            "align",
+            "image",
+            "sanitizer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "model_id",
+        "model_version",
+        "temperature",
+        "prompt_version",
+        "input_hash",
+        "latency_ms"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ReferenceCase": {
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "expected": {
+          "items": {
+            "$ref": "#/$defs/ExpectedValue"
+          },
+          "title": "Expected",
+          "type": "array"
+        }
+      },
+      "required": [
+        "params",
+        "expected"
+      ],
+      "title": "ReferenceCase",
+      "type": "object"
+    },
+    "SandboxReport": {
+      "additionalProperties": false,
+      "properties": {
+        "sim_id": {
+          "title": "Sim Id",
+          "type": "string"
+        },
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "static_scan_ok": {
+          "title": "Static Scan Ok",
+          "type": "boolean"
+        },
+        "runtime_ok": {
+          "title": "Runtime Ok",
+          "type": "boolean"
+        },
+        "runtime_errors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Runtime Errors",
+          "type": "array"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/SeriesSummary"
+          },
+          "title": "Series",
+          "type": "array"
+        },
+        "invariant_results": {
+          "items": {
+            "$ref": "#/$defs/InvariantResult"
+          },
+          "title": "Invariant Results",
+          "type": "array"
+        },
+        "reference_ok": {
+          "title": "Reference Ok",
+          "type": "boolean"
+        },
+        "reference_detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference Detail"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SimFailure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sim_id",
+        "attempt",
+        "static_scan_ok",
+        "runtime_ok",
+        "runtime_errors",
+        "series",
+        "invariant_results",
+        "reference_ok",
+        "reference_detail",
+        "duration_ms",
+        "failure"
+      ],
+      "title": "SandboxReport",
+      "type": "object"
+    },
+    "SeriesSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "final": {
+          "title": "Final",
+          "type": "number"
+        },
+        "drift_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Drift Pct"
+        }
+      },
+      "required": [
+        "name",
+        "min",
+        "max",
+        "final",
+        "drift_pct"
+      ],
+      "title": "SeriesSummary",
+      "type": "object"
+    },
+    "SimClaimsResult": {
+      "additionalProperties": false,
+      "properties": {
+        "sim_id": {
+          "title": "Sim Id",
+          "type": "string"
+        },
+        "verdicts": {
+          "items": {
+            "$ref": "#/$defs/ClaimVerdict"
+          },
+          "title": "Verdicts",
+          "type": "array"
+        },
+        "overall": {
+          "enum": [
+            "pass",
+            "fail"
+          ],
+          "title": "Overall",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "sim_id",
+        "verdicts",
+        "overall",
+        "provenance"
+      ],
+      "title": "SimClaimsResult",
+      "type": "object"
+    },
+    "SimFailure": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "enum": [
+            "static_scan",
+            "runtime",
+            "invariant",
+            "reference",
+            "timeout",
+            "claims",
+            "schema"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 800,
+          "title": "Message",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        }
+      },
+      "required": [
+        "stage",
+        "message"
+      ],
+      "title": "SimFailure",
+      "type": "object"
+    },
+    "SimParam": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 40,
+          "title": "Label",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "default": {
+          "type": "number",
+          "title": "Default"
+        },
+        "step": {
+          "title": "Step",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "min",
+        "max",
+        "default",
+        "step"
+      ],
+      "title": "SimParam",
+      "type": "object"
+    },
+    "SimSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "sim_id": {
+          "title": "Sim Id",
+          "type": "string"
+        },
+        "html": {
+          "maxLength": 60000,
+          "minLength": 200,
+          "title": "Html",
+          "type": "string"
+        },
+        "controls": {
+          "items": {
+            "$ref": "#/$defs/SimParam"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "playback_api": {
+          "items": {
+            "enum": [
+              "play",
+              "pause",
+              "seek",
+              "setParam",
+              "getTrace",
+              "reset"
+            ],
+            "type": "string"
+          },
+          "title": "Playback Api",
+          "type": "array"
+        },
+        "claims_shown": {
+          "items": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "title": "Claims Shown",
+          "type": "array"
+        },
+        "invariants": {
+          "items": {
+            "$ref": "#/$defs/InvariantSpec"
+          },
+          "title": "Invariants",
+          "type": "array"
+        },
+        "reference_case": {
+          "$ref": "#/$defs/ReferenceCase"
+        },
+        "static_frame_t": {
+          "title": "Static Frame T",
+          "type": "number"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "sim_id",
+        "html",
+        "controls",
+        "playback_api",
+        "claims_shown",
+        "invariants",
+        "reference_case",
+        "static_frame_t",
+        "provenance"
+      ],
+      "title": "SimSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sim_id": {
+      "title": "Sim Id",
+      "type": "string"
+    },
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "human_review",
+        "static_fallback"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "spec": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SimSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "report": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SandboxReport"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "claims_result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SimClaimsResult"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "fallback_visual_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fallback Visual Uri"
+    },
+    "object_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Object Uri"
+    }
+  },
+  "required": [
+    "sim_id",
+    "segment_id",
+    "status",
+    "spec",
+    "report",
+    "claims_result",
+    "attempts",
+    "fallback_visual_uri",
+    "object_uri"
+  ],
+  "title": "SimArtifact",
+  "type": "object"
+}

@@ -1,2 +1,29 @@
-# ConcetpAI
- Intuition-First Concept Learning Platform
+# ConceptAI
+
+Intuition-first concept learning platform. A learner types a concept and gets a narrated story,
+synced to visuals and interactive simulations, at one of three depths.
+
+## Run it
+
+Needs Docker. For local checks you also need [uv](https://docs.astral.sh/uv/), Node 24 and pnpm.
+
+```sh
+cp .env.example .env
+docker compose up --build
+```
+
+- Web: http://localhost:5173
+- API: http://localhost:8000/v1/health
+- Readiness: http://localhost:8000/v1/ready returns 503 until the model servers are up. They need
+  GPUs and start with `docker compose --profile gpu up`.
+
+## Check it
+
+```sh
+uv sync && pnpm install
+make check
+```
+
+## Status
+
+See [CHANGELOG.md](CHANGELOG.md) for the build phases finished so far.

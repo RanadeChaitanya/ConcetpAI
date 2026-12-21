@@ -1,0 +1,31 @@
+{
+  "$id": "contracts/1.0.0/RunCreated",
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "status": {
+      "const": "queued",
+      "title": "Status",
+      "type": "string"
+    },
+    "events_url": {
+      "title": "Events Url",
+      "type": "string"
+    },
+    "status_url": {
+      "title": "Status Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "status",
+    "events_url",
+    "status_url"
+  ],
+  "title": "RunCreated",
+  "type": "object"
+}

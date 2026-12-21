@@ -1,0 +1,69 @@
+{
+  "$id": "contracts/1.0.0/AskFollowup",
+  "$defs": {
+    "CandidateSense": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 60,
+          "title": "Label",
+          "type": "string"
+        },
+        "definition": {
+          "maxLength": 200,
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "definition"
+      ],
+      "title": "CandidateSense",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "term": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Term",
+      "type": "string"
+    },
+    "candidate_senses": {
+      "items": {
+        "$ref": "#/$defs/CandidateSense"
+      },
+      "maxItems": 3,
+      "minItems": 2,
+      "title": "Candidate Senses",
+      "type": "array"
+    },
+    "default_sense": {
+      "title": "Default Sense",
+      "type": "string"
+    },
+    "scope": {
+      "enum": [
+        "term",
+        "concept"
+      ],
+      "title": "Scope",
+      "type": "string"
+    },
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "term",
+    "candidate_senses",
+    "default_sense",
+    "scope",
+    "segment_id"
+  ],
+  "title": "AskFollowup",
+  "type": "object"
+}

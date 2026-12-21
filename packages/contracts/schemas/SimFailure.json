@@ -1,0 +1,42 @@
+{
+  "$id": "contracts/1.0.0/SimFailure",
+  "additionalProperties": false,
+  "properties": {
+    "stage": {
+      "enum": [
+        "static_scan",
+        "runtime",
+        "invariant",
+        "reference",
+        "timeout",
+        "claims",
+        "schema"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "message": {
+      "maxLength": 800,
+      "title": "Message",
+      "type": "string"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Line"
+    }
+  },
+  "required": [
+    "stage",
+    "message"
+  ],
+  "title": "SimFailure",
+  "type": "object"
+}

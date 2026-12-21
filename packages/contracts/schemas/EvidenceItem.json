@@ -1,0 +1,26 @@
+{
+  "$id": "contracts/1.0.0/EvidenceItem",
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "title": "Url",
+      "type": "string"
+    },
+    "claim_checked": {
+      "maxLength": 200,
+      "title": "Claim Checked",
+      "type": "string"
+    },
+    "supports": {
+      "title": "Supports",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "url",
+    "claim_checked",
+    "supports"
+  ],
+  "title": "EvidenceItem",
+  "type": "object"
+}

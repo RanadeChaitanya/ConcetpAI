@@ -1,0 +1,113 @@
+{
+  "$id": "contracts/1.0.0/SimPackageRef",
+  "$defs": {
+    "SimParam": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 40,
+          "title": "Label",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "default": {
+          "type": "number",
+          "title": "Default"
+        },
+        "step": {
+          "title": "Step",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "min",
+        "max",
+        "default",
+        "step"
+      ],
+      "title": "SimParam",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sim_id": {
+      "title": "Sim Id",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "human_review",
+        "static_fallback"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "object_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Object Uri"
+    },
+    "fallback_visual_uri": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Fallback Visual Uri"
+    },
+    "controls": {
+      "items": {
+        "$ref": "#/$defs/SimParam"
+      },
+      "title": "Controls",
+      "type": "array"
+    },
+    "playback_api": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Playback Api",
+      "type": "array"
+    },
+    "static_frame_t": {
+      "title": "Static Frame T",
+      "type": "number"
+    }
+  },
+  "required": [
+    "sim_id",
+    "status",
+    "object_uri",
+    "fallback_visual_uri",
+    "controls",
+    "playback_api",
+    "static_frame_t"
+  ],
+  "title": "SimPackageRef",
+  "type": "object"
+}

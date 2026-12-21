@@ -1,0 +1,22 @@
+{
+  "$id": "contracts/1.0.0/CandidateSense",
+  "additionalProperties": false,
+  "properties": {
+    "label": {
+      "maxLength": 60,
+      "title": "Label",
+      "type": "string"
+    },
+    "definition": {
+      "maxLength": 200,
+      "title": "Definition",
+      "type": "string"
+    }
+  },
+  "required": [
+    "label",
+    "definition"
+  ],
+  "title": "CandidateSense",
+  "type": "object"
+}

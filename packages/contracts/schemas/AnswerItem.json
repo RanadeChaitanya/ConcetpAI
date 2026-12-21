@@ -1,0 +1,37 @@
+{
+  "$id": "contracts/1.0.0/AnswerItem",
+  "additionalProperties": false,
+  "properties": {
+    "field": {
+      "enum": [
+        "starting_point",
+        "angle",
+        "example_domain",
+        "math_level",
+        "concept_sense"
+      ],
+      "title": "Field",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "student",
+        "default",
+        "timeout"
+      ],
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "field",
+    "value",
+    "source"
+  ],
+  "title": "AnswerItem",
+  "type": "object"
+}

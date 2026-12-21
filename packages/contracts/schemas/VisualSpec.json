@@ -1,0 +1,31 @@
+{
+  "$id": "contracts/1.0.0/VisualSpec",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "image",
+        "mermaid",
+        "none"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "spec": {
+      "title": "Spec",
+      "type": "string"
+    },
+    "alt_text": {
+      "maxLength": 240,
+      "title": "Alt Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "spec",
+    "alt_text"
+  ],
+  "title": "VisualSpec",
+  "type": "object"
+}

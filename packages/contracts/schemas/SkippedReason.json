@@ -1,0 +1,26 @@
+{
+  "$id": "contracts/1.0.0/SkippedReason",
+  "additionalProperties": false,
+  "properties": {
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "reason": {
+      "enum": [
+        "not_changing_story",
+        "model_error",
+        "limit_reached",
+        "glossary_resolved"
+      ],
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "field",
+    "reason"
+  ],
+  "title": "SkippedReason",
+  "type": "object"
+}

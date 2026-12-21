@@ -1,0 +1,79 @@
+{
+  "$id": "contracts/1.0.0/TermRequest",
+  "$defs": {
+    "GlossarySense": {
+      "additionalProperties": false,
+      "properties": {
+        "sense_id": {
+          "title": "Sense Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sense_id",
+        "label",
+        "definition",
+        "domains"
+      ],
+      "title": "GlossarySense",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "term_id": {
+      "title": "Term Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "sense": {
+      "$ref": "#/$defs/GlossarySense"
+    },
+    "first_seen_depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "First Seen Depth",
+      "type": "integer"
+    },
+    "example_context": {
+      "maxLength": 300,
+      "title": "Example Context",
+      "type": "string"
+    }
+  },
+  "required": [
+    "term_id",
+    "label",
+    "domain",
+    "sense",
+    "first_seen_depth",
+    "example_context"
+  ],
+  "title": "TermRequest",
+  "type": "object"
+}

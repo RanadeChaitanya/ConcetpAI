@@ -1,0 +1,52 @@
+{
+  "$id": "contracts/1.0.0/ComparatorVerdict",
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "match",
+        "mismatch"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "mismatch_kind": {
+      "items": {
+        "enum": [
+          "variable",
+          "direction",
+          "units",
+          "condition",
+          "term"
+        ],
+        "type": "string"
+      },
+      "title": "Mismatch Kind",
+      "type": "array"
+    },
+    "detail": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Detail"
+    }
+  },
+  "required": [
+    "segment_id",
+    "verdict",
+    "mismatch_kind",
+    "detail"
+  ],
+  "title": "ComparatorVerdict",
+  "type": "object"
+}

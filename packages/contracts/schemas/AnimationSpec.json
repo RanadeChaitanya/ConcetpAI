@@ -1,0 +1,40 @@
+{
+  "$id": "contracts/1.0.0/AnimationSpec",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "simulation",
+        "svg_animation",
+        "none"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "intent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Intent"
+    },
+    "claims_shown": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Claims Shown",
+      "type": "array"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "AnimationSpec",
+  "type": "object"
+}

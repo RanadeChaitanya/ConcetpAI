@@ -1,0 +1,43 @@
+{
+  "$id": "contracts/1.0.0/ProgressUpdate",
+  "additionalProperties": false,
+  "properties": {
+    "concept_id": {
+      "title": "Concept Id",
+      "type": "string"
+    },
+    "depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth",
+      "type": "integer"
+    },
+    "position_s": {
+      "title": "Position S",
+      "type": "number"
+    },
+    "completed": {
+      "title": "Completed",
+      "type": "boolean"
+    },
+    "terms_reviewed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Terms Reviewed",
+      "type": "array"
+    }
+  },
+  "required": [
+    "concept_id",
+    "depth",
+    "position_s",
+    "completed",
+    "terms_reviewed"
+  ],
+  "title": "ProgressUpdate",
+  "type": "object"
+}

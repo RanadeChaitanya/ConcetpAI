@@ -1,0 +1,5 @@
+use_default_settings: true
+server:
+  limiter: false # private network only
+search:
+  formats: [html, json]

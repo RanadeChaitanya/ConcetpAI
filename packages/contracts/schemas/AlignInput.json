@@ -1,0 +1,75 @@
+{
+  "$id": "contracts/1.0.0/AlignInput",
+  "$defs": {
+    "SegmentBoundary": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "start_s": {
+          "title": "Start S",
+          "type": "number"
+        },
+        "end_s": {
+          "title": "End S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "segment_id",
+        "start_s",
+        "end_s"
+      ],
+      "title": "SegmentBoundary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth",
+      "type": "integer"
+    },
+    "wav_uri": {
+      "title": "Wav Uri",
+      "type": "string"
+    },
+    "script": {
+      "title": "Script",
+      "type": "string"
+    },
+    "language": {
+      "const": "en",
+      "default": "en",
+      "title": "Language",
+      "type": "string"
+    },
+    "boundaries": {
+      "items": {
+        "$ref": "#/$defs/SegmentBoundary"
+      },
+      "title": "Boundaries",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "depth",
+    "wav_uri",
+    "script",
+    "boundaries"
+  ],
+  "title": "AlignInput",
+  "type": "object"
+}

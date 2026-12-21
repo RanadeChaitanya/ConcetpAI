@@ -1,0 +1,329 @@
+{
+  "$id": "contracts/1.0.0/StorytellerPrompt",
+  "$defs": {
+    "ComparatorVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "match",
+            "mismatch"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "mismatch_kind": {
+          "items": {
+            "enum": [
+              "variable",
+              "direction",
+              "units",
+              "condition",
+              "term"
+            ],
+            "type": "string"
+          },
+          "title": "Mismatch Kind",
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "segment_id",
+        "verdict",
+        "mismatch_kind",
+        "detail"
+      ],
+      "title": "ComparatorVerdict",
+      "type": "object"
+    },
+    "GlossaryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Term Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "senses": {
+          "items": {
+            "$ref": "#/$defs/GlossarySense"
+          },
+          "title": "Senses",
+          "type": "array"
+        },
+        "aliases": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "term_id",
+        "label",
+        "domain",
+        "senses"
+      ],
+      "title": "GlossaryEntry",
+      "type": "object"
+    },
+    "GlossarySense": {
+      "additionalProperties": false,
+      "properties": {
+        "sense_id": {
+          "title": "Sense Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sense_id",
+        "label",
+        "definition",
+        "domains"
+      ],
+      "title": "GlossarySense",
+      "type": "object"
+    },
+    "ReviewIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "issue_type": {
+          "enum": [
+            "inaccurate",
+            "jargon_undefined",
+            "unclear_analogy",
+            "missing_step",
+            "term_sense_wrong",
+            "unsupported_claim"
+          ],
+          "title": "Issue Type",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 400,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "suggested_fix": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Fix"
+        },
+        "severity": {
+          "enum": [
+            "blocking",
+            "minor"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "issue_type",
+        "explanation",
+        "suggested_fix",
+        "severity"
+      ],
+      "title": "ReviewIssue",
+      "type": "object"
+    },
+    "SanitizerFlag": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "instruction_like",
+            "off_topic",
+            "too_long",
+            "unsafe",
+            "role_marker"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "dropped",
+            "rephrased"
+          ],
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "action"
+      ],
+      "title": "SanitizerFlag",
+      "type": "object"
+    },
+    "SegmentFeedback": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ReviewIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "mismatches": {
+          "items": {
+            "$ref": "#/$defs/ComparatorVerdict"
+          },
+          "title": "Mismatches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segment_id",
+        "attempt",
+        "issues",
+        "mismatches"
+      ],
+      "title": "SegmentFeedback",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "system_rules_ref": {
+      "title": "System Rules Ref",
+      "type": "string"
+    },
+    "user_message": {
+      "title": "User Message",
+      "type": "string"
+    },
+    "preferences_clean": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Preferences Clean"
+    },
+    "sanitizer_flags": {
+      "items": {
+        "$ref": "#/$defs/SanitizerFlag"
+      },
+      "title": "Sanitizer Flags",
+      "type": "array"
+    },
+    "glossary_context": {
+      "items": {
+        "$ref": "#/$defs/GlossaryEntry"
+      },
+      "title": "Glossary Context",
+      "type": "array"
+    },
+    "feedback_block": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/SegmentFeedback"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Feedback Block"
+    },
+    "prompt_text": {
+      "title": "Prompt Text",
+      "type": "string"
+    },
+    "prompt_hash": {
+      "title": "Prompt Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "prompt_version",
+    "system_rules_ref",
+    "user_message",
+    "preferences_clean",
+    "sanitizer_flags",
+    "glossary_context",
+    "feedback_block",
+    "prompt_text",
+    "prompt_hash"
+  ],
+  "title": "StorytellerPrompt",
+  "type": "object"
+}

@@ -1,0 +1,31 @@
+{
+  "$id": "contracts/1.0.0/GraphNeighbor",
+  "additionalProperties": false,
+  "description": "One result of the concept_graph_neighbors tool (spec 6.1).",
+  "properties": {
+    "concept_id": {
+      "title": "Concept Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "one_line_summary": {
+      "title": "One Line Summary",
+      "type": "string"
+    },
+    "relation": {
+      "title": "Relation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "concept_id",
+    "title",
+    "one_line_summary",
+    "relation"
+  ],
+  "title": "GraphNeighbor",
+  "type": "object"
+}

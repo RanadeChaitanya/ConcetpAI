@@ -1,0 +1,57 @@
+{
+  "$id": "contracts/1.0.0/ReferenceCase",
+  "$defs": {
+    "ExpectedValue": {
+      "additionalProperties": false,
+      "properties": {
+        "series": {
+          "title": "Series",
+          "type": "string"
+        },
+        "at_t": {
+          "title": "At T",
+          "type": "number"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "tolerance": {
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "series",
+        "at_t",
+        "value",
+        "tolerance"
+      ],
+      "title": "ExpectedValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "params": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Params",
+      "type": "object"
+    },
+    "expected": {
+      "items": {
+        "$ref": "#/$defs/ExpectedValue"
+      },
+      "title": "Expected",
+      "type": "array"
+    }
+  },
+  "required": [
+    "params",
+    "expected"
+  ],
+  "title": "ReferenceCase",
+  "type": "object"
+}
