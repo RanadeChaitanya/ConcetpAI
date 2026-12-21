@@ -1,8 +1,22 @@
 name: conceptai
 
 x-vllm: &vllm
-  image: vllm/vllm-openai:latest # Phase 4 pins the version together with the serving scripts
+  image: vllm/vllm-openai:v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
   profiles: [gpu]
+  volumes: ["./infra/vllm:/serve:ro", "model-weights:/root/.cache/huggingface"]
+  environment:
+    MODEL_STORY_ID: ${MODEL_STORY_ID}
+    MODEL_STORY_REVISION: ${MODEL_STORY_REVISION}
+    VLLM_STORY_GPUS: ${VLLM_STORY_GPUS:-8}
+    MODEL_MAKER_ID: ${MODEL_MAKER_ID}
+    MODEL_MAKER_REVISION: ${MODEL_MAKER_REVISION}
+    VLLM_MAKER_GPUS: ${VLLM_MAKER_GPUS:-8}
+    MODEL_REVIEW_ID: ${MODEL_REVIEW_ID}
+    MODEL_REVIEW_REVISION: ${MODEL_REVIEW_REVISION}
+    VLLM_REVIEW_GPUS: ${VLLM_REVIEW_GPUS:-4}
+    MODEL_SMALL_ID: ${MODEL_SMALL_ID}
+    MODEL_SMALL_REVISION: ${MODEL_SMALL_REVISION}
+    VLLM_SMALL_GPUS: ${VLLM_SMALL_GPUS:-1}
   ipc: host
   deploy:
     resources:
@@ -19,11 +33,11 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/v1/health').raise_for_status()"]
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8000/v1/health')"]
       interval: 5s
       retries: 10
 
-  # Runs the orchestrator with fixture clients. The model servers join in Phase 4.
+  # Runs the orchestrator. MODEL_CLIENTS chooses between fixtures and the model servers.
   worker-cpu:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     env_file: .env
@@ -77,17 +91,18 @@ services:
 
   vllm-story:
     <<: *vllm
-    command: ["--model", "${MODEL_STORY_ID}", "--max-model-len", "32768"]
+    entrypoint: ["sh", "/serve/story.sh"]
   vllm-maker:
     <<: *vllm
-    command: ["--model", "${MODEL_MAKER_ID}"]
+    entrypoint: ["sh", "/serve/maker.sh"]
   vllm-review:
     <<: *vllm
-    command: ["--model", "${MODEL_REVIEW_ID}", "--max-model-len", "65536"]
+    entrypoint: ["sh", "/serve/review.sh"]
   vllm-small:
     <<: *vllm
-    command: ["--model", "${MODEL_SMALL_ID}"]
+    entrypoint: ["sh", "/serve/small.sh"]
 
 volumes:
   postgres-data:
   minio-data:
+  model-weights:

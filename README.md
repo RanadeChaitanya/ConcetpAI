@@ -14,7 +14,8 @@ docker compose up --build
 
 - Web: http://localhost:5173
 - API: http://localhost:8000/v1/health
-- The worker that creates the stories replays fixtures until Phase 4, so try "pendulum".
+- The worker that creates the stories replays fixtures, so try "pendulum". `MODEL_CLIENTS=real` calls
+  the model servers instead, see [infra/vllm](infra/vllm/README.md).
 - Readiness: http://localhost:8000/v1/ready returns 503 until the model servers are up. They need
   GPUs and start with `docker compose --profile gpu up`.
 
@@ -32,4 +33,5 @@ process with its own set. No model is called: see [evals/fixtures](evals/fixture
 
 ## Status
 
-See [CHANGELOG.md](CHANGELOG.md) for the build phases finished so far.
+See [CHANGELOG.md](CHANGELOG.md) for the build phases finished so far, and [docs/PLAN.md](docs/PLAN.md)
+for the next ones.

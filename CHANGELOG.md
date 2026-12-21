@@ -33,3 +33,12 @@
 - The `worker-cpu` service, a queue between the API and the orchestrator, and recovery of runs that
   lost their worker.
 - Only the requested depth is generated.
+
+## Phase 4: Real model serving (in progress)
+
+- Versioned prompt files for every model role, and a loader.
+- A client for the model servers: JSON Schema output, tools, timeouts, token counts and pinned
+  revisions. `MODEL_CLIENTS` chooses between it and the fixtures, which stay the default.
+- Serving scripts for the four models, for a pinned vLLM version.
+- A plan for the remaining phases in `docs/PLAN.md`.
+- Not done: nothing has run on a real model yet, so the acceptance criteria are open.
