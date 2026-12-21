@@ -1,4 +1,6 @@
 from alembic import command
+from alembic.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from app.tables import Base
 from sqlalchemy import NullPool, create_engine, inspect, text
 
@@ -28,6 +30,19 @@ def test_migrations_run_from_an_empty_database_and_back() -> None:
     command.downgrade(config, "base")
     assert inspect(engine).get_table_names() == ["alembic_version"]
     command.upgrade(config, "head")
+
+
+def test_every_migration_goes_up_down_and_up_again() -> None:
+    url = empty_database("migration_steps")
+    config = alembic_config(url)
+    engine = create_engine(url, poolclass=NullPool)
+    revisions = [script.revision for script in ScriptDirectory.from_config(config).walk_revisions()]
+    for revision in reversed(revisions):
+        for step in ("up", "down", "up"):
+            command.upgrade(config, "+1") if step == "up" else command.downgrade(config, "-1")
+            with engine.connect() as connection:
+                current = MigrationContext.configure(connection).get_current_revision()
+            assert (current == revision) == (step == "up"), (revision, step)
 
 
 def test_schema_follows_section_11(database_url: str) -> None:

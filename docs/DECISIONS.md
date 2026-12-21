@@ -147,5 +147,5 @@ Where the code deviates from, or adds to, the build specification.
 | Input guard | `test_input_guard.py` 24 | 24 |
 | Rate limiting | `test_rate_limit.py` 7 | 7 |
 | Settings | `test_settings.py` 5 | 5 |
-| Migrations | `test_migrations.py` 3 | 3 |
-| **Total** | 12 files | **281** |
+| Migrations | `test_migrations.py` 4 | 4 |
+| **Total** | 12 files | **282** |
