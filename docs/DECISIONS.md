@@ -22,3 +22,12 @@ Where the code deviates from, or adds to, the build specification.
 - Tag: `latest` when pulled on 2026-12-21, reporting MinIO `RELEASE.2026-12-21T00-09-29Z`. Compose
   pins the digest only, because `latest` moves.
 - Specification: Sections 3.3 and 17 updated.
+
+## TypeScript is pinned to 6.0.3
+
+- Date: 2026-12-21
+- Deviation: the specification gives no version, and the newest release is 7.1.2.
+- Decision: stay on 6.0.3. `typescript-eslint` 8.76.0 supports TypeScript `>=4.8.4 <6.1.0`, so
+  version 7 would leave linting unsupported.
+- Revisit when `typescript-eslint` supports TypeScript 7.
+- Specification: Section 3.2 points here.
