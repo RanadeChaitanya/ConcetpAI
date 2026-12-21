@@ -167,6 +167,14 @@ def test_cost_cap_stops_at_the_next_node_boundary(orchestra: Build) -> None:
     assert run.jobs("align") == []
 
 
+def test_output_tokens_alone_can_reach_the_cost_cap(orchestra: Build) -> None:
+    run = orchestra(run_cost_cap_gpu_s=20)  # the fixture story has 1400 output tokens
+    run.start()
+    assert failure(run) == "cost_cap"
+    assert run.nodes()[-1] == "storyteller"
+    assert run.jobs("r1") == []
+
+
 def test_tokens_count_towards_the_cost(settings: Settings) -> None:
     budget = Budget(settings, BudgetLedger(tokens_out=3600 * 50))
     budget.check_cost()

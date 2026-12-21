@@ -6,7 +6,8 @@ from app.settings import Settings
 
 from orchestrator.state import BudgetLedger, RunFailed
 
-# shortcut: a guessed rate turns tokens into GPU seconds, measure it with real serving (Phase 4).
+# UNMEASURED placeholder, like RUN_COST_CAP_GPU_S.
+# shortcut: a guessed rate turns tokens into GPU seconds, Phase 4 replaces it with a measured one.
 TOKENS_PER_GPU_S = 50
 
 

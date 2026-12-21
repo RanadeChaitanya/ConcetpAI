@@ -229,8 +229,7 @@ Where the code deviates from, or adds to, the build specification.
   - A term without a verified definition is left out of the package's term list. It does not change
     the status of the run, because Section 7.5 only names segments and simulations.
   - Until a simulation is verified, its artifact in the run state has the status `human_review`.
-- Cost: the cap adds the seconds reported by the workers and one second per 50 output tokens. The
-  rate is a guess until real serving is measured in Phase 4.
+- Cost: see "The cost cap uses unmeasured numbers".
 - Term length: Section 8.10 allows 60 to 90 words but also at most 32 seconds, which is 74 words at
   140 words per minute. Both rules are enforced, so the shorter one decides.
 
@@ -245,6 +244,15 @@ Where the code deviates from, or adds to, the build specification.
 - A run is linked to its concept only when the package is assembled. Until then it is matched by the
   concept's name. The domain is not known yet, so another concept with exactly the same name in
   another domain also returns 409 during that time.
+
+## The cost cap uses unmeasured numbers
+
+- Date: 2026-12-21
+- **UNMEASURED**: `RUN_COST_CAP_GPU_S` (3600) and the conversion of 50 output tokens to one GPU second
+  (`TOKENS_PER_GPU_S`). Both are placeholders. No model or GPU has been measured.
+- The cost of a run is the seconds reported by the workers plus its output tokens divided by that
+  rate. The orchestrator enforces the cap at every node boundary, whatever the numbers are.
+- Owner: Phase 4 replaces both with values measured on real serving.
 
 ## How tests are counted
 
