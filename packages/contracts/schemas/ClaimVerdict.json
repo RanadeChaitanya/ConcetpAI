@@ -1,0 +1,38 @@
+{
+  "$id": "contracts/1.0.0/ClaimVerdict",
+  "additionalProperties": false,
+  "properties": {
+    "claim": {
+      "title": "Claim",
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "supported",
+        "contradicted",
+        "unclear"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "detail": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Detail"
+    }
+  },
+  "required": [
+    "claim",
+    "verdict",
+    "detail"
+  ],
+  "title": "ClaimVerdict",
+  "type": "object"
+}

@@ -1,0 +1,42 @@
+{
+  "$id": "contracts/1.0.0/TermListItem",
+  "additionalProperties": false,
+  "properties": {
+    "term_id": {
+      "title": "Term Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "gloss": {
+      "title": "Gloss",
+      "type": "string"
+    },
+    "audio_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Audio Url"
+    },
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "term_id",
+    "label",
+    "gloss",
+    "audio_url",
+    "segment_id"
+  ],
+  "title": "TermListItem",
+  "type": "object"
+}

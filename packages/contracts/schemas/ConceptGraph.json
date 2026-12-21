@@ -1,0 +1,62 @@
+{
+  "$id": "contracts/1.0.0/ConceptGraph",
+  "$defs": {
+    "GraphLink": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_id": {
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "requires",
+            "extends",
+            "contrasts_with"
+          ],
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept_id",
+        "title",
+        "relation"
+      ],
+      "title": "GraphLink",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "concept_id": {
+      "title": "Concept Id",
+      "type": "string"
+    },
+    "prerequisites": {
+      "items": {
+        "$ref": "#/$defs/GraphLink"
+      },
+      "title": "Prerequisites",
+      "type": "array"
+    },
+    "follow_ups": {
+      "items": {
+        "$ref": "#/$defs/GraphLink"
+      },
+      "title": "Follow Ups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "concept_id",
+    "prerequisites",
+    "follow_ups"
+  ],
+  "title": "ConceptGraph",
+  "type": "object"
+}

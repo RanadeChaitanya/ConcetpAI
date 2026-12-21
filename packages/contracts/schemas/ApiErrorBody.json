@@ -1,0 +1,58 @@
+{
+  "$id": "contracts/1.0.0/ApiErrorBody",
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "enum": [
+        "invalid_request",
+        "not_found",
+        "not_ready",
+        "conflict",
+        "rate_limited",
+        "unsafe_content",
+        "run_failed",
+        "internal"
+      ],
+      "title": "Code",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "retry_after_s": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retry After S"
+    },
+    "field_errors": {
+      "anyOf": [
+        {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Field Errors"
+    }
+  },
+  "required": [
+    "code",
+    "message"
+  ],
+  "title": "ApiErrorBody",
+  "type": "object"
+}

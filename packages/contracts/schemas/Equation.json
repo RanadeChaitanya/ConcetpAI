@@ -1,0 +1,17 @@
+{
+  "$id": "contracts/1.0.0/Equation",
+  "additionalProperties": false,
+  "properties": {
+    "latex": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Latex",
+      "type": "string"
+    }
+  },
+  "required": [
+    "latex"
+  ],
+  "title": "Equation",
+  "type": "object"
+}

@@ -1,0 +1,378 @@
+{
+  "$id": "contracts/1.0.0/StoryDraft",
+  "$defs": {
+    "AnimationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "simulation",
+            "svg_animation",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intent"
+        },
+        "claims_shown": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Claims Shown",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "AnimationSpec",
+      "type": "object"
+    },
+    "AskFollowup": {
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        },
+        "candidate_senses": {
+          "items": {
+            "$ref": "#/$defs/CandidateSense"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Candidate Senses",
+          "type": "array"
+        },
+        "default_sense": {
+          "title": "Default Sense",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "term",
+            "concept"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term",
+        "candidate_senses",
+        "default_sense",
+        "scope",
+        "segment_id"
+      ],
+      "title": "AskFollowup",
+      "type": "object"
+    },
+    "CandidateSense": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "maxLength": 60,
+          "title": "Label",
+          "type": "string"
+        },
+        "definition": {
+          "maxLength": 200,
+          "title": "Definition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "definition"
+      ],
+      "title": "CandidateSense",
+      "type": "object"
+    },
+    "Equation": {
+      "additionalProperties": false,
+      "properties": {
+        "latex": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latex"
+      ],
+      "title": "Equation",
+      "type": "object"
+    },
+    "IntuitionMap": {
+      "additionalProperties": false,
+      "properties": {
+        "problem": {
+          "maxLength": 600,
+          "minLength": 20,
+          "title": "Problem",
+          "type": "string"
+        },
+        "analogy": {
+          "maxLength": 800,
+          "minLength": 20,
+          "title": "Analogy",
+          "type": "string"
+        },
+        "building_blocks": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "title": "Building Blocks",
+          "type": "array"
+        },
+        "analogy_breaks": {
+          "maxLength": 600,
+          "minLength": 20,
+          "title": "Analogy Breaks",
+          "type": "string"
+        }
+      },
+      "required": [
+        "problem",
+        "analogy",
+        "building_blocks",
+        "analogy_breaks"
+      ],
+      "title": "IntuitionMap",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "architect",
+            "storyteller",
+            "term_writer",
+            "reviewer",
+            "comparator",
+            "maker",
+            "tts",
+            "align",
+            "image",
+            "sanitizer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "model_id",
+        "model_version",
+        "temperature",
+        "prompt_version",
+        "input_hash",
+        "latency_ms"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Segment": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "pattern": "^seg-\\d{3}$",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "narration": {
+          "maxLength": 2400,
+          "minLength": 20,
+          "title": "Narration",
+          "type": "string"
+        },
+        "word_count": {
+          "title": "Word Count",
+          "type": "integer"
+        },
+        "terms_introduced": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Terms Introduced",
+          "type": "array"
+        },
+        "equation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Equation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visual": {
+          "$ref": "#/$defs/VisualSpec"
+        },
+        "animation": {
+          "$ref": "#/$defs/AnimationSpec"
+        }
+      },
+      "required": [
+        "segment_id",
+        "narration",
+        "word_count",
+        "terms_introduced",
+        "equation",
+        "visual",
+        "animation"
+      ],
+      "title": "Segment",
+      "type": "object"
+    },
+    "VisualSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "image",
+            "mermaid",
+            "none"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "spec": {
+          "title": "Spec",
+          "type": "string"
+        },
+        "alt_text": {
+          "maxLength": 240,
+          "title": "Alt Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "spec",
+        "alt_text"
+      ],
+      "title": "VisualSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth",
+      "type": "integer"
+    },
+    "title": {
+      "maxLength": 120,
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "maxLength": 300,
+      "title": "Summary",
+      "type": "string"
+    },
+    "intuition_map": {
+      "$ref": "#/$defs/IntuitionMap"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/Segment"
+      },
+      "maxItems": 40,
+      "minItems": 3,
+      "title": "Segments",
+      "type": "array"
+    },
+    "tool_calls": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AskFollowup"
+      },
+      "title": "Tool Calls",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    }
+  },
+  "required": [
+    "run_id",
+    "depth",
+    "title",
+    "summary",
+    "intuition_map",
+    "segments",
+    "provenance"
+  ],
+  "title": "StoryDraft",
+  "type": "object"
+}

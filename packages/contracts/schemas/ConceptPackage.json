@@ -1,0 +1,772 @@
+{
+  "$id": "contracts/1.0.0/ConceptPackage",
+  "$defs": {
+    "AnswerItem": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "starting_point",
+            "angle",
+            "example_domain",
+            "math_level",
+            "concept_sense"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "student",
+            "default",
+            "timeout"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "source"
+      ],
+      "title": "AnswerItem",
+      "type": "object"
+    },
+    "Answers": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "answers": {
+          "items": {
+            "$ref": "#/$defs/AnswerItem"
+          },
+          "title": "Answers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "answers"
+      ],
+      "title": "Answers",
+      "type": "object"
+    },
+    "ConceptGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_id": {
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "prerequisites": {
+          "items": {
+            "$ref": "#/$defs/GraphLink"
+          },
+          "title": "Prerequisites",
+          "type": "array"
+        },
+        "follow_ups": {
+          "items": {
+            "$ref": "#/$defs/GraphLink"
+          },
+          "title": "Follow Ups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "concept_id",
+        "prerequisites",
+        "follow_ups"
+      ],
+      "title": "ConceptGraph",
+      "type": "object"
+    },
+    "Equation": {
+      "additionalProperties": false,
+      "properties": {
+        "latex": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "latex"
+      ],
+      "title": "Equation",
+      "type": "object"
+    },
+    "GraphLink": {
+      "additionalProperties": false,
+      "properties": {
+        "concept_id": {
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "relation": {
+          "enum": [
+            "requires",
+            "extends",
+            "contrasts_with"
+          ],
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept_id",
+        "title",
+        "relation"
+      ],
+      "title": "GraphLink",
+      "type": "object"
+    },
+    "IntuitionMap": {
+      "additionalProperties": false,
+      "properties": {
+        "problem": {
+          "maxLength": 600,
+          "minLength": 20,
+          "title": "Problem",
+          "type": "string"
+        },
+        "analogy": {
+          "maxLength": 800,
+          "minLength": 20,
+          "title": "Analogy",
+          "type": "string"
+        },
+        "building_blocks": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "title": "Building Blocks",
+          "type": "array"
+        },
+        "analogy_breaks": {
+          "maxLength": 600,
+          "minLength": 20,
+          "title": "Analogy Breaks",
+          "type": "string"
+        }
+      },
+      "required": [
+        "problem",
+        "analogy",
+        "building_blocks",
+        "analogy_breaks"
+      ],
+      "title": "IntuitionMap",
+      "type": "object"
+    },
+    "PackageProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "models": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "family_check": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Family Check",
+          "type": "object"
+        },
+        "verdicts": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Verdicts",
+          "type": "array"
+        },
+        "answers": {
+          "$ref": "#/$defs/Answers"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "prompt_version",
+        "models",
+        "family_check",
+        "verdicts",
+        "answers",
+        "created_at"
+      ],
+      "title": "PackageProvenance",
+      "type": "object"
+    },
+    "PackageSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        },
+        "start_s": {
+          "title": "Start S",
+          "type": "number"
+        },
+        "end_s": {
+          "title": "End S",
+          "type": "number"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/WordTiming"
+          },
+          "title": "Words",
+          "type": "array"
+        },
+        "terms_introduced": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Terms Introduced",
+          "type": "array"
+        },
+        "equation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Equation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisualResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sim": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SimPackageRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "human_review"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reviewer_summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reviewer Summary"
+        }
+      },
+      "required": [
+        "segment_id",
+        "title",
+        "narration",
+        "start_s",
+        "end_s",
+        "words",
+        "terms_introduced",
+        "equation",
+        "visual",
+        "sim",
+        "status",
+        "reviewer_summary"
+      ],
+      "title": "PackageSegment",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "architect",
+            "storyteller",
+            "term_writer",
+            "reviewer",
+            "comparator",
+            "maker",
+            "tts",
+            "align",
+            "image",
+            "sanitizer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "model_id",
+        "model_version",
+        "temperature",
+        "prompt_version",
+        "input_hash",
+        "latency_ms"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "SimPackageRef": {
+      "additionalProperties": false,
+      "properties": {
+        "sim_id": {
+          "title": "Sim Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "human_review",
+            "static_fallback"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "object_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Object Uri"
+        },
+        "fallback_visual_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fallback Visual Uri"
+        },
+        "controls": {
+          "items": {
+            "$ref": "#/$defs/SimParam"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "playback_api": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Playback Api",
+          "type": "array"
+        },
+        "static_frame_t": {
+          "title": "Static Frame T",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sim_id",
+        "status",
+        "object_uri",
+        "fallback_visual_uri",
+        "controls",
+        "playback_api",
+        "static_frame_t"
+      ],
+      "title": "SimPackageRef",
+      "type": "object"
+    },
+    "SimParam": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 40,
+          "title": "Label",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "default": {
+          "type": "number",
+          "title": "Default"
+        },
+        "step": {
+          "title": "Step",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "min",
+        "max",
+        "default",
+        "step"
+      ],
+      "title": "SimParam",
+      "type": "object"
+    },
+    "TermListItem": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "title": "Term Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "gloss": {
+          "title": "Gloss",
+          "type": "string"
+        },
+        "audio_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Audio Url"
+        },
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term_id",
+        "label",
+        "gloss",
+        "audio_url",
+        "segment_id"
+      ],
+      "title": "TermListItem",
+      "type": "object"
+    },
+    "VisualResult": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "equation",
+            "scene",
+            "mermaid"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "image_uri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Image Uri"
+        },
+        "mermaid_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mermaid Source"
+        },
+        "mermaid_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mermaid Ok"
+        },
+        "alt_text": {
+          "title": "Alt Text",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "run_id",
+        "segment_id",
+        "kind",
+        "image_uri",
+        "mermaid_source",
+        "mermaid_ok",
+        "alt_text",
+        "width",
+        "height",
+        "provenance"
+      ],
+      "title": "VisualResult",
+      "type": "object"
+    },
+    "WordTiming": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "start_s": {
+          "title": "Start S",
+          "type": "number"
+        },
+        "end_s": {
+          "title": "End S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "segment_id",
+        "text",
+        "start_s",
+        "end_s"
+      ],
+      "title": "WordTiming",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "concept_id": {
+      "title": "Concept Id",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth",
+      "type": "integer"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+    },
+    "audio_url": {
+      "title": "Audio Url",
+      "type": "string"
+    },
+    "audio_mp3_url": {
+      "title": "Audio Mp3 Url",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/PackageSegment"
+      },
+      "title": "Segments",
+      "type": "array"
+    },
+    "intuition_map": {
+      "$ref": "#/$defs/IntuitionMap"
+    },
+    "terms": {
+      "items": {
+        "$ref": "#/$defs/TermListItem"
+      },
+      "title": "Terms",
+      "type": "array"
+    },
+    "graph_links": {
+      "$ref": "#/$defs/ConceptGraph"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "completed_with_review"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/PackageProvenance"
+    }
+  },
+  "required": [
+    "concept_id",
+    "version",
+    "depth",
+    "title",
+    "summary",
+    "duration_s",
+    "audio_url",
+    "audio_mp3_url",
+    "segments",
+    "intuition_map",
+    "terms",
+    "graph_links",
+    "status",
+    "provenance"
+  ],
+  "title": "ConceptPackage",
+  "type": "object"
+}

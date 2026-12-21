@@ -1,0 +1,32 @@
+{
+  "$id": "contracts/1.0.0/InvariantResult",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    },
+    "detail": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Detail"
+    }
+  },
+  "required": [
+    "name",
+    "passed",
+    "detail"
+  ],
+  "title": "InvariantResult",
+  "type": "object"
+}

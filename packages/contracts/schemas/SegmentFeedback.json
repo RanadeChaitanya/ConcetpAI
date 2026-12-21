@@ -1,0 +1,144 @@
+{
+  "$id": "contracts/1.0.0/SegmentFeedback",
+  "$defs": {
+    "ComparatorVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "match",
+            "mismatch"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "mismatch_kind": {
+          "items": {
+            "enum": [
+              "variable",
+              "direction",
+              "units",
+              "condition",
+              "term"
+            ],
+            "type": "string"
+          },
+          "title": "Mismatch Kind",
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "segment_id",
+        "verdict",
+        "mismatch_kind",
+        "detail"
+      ],
+      "title": "ComparatorVerdict",
+      "type": "object"
+    },
+    "ReviewIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "issue_type": {
+          "enum": [
+            "inaccurate",
+            "jargon_undefined",
+            "unclear_analogy",
+            "missing_step",
+            "term_sense_wrong",
+            "unsupported_claim"
+          ],
+          "title": "Issue Type",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 400,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "suggested_fix": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Fix"
+        },
+        "severity": {
+          "enum": [
+            "blocking",
+            "minor"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "issue_type",
+        "explanation",
+        "suggested_fix",
+        "severity"
+      ],
+      "title": "ReviewIssue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "attempt": {
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/ReviewIssue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "mismatches": {
+      "items": {
+        "$ref": "#/$defs/ComparatorVerdict"
+      },
+      "title": "Mismatches",
+      "type": "array"
+    }
+  },
+  "required": [
+    "segment_id",
+    "attempt",
+    "issues",
+    "mismatches"
+  ],
+  "title": "SegmentFeedback",
+  "type": "object"
+}

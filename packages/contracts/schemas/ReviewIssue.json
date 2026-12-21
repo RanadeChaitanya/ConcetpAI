@@ -1,0 +1,56 @@
+{
+  "$id": "contracts/1.0.0/ReviewIssue",
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "issue_type": {
+      "enum": [
+        "inaccurate",
+        "jargon_undefined",
+        "unclear_analogy",
+        "missing_step",
+        "term_sense_wrong",
+        "unsupported_claim"
+      ],
+      "title": "Issue Type",
+      "type": "string"
+    },
+    "explanation": {
+      "maxLength": 400,
+      "title": "Explanation",
+      "type": "string"
+    },
+    "suggested_fix": {
+      "anyOf": [
+        {
+          "maxLength": 400,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Suggested Fix"
+    },
+    "severity": {
+      "enum": [
+        "blocking",
+        "minor"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "required": [
+    "segment_id",
+    "issue_type",
+    "explanation",
+    "suggested_fix",
+    "severity"
+  ],
+  "title": "ReviewIssue",
+  "type": "object"
+}

@@ -13,3 +13,6 @@ check:
 	pnpm --filter web lint
 	pnpm --filter web typecheck
 	pnpm --filter web test
+
+contracts:
+	PYTHONPATH=packages uv run python -m contracts.export

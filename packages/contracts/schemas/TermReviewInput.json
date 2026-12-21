@@ -1,0 +1,40 @@
+{
+  "$id": "contracts/1.0.0/TermReviewInput",
+  "additionalProperties": false,
+  "properties": {
+    "term_id": {
+      "title": "Term Id",
+      "type": "string"
+    },
+    "sense_label": {
+      "title": "Sense Label",
+      "type": "string"
+    },
+    "sense_definition": {
+      "title": "Sense Definition",
+      "type": "string"
+    },
+    "example_sentence": {
+      "title": "Example Sentence",
+      "type": "string"
+    },
+    "definition_script": {
+      "title": "Definition Script",
+      "type": "string"
+    },
+    "gloss": {
+      "title": "Gloss",
+      "type": "string"
+    }
+  },
+  "required": [
+    "term_id",
+    "sense_label",
+    "sense_definition",
+    "example_sentence",
+    "definition_script",
+    "gloss"
+  ],
+  "title": "TermReviewInput",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+{
+  "$id": "contracts/1.0.0/ResolvedSense",
+  "additionalProperties": false,
+  "properties": {
+    "term_id": {
+      "title": "Term Id",
+      "type": "string"
+    },
+    "sense_id": {
+      "title": "Sense Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "term_id",
+    "sense_id"
+  ],
+  "title": "ResolvedSense",
+  "type": "object"
+}

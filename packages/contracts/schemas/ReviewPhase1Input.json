@@ -1,0 +1,47 @@
+{
+  "$id": "contracts/1.0.0/ReviewPhase1Input",
+  "$defs": {
+    "EquationItem": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "latex": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Latex",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "latex"
+      ],
+      "title": "EquationItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Intentionally has no narration, title, domain or depth.",
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "equations": {
+      "items": {
+        "$ref": "#/$defs/EquationItem"
+      },
+      "title": "Equations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "equations"
+  ],
+  "title": "ReviewPhase1Input",
+  "type": "object"
+}

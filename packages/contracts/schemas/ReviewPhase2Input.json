@@ -1,0 +1,222 @@
+{
+  "$id": "contracts/1.0.0/ReviewPhase2Input",
+  "$defs": {
+    "EquationCheckItem": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "restatement": {
+          "title": "Restatement",
+          "type": "string"
+        },
+        "narration_excerpt": {
+          "title": "Narration Excerpt",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "restatement",
+        "narration_excerpt"
+      ],
+      "title": "EquationCheckItem",
+      "type": "object"
+    },
+    "GlossaryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Term Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "senses": {
+          "items": {
+            "$ref": "#/$defs/GlossarySense"
+          },
+          "title": "Senses",
+          "type": "array"
+        },
+        "aliases": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "term_id",
+        "label",
+        "domain",
+        "senses"
+      ],
+      "title": "GlossaryEntry",
+      "type": "object"
+    },
+    "GlossarySense": {
+      "additionalProperties": false,
+      "properties": {
+        "sense_id": {
+          "title": "Sense Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sense_id",
+        "label",
+        "definition",
+        "domains"
+      ],
+      "title": "GlossarySense",
+      "type": "object"
+    },
+    "IntuitionMap": {
+      "additionalProperties": false,
+      "properties": {
+        "problem": {
+          "maxLength": 600,
+          "minLength": 20,
+          "title": "Problem",
+          "type": "string"
+        },
+        "analogy": {
+          "maxLength": 800,
+          "minLength": 20,
+          "title": "Analogy",
+          "type": "string"
+        },
+        "building_blocks": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 2,
+          "title": "Building Blocks",
+          "type": "array"
+        },
+        "analogy_breaks": {
+          "maxLength": 600,
+          "minLength": 20,
+          "title": "Analogy Breaks",
+          "type": "string"
+        }
+      },
+      "required": [
+        "problem",
+        "analogy",
+        "building_blocks",
+        "analogy_breaks"
+      ],
+      "title": "IntuitionMap",
+      "type": "object"
+    },
+    "NarrationItem": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "narration"
+      ],
+      "title": "NarrationItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Must never contain LaTeX; orchestrator.guards.isolation enforces it.",
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "depth_target": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth Target",
+      "type": "integer"
+    },
+    "fact_sensitive": {
+      "title": "Fact Sensitive",
+      "type": "boolean"
+    },
+    "intuition_map": {
+      "$ref": "#/$defs/IntuitionMap"
+    },
+    "narration_segments": {
+      "items": {
+        "$ref": "#/$defs/NarrationItem"
+      },
+      "title": "Narration Segments",
+      "type": "array"
+    },
+    "equation_checks": {
+      "items": {
+        "$ref": "#/$defs/EquationCheckItem"
+      },
+      "title": "Equation Checks",
+      "type": "array"
+    },
+    "glossary_context": {
+      "items": {
+        "$ref": "#/$defs/GlossaryEntry"
+      },
+      "title": "Glossary Context",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "domain",
+    "depth_target",
+    "fact_sensitive",
+    "intuition_map",
+    "narration_segments",
+    "equation_checks",
+    "glossary_context"
+  ],
+  "title": "ReviewPhase2Input",
+  "type": "object"
+}

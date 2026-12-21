@@ -1,0 +1,20 @@
+{
+  "$id": "contracts/1.0.0/TtsSegmentInput",
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "narration": {
+      "title": "Narration",
+      "type": "string"
+    }
+  },
+  "required": [
+    "segment_id",
+    "narration"
+  ],
+  "title": "TtsSegmentInput",
+  "type": "object"
+}

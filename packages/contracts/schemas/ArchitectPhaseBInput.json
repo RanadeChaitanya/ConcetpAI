@@ -1,0 +1,482 @@
+{
+  "$id": "contracts/1.0.0/ArchitectPhaseBInput",
+  "$defs": {
+    "AnswerItem": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "starting_point",
+            "angle",
+            "example_domain",
+            "math_level",
+            "concept_sense"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "student",
+            "default",
+            "timeout"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "value",
+        "source"
+      ],
+      "title": "AnswerItem",
+      "type": "object"
+    },
+    "Answers": {
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "answers": {
+          "items": {
+            "$ref": "#/$defs/AnswerItem"
+          },
+          "title": "Answers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "answers"
+      ],
+      "title": "Answers",
+      "type": "object"
+    },
+    "ComparatorVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "match",
+            "mismatch"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "mismatch_kind": {
+          "items": {
+            "enum": [
+              "variable",
+              "direction",
+              "units",
+              "condition",
+              "term"
+            ],
+            "type": "string"
+          },
+          "title": "Mismatch Kind",
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "segment_id",
+        "verdict",
+        "mismatch_kind",
+        "detail"
+      ],
+      "title": "ComparatorVerdict",
+      "type": "object"
+    },
+    "ConceptRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "maxLength": 120,
+          "minLength": 2,
+          "title": "Concept",
+          "type": "string"
+        },
+        "depth": {
+          "default": 1,
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "title": "Depth",
+          "type": "integer"
+        },
+        "time_s": {
+          "anyOf": [
+            {
+              "maximum": 900,
+              "minimum": 30,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Time S"
+        },
+        "cover_nearby": {
+          "default": false,
+          "title": "Cover Nearby",
+          "type": "boolean"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "language": {
+          "const": "en",
+          "default": "en",
+          "title": "Language",
+          "type": "string"
+        },
+        "learner_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Learner Id"
+        }
+      },
+      "required": [
+        "concept"
+      ],
+      "title": "ConceptRequest",
+      "type": "object"
+    },
+    "GlossaryEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Term Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "senses": {
+          "items": {
+            "$ref": "#/$defs/GlossarySense"
+          },
+          "title": "Senses",
+          "type": "array"
+        },
+        "aliases": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "term_id",
+        "label",
+        "domain",
+        "senses"
+      ],
+      "title": "GlossaryEntry",
+      "type": "object"
+    },
+    "GlossarySense": {
+      "additionalProperties": false,
+      "properties": {
+        "sense_id": {
+          "title": "Sense Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "definition": {
+          "title": "Definition",
+          "type": "string"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Domains",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sense_id",
+        "label",
+        "definition",
+        "domains"
+      ],
+      "title": "GlossarySense",
+      "type": "object"
+    },
+    "GraphNeighbor": {
+      "additionalProperties": false,
+      "description": "One result of the concept_graph_neighbors tool (spec 6.1).",
+      "properties": {
+        "concept_id": {
+          "title": "Concept Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "one_line_summary": {
+          "title": "One Line Summary",
+          "type": "string"
+        },
+        "relation": {
+          "title": "Relation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept_id",
+        "title",
+        "one_line_summary",
+        "relation"
+      ],
+      "title": "GraphNeighbor",
+      "type": "object"
+    },
+    "ResolvedSense": {
+      "additionalProperties": false,
+      "properties": {
+        "term_id": {
+          "title": "Term Id",
+          "type": "string"
+        },
+        "sense_id": {
+          "title": "Sense Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "term_id",
+        "sense_id"
+      ],
+      "title": "ResolvedSense",
+      "type": "object"
+    },
+    "ReviewIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "issue_type": {
+          "enum": [
+            "inaccurate",
+            "jargon_undefined",
+            "unclear_analogy",
+            "missing_step",
+            "term_sense_wrong",
+            "unsupported_claim"
+          ],
+          "title": "Issue Type",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 400,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "suggested_fix": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Fix"
+        },
+        "severity": {
+          "enum": [
+            "blocking",
+            "minor"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "issue_type",
+        "explanation",
+        "suggested_fix",
+        "severity"
+      ],
+      "title": "ReviewIssue",
+      "type": "object"
+    },
+    "SegmentFeedback": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/ReviewIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "mismatches": {
+          "items": {
+            "$ref": "#/$defs/ComparatorVerdict"
+          },
+          "title": "Mismatches",
+          "type": "array"
+        }
+      },
+      "required": [
+        "segment_id",
+        "attempt",
+        "issues",
+        "mismatches"
+      ],
+      "title": "SegmentFeedback",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/ConceptRequest"
+    },
+    "answers": {
+      "$ref": "#/$defs/Answers"
+    },
+    "resolved_senses": {
+      "items": {
+        "$ref": "#/$defs/ResolvedSense"
+      },
+      "title": "Resolved Senses",
+      "type": "array"
+    },
+    "domain_hint": {
+      "title": "Domain Hint",
+      "type": "string"
+    },
+    "glossary_entries": {
+      "items": {
+        "$ref": "#/$defs/GlossaryEntry"
+      },
+      "title": "Glossary Entries",
+      "type": "array"
+    },
+    "graph_neighbors": {
+      "items": {
+        "$ref": "#/$defs/GraphNeighbor"
+      },
+      "title": "Graph Neighbors",
+      "type": "array"
+    },
+    "feedback": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/SegmentFeedback"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Feedback"
+    },
+    "time_budget_s": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Time Budget S",
+      "type": "object"
+    },
+    "word_targets": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Word Targets",
+      "type": "object"
+    }
+  },
+  "required": [
+    "run_id",
+    "request",
+    "answers",
+    "resolved_senses",
+    "domain_hint",
+    "glossary_entries",
+    "graph_neighbors",
+    "feedback",
+    "time_budget_s",
+    "word_targets"
+  ],
+  "title": "ArchitectPhaseBInput",
+  "type": "object"
+}

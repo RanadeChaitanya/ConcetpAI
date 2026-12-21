@@ -1,0 +1,41 @@
+{
+  "$id": "contracts/1.0.0/IntuitionMap",
+  "additionalProperties": false,
+  "properties": {
+    "problem": {
+      "maxLength": 600,
+      "minLength": 20,
+      "title": "Problem",
+      "type": "string"
+    },
+    "analogy": {
+      "maxLength": 800,
+      "minLength": 20,
+      "title": "Analogy",
+      "type": "string"
+    },
+    "building_blocks": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 6,
+      "minItems": 2,
+      "title": "Building Blocks",
+      "type": "array"
+    },
+    "analogy_breaks": {
+      "maxLength": 600,
+      "minLength": 20,
+      "title": "Analogy Breaks",
+      "type": "string"
+    }
+  },
+  "required": [
+    "problem",
+    "analogy",
+    "building_blocks",
+    "analogy_breaks"
+  ],
+  "title": "IntuitionMap",
+  "type": "object"
+}

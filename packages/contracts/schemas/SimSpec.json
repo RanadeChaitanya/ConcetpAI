@@ -1,0 +1,308 @@
+{
+  "$id": "contracts/1.0.0/SimSpec",
+  "$defs": {
+    "ExpectedValue": {
+      "additionalProperties": false,
+      "properties": {
+        "series": {
+          "title": "Series",
+          "type": "string"
+        },
+        "at_t": {
+          "title": "At T",
+          "type": "number"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "tolerance": {
+          "title": "Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "series",
+        "at_t",
+        "value",
+        "tolerance"
+      ],
+      "title": "ExpectedValue",
+      "type": "object"
+    },
+    "InvariantSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "series": {
+          "title": "Series",
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "max_abs_drift_pct",
+            "within_range",
+            "non_negative",
+            "monotonic_non_decreasing",
+            "finite"
+          ],
+          "title": "Rule",
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min"
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max"
+        }
+      },
+      "required": [
+        "name",
+        "series",
+        "rule"
+      ],
+      "title": "InvariantSpec",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "architect",
+            "storyteller",
+            "term_writer",
+            "reviewer",
+            "comparator",
+            "maker",
+            "tts",
+            "align",
+            "image",
+            "sanitizer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "model_id",
+        "model_version",
+        "temperature",
+        "prompt_version",
+        "input_hash",
+        "latency_ms"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ReferenceCase": {
+      "additionalProperties": false,
+      "properties": {
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "expected": {
+          "items": {
+            "$ref": "#/$defs/ExpectedValue"
+          },
+          "title": "Expected",
+          "type": "array"
+        }
+      },
+      "required": [
+        "params",
+        "expected"
+      ],
+      "title": "ReferenceCase",
+      "type": "object"
+    },
+    "SimParam": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,31}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 40,
+          "title": "Label",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "default": {
+          "type": "number",
+          "title": "Default"
+        },
+        "step": {
+          "title": "Step",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "min",
+        "max",
+        "default",
+        "step"
+      ],
+      "title": "SimParam",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "sim_id": {
+      "title": "Sim Id",
+      "type": "string"
+    },
+    "html": {
+      "maxLength": 60000,
+      "minLength": 200,
+      "title": "Html",
+      "type": "string"
+    },
+    "controls": {
+      "items": {
+        "$ref": "#/$defs/SimParam"
+      },
+      "title": "Controls",
+      "type": "array"
+    },
+    "playback_api": {
+      "items": {
+        "enum": [
+          "play",
+          "pause",
+          "seek",
+          "setParam",
+          "getTrace",
+          "reset"
+        ],
+        "type": "string"
+      },
+      "title": "Playback Api",
+      "type": "array"
+    },
+    "claims_shown": {
+      "items": {
+        "maxLength": 200,
+        "type": "string"
+      },
+      "title": "Claims Shown",
+      "type": "array"
+    },
+    "invariants": {
+      "items": {
+        "$ref": "#/$defs/InvariantSpec"
+      },
+      "title": "Invariants",
+      "type": "array"
+    },
+    "reference_case": {
+      "$ref": "#/$defs/ReferenceCase"
+    },
+    "static_frame_t": {
+      "title": "Static Frame T",
+      "type": "number"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    }
+  },
+  "required": [
+    "sim_id",
+    "html",
+    "controls",
+    "playback_api",
+    "claims_shown",
+    "invariants",
+    "reference_case",
+    "static_frame_t",
+    "provenance"
+  ],
+  "title": "SimSpec",
+  "type": "object"
+}

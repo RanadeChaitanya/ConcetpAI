@@ -1,0 +1,69 @@
+{
+  "$id": "contracts/1.0.0/Provenance",
+  "additionalProperties": false,
+  "properties": {
+    "role": {
+      "enum": [
+        "architect",
+        "storyteller",
+        "term_writer",
+        "reviewer",
+        "comparator",
+        "maker",
+        "tts",
+        "align",
+        "image",
+        "sanitizer"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "temperature": {
+      "title": "Temperature",
+      "type": "number"
+    },
+    "prompt_version": {
+      "title": "Prompt Version",
+      "type": "string"
+    },
+    "input_hash": {
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "output_tokens": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Output Tokens"
+    },
+    "latency_ms": {
+      "title": "Latency Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "role",
+    "model_id",
+    "model_version",
+    "temperature",
+    "prompt_version",
+    "input_hash",
+    "latency_ms"
+  ],
+  "title": "Provenance",
+  "type": "object"
+}

@@ -1,0 +1,53 @@
+{
+  "$id": "contracts/1.0.0/RunEvent",
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "seq": {
+      "title": "Seq",
+      "type": "integer"
+    },
+    "type": {
+      "enum": [
+        "run.status",
+        "architect.questions",
+        "answers.received",
+        "story.segment_passed",
+        "story.segment_revising",
+        "story.segment_human_review",
+        "terms.progress",
+        "sims.progress",
+        "audio.progress",
+        "visuals.progress",
+        "package.ready",
+        "run.completed",
+        "run.failed",
+        "run.cancelled"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "seq",
+    "type",
+    "payload",
+    "created_at"
+  ],
+  "title": "RunEvent",
+  "type": "object"
+}

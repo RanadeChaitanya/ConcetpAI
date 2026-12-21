@@ -1,0 +1,30 @@
+{
+  "$id": "contracts/1.0.0/ExpectedValue",
+  "additionalProperties": false,
+  "properties": {
+    "series": {
+      "title": "Series",
+      "type": "string"
+    },
+    "at_t": {
+      "title": "At T",
+      "type": "number"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    },
+    "tolerance": {
+      "title": "Tolerance",
+      "type": "number"
+    }
+  },
+  "required": [
+    "series",
+    "at_t",
+    "value",
+    "tolerance"
+  ],
+  "title": "ExpectedValue",
+  "type": "object"
+}

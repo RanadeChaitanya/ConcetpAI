@@ -1,0 +1,25 @@
+{
+  "$id": "contracts/1.0.0/SegmentBoundary",
+  "additionalProperties": false,
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "start_s": {
+      "title": "Start S",
+      "type": "number"
+    },
+    "end_s": {
+      "title": "End S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "segment_id",
+    "start_s",
+    "end_s"
+  ],
+  "title": "SegmentBoundary",
+  "type": "object"
+}

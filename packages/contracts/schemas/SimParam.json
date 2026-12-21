@@ -1,0 +1,42 @@
+{
+  "$id": "contracts/1.0.0/SimParam",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,31}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "label": {
+      "maxLength": 40,
+      "title": "Label",
+      "type": "string"
+    },
+    "min": {
+      "title": "Min",
+      "type": "number"
+    },
+    "max": {
+      "title": "Max",
+      "type": "number"
+    },
+    "default": {
+      "type": "number",
+      "title": "Default"
+    },
+    "step": {
+      "title": "Step",
+      "type": "number"
+    }
+  },
+  "required": [
+    "name",
+    "label",
+    "min",
+    "max",
+    "default",
+    "step"
+  ],
+  "title": "SimParam",
+  "type": "object"
+}

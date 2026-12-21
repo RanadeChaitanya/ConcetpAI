@@ -1,0 +1,42 @@
+{
+  "$id": "contracts/1.0.0/SeriesSummary",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "min": {
+      "title": "Min",
+      "type": "number"
+    },
+    "max": {
+      "title": "Max",
+      "type": "number"
+    },
+    "final": {
+      "title": "Final",
+      "type": "number"
+    },
+    "drift_pct": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Drift Pct"
+    }
+  },
+  "required": [
+    "name",
+    "min",
+    "max",
+    "final",
+    "drift_pct"
+  ],
+  "title": "SeriesSummary",
+  "type": "object"
+}

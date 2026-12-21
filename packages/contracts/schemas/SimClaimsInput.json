@@ -1,0 +1,124 @@
+{
+  "$id": "contracts/1.0.0/SimClaimsInput",
+  "$defs": {
+    "InvariantResult": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "detail"
+      ],
+      "title": "InvariantResult",
+      "type": "object"
+    },
+    "SeriesSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        },
+        "final": {
+          "title": "Final",
+          "type": "number"
+        },
+        "drift_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Drift Pct"
+        }
+      },
+      "required": [
+        "name",
+        "min",
+        "max",
+        "final",
+        "drift_pct"
+      ],
+      "title": "SeriesSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Numeric summary only: the reviewer never sees simulation source code.",
+  "properties": {
+    "sim_id": {
+      "title": "Sim Id",
+      "type": "string"
+    },
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "claims_shown": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Claims Shown",
+      "type": "array"
+    },
+    "narration_excerpt": {
+      "title": "Narration Excerpt",
+      "type": "string"
+    },
+    "series": {
+      "items": {
+        "$ref": "#/$defs/SeriesSummary"
+      },
+      "title": "Series",
+      "type": "array"
+    },
+    "invariant_results": {
+      "items": {
+        "$ref": "#/$defs/InvariantResult"
+      },
+      "title": "Invariant Results",
+      "type": "array"
+    }
+  },
+  "required": [
+    "sim_id",
+    "segment_id",
+    "claims_shown",
+    "narration_excerpt",
+    "series",
+    "invariant_results"
+  ],
+  "title": "SimClaimsInput",
+  "type": "object"
+}

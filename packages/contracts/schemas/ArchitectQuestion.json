@@ -1,0 +1,65 @@
+{
+  "$id": "contracts/1.0.0/ArchitectQuestion",
+  "$defs": {
+    "QuestionOption": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 60,
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "title": "QuestionOption",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "field": {
+      "enum": [
+        "starting_point",
+        "angle",
+        "example_domain",
+        "math_level",
+        "concept_sense"
+      ],
+      "title": "Field",
+      "type": "string"
+    },
+    "prompt_text": {
+      "maxLength": 160,
+      "title": "Prompt Text",
+      "type": "string"
+    },
+    "options": {
+      "items": {
+        "$ref": "#/$defs/QuestionOption"
+      },
+      "maxItems": 3,
+      "minItems": 2,
+      "title": "Options",
+      "type": "array"
+    },
+    "default": {
+      "type": "string",
+      "title": "Default"
+    }
+  },
+  "required": [
+    "field",
+    "prompt_text",
+    "options",
+    "default"
+  ],
+  "title": "ArchitectQuestion",
+  "type": "object"
+}

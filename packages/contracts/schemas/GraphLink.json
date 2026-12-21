@@ -1,0 +1,30 @@
+{
+  "$id": "contracts/1.0.0/GraphLink",
+  "additionalProperties": false,
+  "properties": {
+    "concept_id": {
+      "title": "Concept Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "relation": {
+      "enum": [
+        "requires",
+        "extends",
+        "contrasts_with"
+      ],
+      "title": "Relation",
+      "type": "string"
+    }
+  },
+  "required": [
+    "concept_id",
+    "title",
+    "relation"
+  ],
+  "title": "GraphLink",
+  "type": "object"
+}

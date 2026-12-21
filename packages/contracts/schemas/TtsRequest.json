@@ -1,0 +1,65 @@
+{
+  "$id": "contracts/1.0.0/TtsRequest",
+  "$defs": {
+    "TtsSegmentInput": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "narration": {
+          "title": "Narration",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "narration"
+      ],
+      "title": "TtsSegmentInput",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "depth": {
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "title": "Depth",
+      "type": "integer"
+    },
+    "voice_id": {
+      "title": "Voice Id",
+      "type": "string"
+    },
+    "sample_rate": {
+      "const": 44100,
+      "default": 44100,
+      "title": "Sample Rate",
+      "type": "integer"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/TtsSegmentInput"
+      },
+      "title": "Segments",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "depth",
+    "voice_id",
+    "segments"
+  ],
+  "title": "TtsRequest",
+  "type": "object"
+}

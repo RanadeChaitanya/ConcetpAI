@@ -1,0 +1,26 @@
+{
+  "$id": "contracts/1.0.0/ComparatorInput",
+  "additionalProperties": false,
+  "description": "Exactly these three fields.",
+  "properties": {
+    "segment_id": {
+      "title": "Segment Id",
+      "type": "string"
+    },
+    "restatement": {
+      "title": "Restatement",
+      "type": "string"
+    },
+    "narration_excerpt": {
+      "title": "Narration Excerpt",
+      "type": "string"
+    }
+  },
+  "required": [
+    "segment_id",
+    "restatement",
+    "narration_excerpt"
+  ],
+  "title": "ComparatorInput",
+  "type": "object"
+}

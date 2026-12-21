@@ -1,0 +1,31 @@
+{
+  "$id": "contracts/1.0.0/SanitizerFlag",
+  "additionalProperties": false,
+  "properties": {
+    "reason": {
+      "enum": [
+        "instruction_like",
+        "off_topic",
+        "too_long",
+        "unsafe",
+        "role_marker"
+      ],
+      "title": "Reason",
+      "type": "string"
+    },
+    "action": {
+      "enum": [
+        "dropped",
+        "rephrased"
+      ],
+      "title": "Action",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reason",
+    "action"
+  ],
+  "title": "SanitizerFlag",
+  "type": "object"
+}

@@ -1,0 +1,290 @@
+{
+  "$id": "contracts/1.0.0/ReviewReport",
+  "$defs": {
+    "ComparatorVerdict": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "match",
+            "mismatch"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "mismatch_kind": {
+          "items": {
+            "enum": [
+              "variable",
+              "direction",
+              "units",
+              "condition",
+              "term"
+            ],
+            "type": "string"
+          },
+          "title": "Mismatch Kind",
+          "type": "array"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "segment_id",
+        "verdict",
+        "mismatch_kind",
+        "detail"
+      ],
+      "title": "ComparatorVerdict",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "claim_checked": {
+          "maxLength": 200,
+          "title": "Claim Checked",
+          "type": "string"
+        },
+        "supports": {
+          "title": "Supports",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "url",
+        "claim_checked",
+        "supports"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "architect",
+            "storyteller",
+            "term_writer",
+            "reviewer",
+            "comparator",
+            "maker",
+            "tts",
+            "align",
+            "image",
+            "sanitizer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "temperature": {
+          "title": "Temperature",
+          "type": "number"
+        },
+        "prompt_version": {
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "role",
+        "model_id",
+        "model_version",
+        "temperature",
+        "prompt_version",
+        "input_hash",
+        "latency_ms"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Restatement": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "restatement": {
+          "maxLength": 800,
+          "minLength": 10,
+          "title": "Restatement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "restatement"
+      ],
+      "title": "Restatement",
+      "type": "object"
+    },
+    "ReviewIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "segment_id": {
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "issue_type": {
+          "enum": [
+            "inaccurate",
+            "jargon_undefined",
+            "unclear_analogy",
+            "missing_step",
+            "term_sense_wrong",
+            "unsupported_claim"
+          ],
+          "title": "Issue Type",
+          "type": "string"
+        },
+        "explanation": {
+          "maxLength": 400,
+          "title": "Explanation",
+          "type": "string"
+        },
+        "suggested_fix": {
+          "anyOf": [
+            {
+              "maxLength": 400,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Suggested Fix"
+        },
+        "severity": {
+          "enum": [
+            "blocking",
+            "minor"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segment_id",
+        "issue_type",
+        "explanation",
+        "suggested_fix",
+        "severity"
+      ],
+      "title": "ReviewIssue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "restatements": {
+      "items": {
+        "$ref": "#/$defs/Restatement"
+      },
+      "title": "Restatements",
+      "type": "array"
+    },
+    "equation_verdicts": {
+      "items": {
+        "$ref": "#/$defs/ComparatorVerdict"
+      },
+      "title": "Equation Verdicts",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/ReviewIssue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "evidence": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "overall": {
+      "enum": [
+        "pass",
+        "revise"
+      ],
+      "title": "Overall",
+      "type": "string"
+    },
+    "failed_segment_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Failed Segment Ids",
+      "type": "array"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    }
+  },
+  "required": [
+    "run_id",
+    "restatements",
+    "equation_verdicts",
+    "issues",
+    "overall",
+    "failed_segment_ids",
+    "provenance"
+  ],
+  "title": "ReviewReport",
+  "type": "object"
+}

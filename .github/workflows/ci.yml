@@ -1,6 +1,6 @@
 name: CI
 on:
-  push: { branches: [main] }
+  push:
   pull_request:
 
 permissions:
@@ -31,6 +31,12 @@ jobs:
       - run: pnpm --filter web typecheck
       - run: pnpm --filter web test
       - run: pnpm --filter web build
+      - uses: astral-sh/setup-uv@v6
+      - name: Generated contracts are up to date
+        run: |
+          make contracts
+          git add -N packages/contracts
+          git diff --exit-code packages/contracts
 
   images:
     runs-on: ubuntu-latest
