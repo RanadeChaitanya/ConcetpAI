@@ -134,6 +134,61 @@ Where the code deviates from, or adds to, the build specification.
 - Simulations return 404. Progress returns 404 while `PROGRESS_ENABLED` is false.
 - `RL_ANSWERS_PER_HOUR` (default 10) is added to Section 17.
 
+## Phase 3 generates one depth
+
+- Date: 2026-12-21
+- Conflict: Section 7.3 says one run generates all three depths, but the request names one depth and
+  `RunState` holds one story.
+- Decision: the orchestrator generates only the requested depth. Generating several depths, with
+  `RunState` keyed by depth, is deferred to Phase 9. Phase 3 claims no multi-depth behaviour.
+- The acceptance criterion "a package for depth 1" stands as written.
+
+## The depth superset check is a standalone validator
+
+- Date: 2026-12-21
+- Conflict: Section 9.2 compares the depths of one concept, but a Phase 3 run has only one depth.
+- Decision: the check is a separate validator with its own tests. No Phase 3 run uses it. It is
+  first exercised in Phase 9.
+
+## Internal orchestrator types stay out of the contracts
+
+- Date: 2026-12-21
+- Problem: Section 7.1 uses `SegmentStatus`, `BudgetLedger`, `RunError` and `ProvenanceLog` without
+  defining them.
+- Decision: they are defined in `apps/orchestrator`, not in `packages/contracts`, and must not leak
+  out of it.
+- If one of them is ever sent to the API or stored in a table, it moves into the contracts through
+  the full procedure: version bump, regenerated JSON Schema snapshot and TypeScript types,
+  round-trip test, and an entry here.
+
+## The glossary is seeded for the fixture concept
+
+- Date: 2026-12-21
+- Conflict: Section 8.6 accepts a term that is in the glossary or in the term queue, but nothing in
+  Phase 3 creates glossary entries.
+- Decision: the glossary is seeded for the fixture concept. A term that is not in the glossary fails
+  validation, and a test covers it. Creating glossary entries is deferred to Phase 6.
+
+## Why a segment review failed is a separate field
+
+- Date: 2026-12-21
+- Conflict: Section 5.6 marks a segment `reviewer_error`, but Section 7.1 allows only `passed`,
+  `revise` and `human_review`.
+- Decision: segment status stays exactly as in Section 7.1. A separate internal field,
+  `review_failure_reason`, is `content_failed` or `reviewer_error`. It is not in the contracts.
+- This supersedes the use of `reviewer_error` as a status in Section 5.6.
+
+## A reviewer failure covers the call that failed
+
+- Date: 2026-12-21
+- Problem: the specification does not say which segments are affected when a review call stays
+  invalid after the repair call of Section 9.1.
+- Decision: the scope is the call.
+  - The main review call (R2 as a whole) is invalid twice: every segment in that call gets
+    `reviewer_error`.
+  - One segment's comparator check is invalid twice: only that segment gets `reviewer_error`.
+- Both cases are tested separately.
+
 ## How tests are counted
 
 - Date: 2026-12-21
