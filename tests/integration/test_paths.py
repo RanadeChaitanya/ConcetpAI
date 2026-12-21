@@ -2,8 +2,10 @@
 
 from collections.abc import Callable
 from itertools import groupby
+from typing import Any
 from uuid import UUID
 
+import pytest
 from app.tables import (
     Review,
     RunAnswer,
@@ -14,6 +16,7 @@ from app.tables import (
     TermUsage,
 )
 from contracts.models.api import RunEvent
+from contracts.models.package import ConceptPackage
 from fastapi.testclient import TestClient
 from orchestrator.clients.base import ModelReply, ModelRequest
 from sqlalchemy import select
@@ -77,6 +80,7 @@ def test_clear_path(orchestra: Build) -> None:
     }
     assert "architect.questions" not in [event.type for event in run.events]
     assert run.state["errors"] == []
+    assert missing_terms(package) == []
 
 
 def test_events_show_every_phase_in_order(orchestra: Build) -> None:
@@ -290,7 +294,39 @@ def test_a_failed_term_is_written_again_once(orchestra: Build) -> None:
     attempts = [r for r in run.jobs("term_writer") if r.subject == "period"]
     assert [request.feedback for request in attempts] == [[], ["The example is wrong."]]
     assert run.state["term_status"]["period"] == "human_review"
+    assert run.run.status == "completed"
+    package = run.package
+    assert [term.term_id for term in package.terms] == ["pendulum", "restoring-force", "amplitude"]
+    assert missing_terms(package) == [
+        {
+            "item": "term:period",
+            "status": "human_review",
+            "label": "Period",
+            "segment_id": "seg-003",
+            "reason": "The example is wrong.",
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("job", "reason"),
+    [
+        ("term_writer", "No valid definition could be written."),
+        ("r3", "The definition could not be reviewed."),
+    ],
+)
+def test_a_term_without_a_definition_or_review_is_listed(
+    orchestra: Build, job: str, reason: str
+) -> None:
+    run = orchestra("", {job: lambda r: reply("nonsense") if r.subject == "period" else None})
+    run.start()
+    [missing] = missing_terms(run.package)
+    assert (missing["item"], missing["reason"]) == ("term:period", reason)
     assert "period" not in [term.term_id for term in run.package.terms]
+
+
+def missing_terms(package: ConceptPackage) -> list[dict[str, Any]]:
+    return [item for item in package.provenance.verdicts if item["item"].startswith("term:")]
 
 
 def test_a_badly_aligned_segment_is_spoken_again_once(orchestra: Build) -> None:

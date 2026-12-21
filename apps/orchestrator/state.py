@@ -101,6 +101,8 @@ class Shared(TypedDict, total=False):
 class TermOutput(Shared, total=False):
     term_entries: Annotated[dict[str, TermEntry], operator.or_]
     term_status: Annotated[dict[str, str], operator.or_]
+    # Not in section 7.1: why a term is missing from the package, in words for the learner.
+    term_problems: Annotated[dict[str, str], operator.or_]
 
 
 class SimOutput(Shared, total=False):

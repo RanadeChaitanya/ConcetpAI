@@ -87,6 +87,7 @@ def assemble(node: Node, state: RunState) -> Update:
     ]
     labels = {entry.term_id: entry.label for entry in node.records.glossary()}
     entries = state.get("term_entries", {})
+    problems = state.get("term_problems", {})
     verified = all(segment.status == "passed" for segment in segments) and all(
         sim.status == "passed" for sim in sims.values()
     )
@@ -143,6 +144,18 @@ def assemble(node: Node, state: RunState) -> Update:
             + [
                 {"item": sim.sim_id, "status": sim.status, "attempts": sim.attempts}
                 for sim in sims.values()
+            ]
+            # Terms the story uses but the list above lacks, with the reason.
+            + [
+                {
+                    "item": f"term:{term_id}",
+                    "status": "human_review",
+                    "label": labels[term_id],
+                    "segment_id": segment_id,
+                    "reason": problems[term_id],
+                }
+                for term_id, segment_id in first_uses(story).items()
+                if term_id in problems
             ],
             answers=answers,
             created_at=datetime.now(UTC),

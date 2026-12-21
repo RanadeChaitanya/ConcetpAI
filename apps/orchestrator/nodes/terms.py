@@ -106,9 +106,20 @@ def review_terms(node: Node, state: TermState) -> Update:
     status = "passed" if passed else "human_review"
     node.emit("terms.progress", term_id=term_id, status=status)
     output: Update = {"verdict": result, "term_status": {term_id: status}}
+    if not passed:
+        output["term_problems"] = {term_id: why_missing(entry, result)}
     if entry:
         output["term_entries"] = {term_id: entry.model_copy(update={"status": status})}
     return output
+
+
+def why_missing(entry: TermEntry | None, result: TermReviewResult | None) -> str:
+    if entry is None:
+        return "No valid definition could be written."
+    if result is None:
+        return "The definition could not be reviewed."
+    explanations = " ".join(issue.explanation for issue in result.issues)
+    return explanations or "The definition did not pass its review."
 
 
 def term_is_done(state: TermState) -> bool:

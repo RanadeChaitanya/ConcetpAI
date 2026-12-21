@@ -226,8 +226,8 @@ Where the code deviates from, or adds to, the build specification.
 - Stored results:
   - Segment rows are written with the package, once their status is final. `revise` and the internal
     failure reason never reach a table.
-  - A term without a verified definition is left out of the package's term list. It does not change
-    the status of the run, because Section 7.5 only names segments and simulations.
+  - A term without a verified definition does not change the status of the run, because Section 7.5
+    only names segments and simulations. See "The package names its missing terms".
   - Until a simulation is verified, its artifact in the run state has the status `human_review`.
 - Cost: see "The cost cap uses unmeasured numbers".
 - Term length: Section 8.10 allows 60 to 90 words but also at most 32 seconds, which is 74 words at
@@ -253,6 +253,18 @@ Where the code deviates from, or adds to, the build specification.
 - The cost of a run is the seconds reported by the workers plus its output tokens divided by that
   rate. The orchestrator enforces the cap at every node boundary, whatever the numbers are.
 - Owner: Phase 4 replaces both with values measured on real serving.
+
+## The package names its missing terms
+
+- Date: 2026-12-21
+- Problem: a term whose definition failed review was left out of the package without a trace.
+- Decision: `ConceptPackage.terms` still holds only verified definitions. Each missing term gets an
+  entry in the existing field `provenance.verdicts`, with `item` (`term:<term_id>`), `status`
+  (`human_review`), `label`, `segment_id` and `reason`. The reason is the reviewer's explanation, or
+  a fixed sentence when the definition could not be written or reviewed.
+- No contract changed: `verdicts` is already a list of free-form records. `reviewer_summary` was not
+  used, because it describes a segment, and the segment itself passed.
+- Owner of showing it: the Terms panel in Phase 10.
 
 ## How tests are counted
 
