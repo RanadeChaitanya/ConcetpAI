@@ -23,6 +23,16 @@ services:
       interval: 5s
       retries: 10
 
+  # Runs the orchestrator with fixture clients. The model servers join in Phase 4.
+  worker-cpu:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: .env
+    # shortcut: the scheduler runs inside this worker, give it its own service before scaling out.
+    command: celery -A workers.tasks_cpu worker --beat --schedule /tmp/beat --concurrency 2 --loglevel info
+    depends_on:
+      api: { condition: service_healthy } # the API migrates the database first
+      minio: { condition: service_started }
+
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile }
     ports: ["127.0.0.1:5173:5173"]

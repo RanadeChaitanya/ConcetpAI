@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, LimiterDep, SessionDep, SettingsDep, client_ip, sha256
 from app.errors import ApiFailure, not_found
+from app.queue import enqueue_run
 from app.sse import add_event, event_stream
 from app.tables import Learner, Package, Run, RunAnswer, RunEventRow
 
@@ -172,6 +173,7 @@ def create_run(
     )
     session.add(run)
     session.commit()
+    enqueue_run(request.app.state.celery, str(run.id))
     url = f"/v1/runs/{run.id}"
     return RunCreated(
         run_id=str(run.id), status="queued", events_url=f"{url}/events", status_url=url
@@ -242,6 +244,7 @@ def submit_answers(
     session.add_all(RunAnswer(run_id=run.id, **item.model_dump()) for item in body.answers)
     add_event(session, run, "answers.received", {"fields": [item.field for item in body.answers]})
     session.commit()
+    enqueue_run(request.app.state.celery, str(run.id))
     return {"accepted": True}
 
 
