@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, SessionDep, SettingsDep
 from app.errors import ApiFailure, not_found
-from app.queries import concept_graph
+from app.queries import concept_graph, newest_package
 from app.routes.runs import ACTIVE, conflict
 from app.settings import Settings
 from app.tables import Concept, GlossaryTerm, Package, Progress, Run, Term
@@ -62,13 +62,7 @@ def is_generating(session: Session, settings: Settings, concept: Concept, depth:
 
 def latest_package(session: Session, settings: Settings, concept_id: UUID, depth: int) -> Package:
     concept = get_concept(session, concept_id)
-    package = session.scalar(
-        select(Package)
-        .where(Package.concept_id == concept_id, Package.depth == depth)
-        .order_by(Package.created_at.desc())
-        .limit(1)
-    )
-    if package:
+    if package := newest_package(session, concept_id, depth):
         return package
     if is_generating(session, settings, concept, depth):
         raise ApiFailure(409, ApiErrorBody(code="not_ready", message="Still generating."))

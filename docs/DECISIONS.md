@@ -49,6 +49,14 @@ Where the code deviates from, or adds to, the build specification.
   `concept_id`. A new run still returns HTTP 202 with `RunCreated`.
 - A cache hit creates no run, so it does not use up the new-run limits. The per-IP limit on POST
   requests still applies.
+- A run counts as cached only while its package is the one the concept serves. The package endpoint
+  knows a concept and a depth, not a run, so without this rule a repeated request could get a newer
+  package made for other preferences. The cost: two learners who alternate between different
+  preferences for one concept cause new runs.
+- The package is looked up at the depth the run really created. Requests whose depth was lowered by
+  the time budget (Section 8.1) were never cached before.
+- Answers to clarifying questions are not part of the key, because Section 10.3 does not list them. A
+  repeated request gets the story made with the first learner's answers.
 - The cache key is a hash of the normalized concept, depth, time, nearby flag, normalized prompt
   and a `cache_version`. Raise `CACHE_VERSION` when equal requests should stop sharing a package,
   for example when the prompt sanitizer arrives.

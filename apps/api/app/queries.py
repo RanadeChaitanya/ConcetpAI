@@ -6,7 +6,7 @@ from contracts.models.graph import ConceptGraph, GraphLink
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.tables import Concept, GraphEdge
+from app.tables import Concept, GraphEdge, Package
 
 
 def concept_graph(session: Session, concept_id: UUID) -> ConceptGraph:
@@ -25,4 +25,14 @@ def concept_graph(session: Session, concept_id: UUID) -> ConceptGraph:
         concept_id=str(concept_id),
         prerequisites=[link for link in links if link.relation == "requires"],
         follow_ups=[link for link in links if link.relation != "requires"],
+    )
+
+
+def newest_package(session: Session, concept_id: UUID, depth: int) -> Package | None:
+    """The package a learner gets for this concept and depth."""
+    return session.scalar(
+        select(Package)
+        .where(Package.concept_id == concept_id, Package.depth == depth)
+        .order_by(Package.created_at.desc())
+        .limit(1)
     )

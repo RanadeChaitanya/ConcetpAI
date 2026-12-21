@@ -11,12 +11,14 @@ from fastapi import APIRouter, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
 from orchestrator.guards.input_guard import REFUSAL, is_unsafe, normalize
+from orchestrator.requests import fit_depth
 from pydantic import Field, ValidationError
-from sqlalchemy import exists, func, select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, LimiterDep, SessionDep, SettingsDep, client_ip, sha256
 from app.errors import ApiFailure, not_found
+from app.queries import newest_package
 from app.queue import enqueue_run
 from app.sse import add_event, event_stream
 from app.tables import Learner, Package, Run, RunAnswer, RunEventRow
@@ -74,23 +76,27 @@ def canonical_hash(request: ConceptRequest) -> str:
     return sha256(json.dumps(key, sort_keys=True))
 
 
-def cached_run(session: Session, request: ConceptRequest, digest: str) -> Run | None:
-    has_package = exists().where(
-        Package.concept_id == Run.concept_id,
-        Package.depth == request.depth,
-        Package.status == "completed",
-    )
-    return session.scalar(
+def cached_run(session: Session, depth: int, digest: str) -> Run | None:
+    """The last run for this request, if a learner asking for its concept gets its package."""
+    run = session.scalar(
         select(Run)
         .where(
             Run.canonical_hash == digest,
             Run.status == "completed",
             Run.finished_at > datetime.now(UTC) - timedelta(days=CACHE_DAYS),
-            has_package,
         )
         .order_by(Run.finished_at.desc())
         .limit(1)
     )
+    if run is None or run.concept_id is None:
+        return None
+    # Another request may have made a newer package for the same concept (docs/DECISIONS.md).
+    package = newest_package(session, run.concept_id, depth)
+    if package is None or package.status != "completed":
+        return None
+    if package.package_json["provenance"]["run_id"] != str(run.id):
+        return None
+    return run
 
 
 def owned_run(session: Session, run_id: UUID, learner: Learner, *, lock: bool = False) -> Run:
@@ -147,7 +153,8 @@ def create_run(
         raise ApiFailure(422, ApiErrorBody(code="unsafe_content", message=REFUSAL))
 
     digest = canonical_hash(concept_request)
-    if cached := cached_run(session, concept_request, digest):
+    depth = fit_depth(concept_request, settings.time_default_s).depth
+    if cached := cached_run(session, depth, digest):
         response.status_code = 200
         return run_status(session, cached)
 
