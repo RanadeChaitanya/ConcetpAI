@@ -69,6 +69,18 @@ Where the code deviates from, or adds to, the build specification.
 | Web searches per run | Reviewer node (`RunState.searches_used`) |
 | Simulation attempts per widget | Simulation nodes (`SimArtifact.attempts`) |
 
+## Rate limits use sliding-window logs
+
+- Date: 2026-12-21
+- Problem: Section 12.2 asked for token buckets. A bucket of 5 that refills at 5 per hour lets
+  almost 10 runs through in one hour, so it does not keep the limits in Section 12.1.
+- Decision: Redis stores the time of every accepted request, and a request is accepted only if the
+  window that ends now has room. No period of the window's length can hold more than the limit.
+- Scope: every windowed limit, not only the hourly ones. The daily and per-minute limits had the
+  same flaw, and a new run is checked against hourly and daily limits in one atomic step.
+- Refused requests are not recorded, so retrying does not extend the wait.
+- Specification: Section 12.2 updated.
+
 ## Learners can declare that they are under 13
 
 - Date: 2026-12-21

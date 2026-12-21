@@ -22,8 +22,8 @@ def install(app: FastAPI) -> None:
         is_post = request.method == "POST"
         decision: Decision | None = None
         try:
-            bucket = limiter.ip_posts(client_ip(request))
-            decision = await run_in_threadpool(limiter.take, bucket, cost=int(is_post))
+            limit = limiter.ip_posts(client_ip(request))
+            decision = await run_in_threadpool(limiter.take, limit, cost=int(is_post))
         except RedisError:
             log.error("rate_limiter_unavailable", request_id=request_id)
 

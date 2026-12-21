@@ -95,3 +95,12 @@ def sign_up(client: TestClient, **body: object) -> str:
     client.headers["X-Learner-Token"] = created["token"]
     learner_id: str = created["learner_id"]
     return learner_id
+
+
+def pass_time(client: redis.Redis, seconds: float) -> None:
+    """Make every recorded request older, as if this much time had passed."""
+    with client.pipeline() as pipeline:
+        for key in client.scan_iter("rl:*"):
+            for member in client.zrange(key, 0, -1):
+                pipeline.zincrby(key, -seconds * 1_000_000, member)
+        pipeline.execute()

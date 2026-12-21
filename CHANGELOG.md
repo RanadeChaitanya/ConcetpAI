@@ -18,7 +18,7 @@
 - Tables and migrations for every table in the data model. The API container migrates on start.
 - Learner tokens, runs, answers, cancel, the event stream, and concept, package, term, graph and
   progress reads. New runs stay `queued` until the orchestrator exists.
-- Rate limits and the GPU slot lease in Redis, and the cache of completed requests.
+- Exact sliding-window rate limits and the GPU slot lease in Redis, and the cache of completed requests.
 - Input guard with a fixed refusal message.
 - Every error uses `ApiError`. Every response has a request id and rate-limit headers.
 - Partial: the five per-run limits belong to Phase 3 (see `docs/DECISIONS.md`).

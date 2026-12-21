@@ -27,7 +27,9 @@ return 1
 
 
 @dataclass(frozen=True)
-class Bucket:
+class Limit:
+    """At most `capacity` requests in any period of `window_s` seconds."""
+
     scope: str
     key: str
     capacity: int
@@ -36,7 +38,7 @@ class Bucket:
 
 @dataclass(frozen=True)
 class Decision:
-    """State of the bucket that denied the request, or of the one closest to doing so."""
+    """State of the limit that denied the request, or of the one closest to doing so."""
 
     allowed: bool
     limit: int
@@ -66,47 +68,47 @@ class RateLimiter:
         self._take = client.register_script(script)
         self._acquire = client.register_script(ACQUIRE_LEASE)
 
-    def ip_posts(self, ip: str) -> Bucket:
-        return Bucket("ip_post", ip, self.settings.rl_ip_post_per_min, 60)
+    def ip_posts(self, ip: str) -> Limit:
+        return Limit("ip_post", ip, self.settings.rl_ip_post_per_min, 60)
 
-    def new_run(self, ip: str, learner: str) -> list[Bucket]:
+    def new_run(self, ip: str, learner: str) -> list[Limit]:
         settings = self.settings
         return [
-            Bucket("ip_runs", ip, settings.rl_ip_runs_per_hour, HOUR),
-            Bucket("learner_runs_hour", learner, settings.rl_runs_per_hour, HOUR),
-            Bucket("learner_runs_day", learner, settings.rl_runs_per_day, 24 * HOUR),
+            Limit("ip_runs", ip, settings.rl_ip_runs_per_hour, HOUR),
+            Limit("learner_runs_hour", learner, settings.rl_runs_per_hour, HOUR),
+            Limit("learner_runs_day", learner, settings.rl_runs_per_day, 24 * HOUR),
         ]
 
-    def answers(self, learner: str) -> Bucket:
-        return Bucket("learner_answers", learner, self.settings.rl_answers_per_hour, HOUR)
+    def answers(self, learner: str) -> Limit:
+        return Limit("learner_answers", learner, self.settings.rl_answers_per_hour, HOUR)
 
-    def runtime_sims(self, learner: str) -> Bucket:
-        return Bucket("learner_sims", learner, self.settings.rl_runtime_sims_per_hour, HOUR)
+    def runtime_sims(self, learner: str) -> Limit:
+        return Limit("learner_sims", learner, self.settings.rl_runtime_sims_per_hour, HOUR)
 
-    def take(self, *buckets: Bucket, cost: int = 1) -> Decision:
-        """Take `cost` tokens from every bucket, or from none. A cost of 0 only reads them."""
-        keys = [f"rl:{bucket.scope}:{bucket.key}" for bucket in buckets]
-        args: list[int] = [cost]
-        for bucket in buckets:
-            args += [bucket.capacity, int(bucket.window_s * 1000)]
+    def take(self, *limits: Limit, cost: int = 1) -> Decision:
+        """Record `cost` requests in every limit, or in none. A cost of 0 only reads them."""
+        keys = [f"rl:{limit.scope}:{limit.key}" for limit in limits]
+        args: list[Any] = [cost, secrets.token_hex(8)]
+        for limit in limits:
+            args += [limit.capacity, int(limit.window_s * 1_000_000)]
         denied, *numbers = self._take(keys=keys, args=args)
         states = [numbers[i : i + 3] for i in range(0, len(numbers), 3)]
         if denied:
             index = denied - 1
         else:
             index = min(range(len(states)), key=lambda i: states[i][0])
-        remaining, retry_ms, reset_ms = states[index]
+        remaining, retry_us, reset_us = states[index]
         return Decision(
             allowed=not denied,
-            limit=buckets[index].capacity,
+            limit=limits[index].capacity,
             remaining=remaining,
-            retry_after_s=math.ceil(retry_ms / 1000),
-            reset_s=math.ceil(reset_ms / 1000),
+            retry_after_s=math.ceil(retry_us / 1_000_000),
+            reset_s=math.ceil(reset_us / 1_000_000),
         )
 
-    def enforce(self, request: Request, *buckets: Bucket) -> None:
-        """Take one token or fail with 429. The middleware puts the outcome in the headers."""
-        decision = self.take(*buckets)
+    def enforce(self, request: Request, *limits: Limit) -> None:
+        """Record one request or fail with 429. The middleware puts the outcome in the headers."""
+        decision = self.take(*limits)
         request.state.rate_limit = decision
         if not decision.allowed:
             raise decision.denial()

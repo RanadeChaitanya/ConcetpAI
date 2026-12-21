@@ -1,15 +1,14 @@
 """Section 12.1, row by row, against real Redis. Per-run rows belong to Phase 3."""
 
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 import redis
 from app import rate_limit
 from app.deps import sha256
-from app.rate_limit import Bucket, RateLimiter
+from app.rate_limit import HOUR, Limit, RateLimiter
 
-from tests.conftest import ClientFactory
+from tests.conftest import ClientFactory, pass_time
 from tests.unit.test_settings import load
 
 
@@ -19,22 +18,42 @@ def limiter(redis_client: redis.Redis) -> RateLimiter:
     return RateLimiter(redis_client, load())
 
 
-def test_bucket_is_atomic_under_concurrency(limiter: RateLimiter) -> None:
-    bucket = Bucket("test", "shared", 5, 3600)
+def test_limit_is_atomic_under_concurrency(limiter: RateLimiter) -> None:
+    limit = Limit("test", "shared", 5, 3600)
     with ThreadPoolExecutor(20) as pool:
-        decisions = list(pool.map(lambda _: limiter.take(bucket), range(60)))
+        decisions = list(pool.map(lambda _: limiter.take(limit), range(60)))
     assert sum(decision.allowed for decision in decisions) == 5
 
 
-def test_bucket_refills_over_its_window(limiter: RateLimiter) -> None:
-    bucket = Bucket("test", "refill", 2, 1)
-    assert [limiter.take(bucket).allowed for _ in range(3)] == [True, True, False]
-    time.sleep(0.6)
-    assert [limiter.take(bucket).allowed for _ in range(2)] == [True, False]
+def test_limits_are_exact_in_any_rolling_window(
+    limiter: RateLimiter, redis_client: redis.Redis
+) -> None:
+    ip_runs, learner_hour, learner_day = limiter.new_run("ip", "learner")
+    limits = {
+        "ip_runs": (ip_runs, 20, HOUR),
+        "learner_runs_hour": (learner_hour, 5, HOUR),
+        "learner_sims": (limiter.runtime_sims("learner"), 3, HOUR),
+        "learner_answers": (limiter.answers("learner"), 10, HOUR),
+        "learner_runs_day": (learner_day, 20, 24 * HOUR),
+        "ip_post": (limiter.ip_posts("ip"), 30, 60),
+    }
+    for name, (limit, capacity, window) in limits.items():
+        redis_client.flushdb()
+        # Spread over almost the whole window, where a token bucket would have refilled.
+        step = 0.9 * window / capacity
+        for _ in range(capacity):
+            assert limiter.take(limit).allowed, name
+            pass_time(redis_client, step)
+        denied = limiter.take(limit)
+        assert (denied.allowed, denied.limit, denied.remaining) == (False, capacity, 0), name
+        assert 0 < denied.retry_after_s <= 0.1 * window + 1, name
+
+        pass_time(redis_client, 0.1 * window)  # only the oldest request leaves the window
+        assert [limiter.take(limit).allowed for _ in range(2)] == [True, False], name
 
 
-def test_denied_request_takes_nothing_from_the_other_buckets(limiter: RateLimiter) -> None:
-    roomy, tight = Bucket("test", "roomy", 10, 3600), Bucket("test", "tight", 1, 3600)
+def test_denied_request_is_not_recorded_in_the_other_limits(limiter: RateLimiter) -> None:
+    roomy, tight = Limit("test", "roomy", 10, 3600), Limit("test", "tight", 1, 3600)
     assert limiter.take(roomy, tight).allowed
     denied = limiter.take(roomy, tight)
     assert (denied.allowed, denied.limit, denied.remaining) == (False, 1, 0)
@@ -42,9 +61,9 @@ def test_denied_request_takes_nothing_from_the_other_buckets(limiter: RateLimite
     assert limiter.take(roomy, cost=0).remaining == 9
 
 
-def test_buckets_expire(limiter: RateLimiter, redis_client: redis.Redis) -> None:
-    limiter.take(Bucket("test", "expiry", 5, 60))
-    assert 0 < redis_client.pttl("rl:test:expiry") <= 60_000
+def test_logs_expire(limiter: RateLimiter, redis_client: redis.Redis) -> None:
+    limiter.take(Limit("test", "expiry", 5, 60))
+    assert 0 < redis_client.pttl("rl:test:expiry") <= 60_001
 
 
 def test_row_learner_runtime_simulations_per_hour(limiter: RateLimiter) -> None:
@@ -71,7 +90,6 @@ def test_row_ip_posts_per_minute(make_client: ClientFactory, redis_client: redis
     client = make_client()
     first = client.post("/v1/learners")
     assert (first.headers["RateLimit-Limit"], first.headers["RateLimit-Remaining"]) == ("30", "29")
-    # Drain in one step: a token comes back every two seconds, so 30 slow requests could refill it.
     limiter = RateLimiter(redis_client, load())
     limiter.take(limiter.ip_posts(sha256("testclient")), cost=29)
     denied = client.post("/v1/learners")

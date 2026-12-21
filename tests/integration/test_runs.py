@@ -3,6 +3,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+import redis
 from app.routes import runs
 from app.tables import Run, RunAnswer, RunEventRow
 from contracts.models.api import ApiError, RunStatus
@@ -11,7 +12,7 @@ from fastapi.testclient import TestClient
 from orchestrator.guards.input_guard import REFUSAL
 from sqlalchemy import func, select
 
-from tests.conftest import ClientFactory, sign_up
+from tests.conftest import ClientFactory, pass_time, sign_up
 from tests.integration.data import (
     QUESTION,
     add_concept,
@@ -287,11 +288,18 @@ def assert_limited(client: TestClient, limit: int) -> None:
     assert response.json()["error"]["retry_after_s"] > 0
 
 
-def test_row_learner_new_runs_per_hour(make_client: ClientFactory) -> None:
+def test_row_learner_new_runs_per_hour(
+    make_client: ClientFactory, redis_client: redis.Redis
+) -> None:
     client = make_client(rl_active_runs=99)
     sign_up(client)
     for _ in range(5):
         new_run(client)
+        pass_time(redis_client, 11 * 60)
+    assert_limited(client, 5)  # the 6th run, 55 minutes after the 1st
+    assert count(client, Run) == 5
+    pass_time(redis_client, 6 * 60)  # the 1st run is now 61 minutes old
+    new_run(client)
     assert_limited(client, 5)
 
 

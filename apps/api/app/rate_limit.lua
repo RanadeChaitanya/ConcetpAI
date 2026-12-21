@@ -1,33 +1,37 @@
--- Token buckets, checked and decremented together: either every bucket pays or none does.
--- KEYS: one per bucket. ARGV: cost, then capacity and window (ms) per bucket.
--- Returns {denied index or 0, then per bucket: whole tokens left, ms until cost fits, ms until full}.
+-- Sliding-window logs, checked and recorded together: either every limit records or none does.
+-- KEYS: one sorted set per limit, holding the time of each accepted request.
+-- ARGV: cost, unique id, then capacity and window (microseconds) per limit.
+-- Returns {denied index or 0, then per limit: requests left, us until cost fits, us until empty}.
 local time = redis.call('TIME')
-local now = time[1] * 1000 + math.floor(time[2] / 1000)
+local now = time[1] * 1000000 + time[2]
 local cost = tonumber(ARGV[1])
-local levels, denied = {}, 0
+local used, denied = {}, 0
 
 for i, key in ipairs(KEYS) do
-  local capacity, window = tonumber(ARGV[2 * i]), tonumber(ARGV[2 * i + 1])
-  local saved = redis.call('HMGET', key, 'tokens', 'at')
-  local tokens = capacity
-  if saved[1] then
-    local elapsed = math.max(0, now - tonumber(saved[2]))
-    tokens = math.min(capacity, tonumber(saved[1]) + elapsed * capacity / window)
-  end
-  levels[i] = tokens
-  if tokens < cost and denied == 0 then denied = i end
+  local capacity, window = tonumber(ARGV[2 * i + 1]), tonumber(ARGV[2 * i + 2])
+  redis.call('ZREMRANGEBYSCORE', key, '-inf', string.format('(%.0f', now - window))
+  used[i] = redis.call('ZCARD', key)
+  if used[i] + cost > capacity and denied == 0 then denied = i end
 end
 
 local result = {denied}
 for i, key in ipairs(KEYS) do
-  local capacity, window = tonumber(ARGV[2 * i]), tonumber(ARGV[2 * i + 1])
+  local capacity, window = tonumber(ARGV[2 * i + 1]), tonumber(ARGV[2 * i + 2])
   if denied == 0 and cost > 0 then
-    levels[i] = levels[i] - cost
-    redis.call('HSET', key, 'tokens', tostring(levels[i]), 'at', now)
-    redis.call('PEXPIRE', key, window)
+    for n = 1, cost do
+      redis.call('ZADD', key, string.format('%.0f', now), ARGV[2] .. ':' .. n)
+    end
+    redis.call('PEXPIRE', key, math.ceil(window / 1000) + 1)
+    used[i] = used[i] + cost
   end
-  table.insert(result, math.floor(levels[i]))
-  table.insert(result, math.ceil(math.max(0, cost - levels[i]) * window / capacity))
-  table.insert(result, math.ceil((capacity - levels[i]) * window / capacity))
+  local wait, excess = 0, used[i] + cost - capacity
+  if denied > 0 and excess > 0 then
+    -- The request fits once the oldest `excess` entries have left the window.
+    wait = redis.call('ZRANGE', key, excess - 1, excess - 1, 'WITHSCORES')[2] + window - now
+  end
+  local newest = redis.call('ZRANGE', key, -1, -1, 'WITHSCORES')[2]
+  table.insert(result, math.max(0, capacity - used[i]))
+  table.insert(result, wait)
+  table.insert(result, newest and (newest + window - now) or 0)
 end
 return result
