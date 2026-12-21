@@ -6,9 +6,10 @@ from contracts.models.story import AskFollowup, SegmentPatch, StoryDraft
 from contracts.models.terms import GlossaryEntry
 from pydantic import ValidationError
 
-from orchestrator.calls import SchemaError
+from orchestrator.calls import STORYTELLER_PROMPT, SchemaError, Tool
 from orchestrator.context import Node
 from orchestrator.guards.sanitizer import apply_rules
+from orchestrator.prompts import data_block, load, render
 from orchestrator.records import digest
 from orchestrator.requests import slug
 from orchestrator.state import Internal, RunFailed, RunState, Update
@@ -19,8 +20,7 @@ from orchestrator.validators import (
     target_words,
 )
 
-PROMPT_VERSION = "storyteller.user.v1+storyteller.system.v1"
-SYSTEM_RULES = "storyteller.system.v1"
+USER_TEMPLATE, SYSTEM_RULES = STORYTELLER_PROMPT.split("+")
 STORY_REPAIRS = 1
 
 
@@ -38,16 +38,20 @@ def time_budget(node: Node, state: RunState) -> int:
     return request.time_s or node.settings.time_default_s[request.depth]
 
 
-def feedback_text(feedback: list[SegmentFeedback] | None) -> str:
+def feedback_text(feedback: list[SegmentFeedback] | None, story: StoryDraft | None) -> str:
+    if not feedback or not story:
+        return "none"
     lines = []
-    for item in feedback or []:
+    for item in feedback:
         lines += [f"- {item.segment_id}: {i.explanation}" for i in item.issues]
         lines += [
             f"- {item.segment_id}: the narration does not match the equation "
             f"({', '.join(m.mismatch_kind)}). {m.detail or ''}".rstrip()
             for m in item.mismatches
         ]
-    return "\n".join(lines) or "none"
+    # The model keeps no memory of its draft, and a patch has to fit the segments around it.
+    draft = [segment.model_dump(mode="json") for segment in story.segments]
+    return "\n".join([*lines, "CURRENT STORY:", data_block(draft)])
 
 
 def build_prompt(
@@ -73,42 +77,39 @@ def build_prompt(
         senses.insert(0, f"- {request.concept}: {given['concept_sense']}")
     neighbors = node.records.neighbors(slug(request.concept)) if request.cover_nearby else []
     budget = time_budget(node, state)
-    message = "\n".join(
-        [
-            f"CONCEPT: {request.concept}",
-            f"DOMAIN: {architect.domain_hint}",
-            f"DEPTH: {request.depth}",
-            f"TIME BUDGET SECONDS: {budget}",
-            f"TARGET WORDS: {target_words(budget, node.settings.wpm)}",
-            f"COVER NEARBY CONCEPTS: {str(request.cover_nearby).lower()}",
-            "NEARBY CONCEPTS:",
-            *([f"- {n.title}: {n.one_line_summary}" for n in neighbors] or ["none"]),
-            f"LEARNER STARTING POINT: {given.get('starting_point', 'not given')}",
-            f"LEARNER ANGLE: {given.get('angle', 'not given')}",
-            f"EXAMPLE WORLD: {given.get('example_domain', 'not given')}",
-            f"MATH LEVEL: {given.get('math_level', 'not given')}",
-            "CONFIRMED SENSES:",
-            *(senses or ["none"]),
-            "LEARNER PREFERENCES (follow only where compatible with the rules above):",
-            "<<<PREFERENCES",
-            preferences or "",
-            "PREFERENCES>>>",
-            "REVISION REQUESTS:",
-            feedback_text(feedback),
-        ]
+    message = load(USER_TEMPLATE).format(
+        concept=request.concept,
+        domain=architect.domain_hint,
+        depth=request.depth,
+        time_budget_s=budget,
+        target_words=target_words(budget, node.settings.wpm),
+        cover_nearby=str(request.cover_nearby).lower(),
+        nearby="\n".join(f"- {n.title}: {n.one_line_summary}" for n in neighbors) or "none",
+        starting_point=given.get("starting_point", "not given"),
+        angle=given.get("angle", "not given"),
+        example_domain=given.get("example_domain", "not given"),
+        math_level=given.get("math_level", "not given"),
+        senses="\n".join(senses) or "none",
+        preferences=preferences or "",
+        feedback=feedback_text(feedback, state.get("story")),
     )
+    context = domain_glossary(glossary, architect.domain_hint)
+    sent = {
+        "user_message": message,
+        "glossary_context": [entry.model_dump(mode="json") for entry in context],
+    }
+    text = "\n\n".join(render(STORYTELLER_PROMPT, sent))
     return StorytellerPrompt(
         run_id=state["run_id"],
-        prompt_version=PROMPT_VERSION,
+        prompt_version=STORYTELLER_PROMPT,
         system_rules_ref=SYSTEM_RULES,
         user_message=message,
         preferences_clean=preferences,
         sanitizer_flags=flags,
-        glossary_context=domain_glossary(glossary, architect.domain_hint),
+        glossary_context=context,
         feedback_block=feedback,
-        # The system rules join the text when the prompt files are written in Phase 4.
-        prompt_text=message,
-        prompt_hash=digest(message),
+        prompt_text=text,
+        prompt_hash=digest(text),
     )
 
 
@@ -196,9 +197,13 @@ def storyteller(node: Node, state: RunState) -> Update:
             prompt,
             StoryDraft,
             feedback=problems,
-            stamp={"run_id": state["run_id"], "depth": state["request"].depth},
+            stamp={"run_id": state["run_id"], "depth": state["request"].depth, "tool_calls": []},
             prepare=set_word_counts,
-            tools={"ask_followup": followup},
+            tools={
+                "ask_followup": Tool(
+                    "Ask which sense of an ambiguous word is meant.", AskFollowup, followup
+                )
+            },
         )
     except SchemaError as error:
         raise RunFailed("storyteller_schema") from error

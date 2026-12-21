@@ -7,7 +7,7 @@ from contracts.models.reviewer import (
 )
 from pydantic import ValidationError
 
-from orchestrator.calls import SchemaError
+from orchestrator.calls import SchemaError, Tool
 from orchestrator.context import Node
 from orchestrator.guards.isolation import (
     comparator_input,
@@ -92,7 +92,7 @@ def review_p1(node: Node, state: RunState) -> Update:
     }
 
 
-def search_tool(node: Node) -> Any:
+def search_tool(node: Node) -> Tool:
     def search(args: dict[str, Any], call_id: str) -> dict[str, Any]:
         try:
             query = SearchInput.model_validate(args)
@@ -104,7 +104,7 @@ def search_tool(node: Node) -> Any:
         results: SearchResults = node.call("web_search", query, SearchResults)
         return results.model_dump()
 
-    return search
+    return Tool("Search the web to check one fact that changes over time.", SearchInput, search)
 
 
 def review_p2(node: Node, state: RunState) -> Update:

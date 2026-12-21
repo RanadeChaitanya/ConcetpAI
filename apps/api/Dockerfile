@@ -7,6 +7,7 @@ COPY apps/api apps/api
 COPY apps/orchestrator apps/orchestrator
 COPY apps/workers apps/workers
 COPY packages packages
+COPY prompts prompts
 COPY evals/fixtures evals/fixtures
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONPATH=/srv/apps/api:/srv/apps:/srv/packages
 USER nobody

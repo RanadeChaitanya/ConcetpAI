@@ -28,6 +28,15 @@ class ModelRequest:
     top_p: float
     max_tokens: int
     timeout_s: float
+    schema: dict[str, Any] = field(default_factory=dict)  # of the answer
+    tools: list["ToolSpec"] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    name: str
+    description: str
+    parameters: dict[str, Any]
 
 
 @dataclass(frozen=True)

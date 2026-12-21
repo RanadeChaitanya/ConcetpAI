@@ -20,6 +20,7 @@ from contracts.models.api import RunEvent
 from contracts.models.package import ConceptPackage
 from fastapi.testclient import TestClient
 from orchestrator.clients.base import ModelReply, ModelRequest
+from orchestrator.prompts import load
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -176,7 +177,11 @@ def test_revision_path(orchestra: Build) -> None:
     assert state["review_failure_reason"] == {}
     [request] = run.jobs("revise")
     assert request.input["feedback_block"][0]["segment_id"] == "seg-003"
-    assert "hardly depends on the width" in request.input["prompt_text"]
+    prompt = request.input["prompt_text"]
+    assert "hardly depends on the width" in prompt
+    # The patch has to fit the other segments, so the model gets the whole current story.
+    assert all(f'"segment_id": "seg-00{n}"' in prompt for n in range(1, 6))
+    assert prompt.startswith(load("storyteller.system.v1"))
 
 
 def test_a_patch_leaves_other_segments_byte_identical(orchestra: Build) -> None:

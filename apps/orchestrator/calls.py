@@ -15,14 +15,21 @@ from orchestrator.clients.base import (
     ModelReply,
     ModelRequest,
     ToolCall,
+    ToolSpec,
     TransientError,
 )
 from orchestrator.records import Records, digest
 from orchestrator.store import RAW_PREFIX, ObjectStore
 
 T = TypeVar("T", bound=BaseModel)
-Tool = Callable[[dict[str, Any], str], dict[str, Any]]
 MAX_TURNS = 10
+
+
+@dataclass(frozen=True)
+class Tool:
+    description: str
+    arguments: type[BaseModel]
+    run: Callable[[dict[str, Any], str], dict[str, Any]]
 
 
 @dataclass(frozen=True)
@@ -56,6 +63,7 @@ class Job:
         return self.client == "llm"
 
 
+STORYTELLER_PROMPT = "storyteller.user.v1+storyteller.system.v1"
 JOBS = {
     "architect_a": Job(
         "architect", "llm", "model_small_id", "architect.phase_a.v1", SMALL_LLM, 0.1, 0.9, 800
@@ -64,10 +72,10 @@ JOBS = {
         "sanitizer", "llm", "model_small_id", "architect.sanitizer.v1", SMALL_LLM, 0, 1, 600
     ),
     "storyteller": Job(
-        "storyteller", "llm", "model_story_id", "storyteller.user.v1", LARGE_LLM, 0.7, 0.95, 12000
+        "storyteller", "llm", "model_story_id", STORYTELLER_PROMPT, LARGE_LLM, 0.7, 0.95, 12000
     ),
     "revise": Job(
-        "storyteller", "llm", "model_story_id", "storyteller.user.v1", LARGE_LLM, 0.7, 0.95, 12000
+        "storyteller", "llm", "model_story_id", STORYTELLER_PROMPT, LARGE_LLM, 0.7, 0.95, 12000
     ),
     "r1": Job("reviewer", "llm", "model_review_id", "reviewer.r1.v1", LARGE_LLM, 0.1, 0.9, 4000),
     "r2": Job("reviewer", "llm", "model_review_id", "reviewer.r2.v1", LARGE_LLM, 0.1, 0.9, 4000),
@@ -75,9 +83,25 @@ JOBS = {
     "r4": Job("reviewer", "llm", "model_review_id", "reviewer.r4.v1", LARGE_LLM, 0.1, 0.9, 4000),
     "comparator": Job("comparator", "llm", "model_small_id", "comparator.v1", SMALL_LLM, 0, 1, 300),
     "term_writer": Job(
-        "term_writer", "llm", "model_story_id", "term_writer.user.v1", SMALL_LLM, 0.5, 0.95, 400
+        "term_writer",
+        "llm",
+        "model_story_id",
+        "term_writer.user.v1+term_writer.system.v1",
+        SMALL_LLM,
+        0.5,
+        0.95,
+        400,
     ),
-    "maker": Job("maker", "llm", "model_maker_id", "maker.user.v1", MAKER, 0.2, 0.95, 16000),
+    "maker": Job(
+        "maker",
+        "llm",
+        "model_maker_id",
+        "maker.user.v1+maker.system.v1",
+        MAKER,
+        0.2,
+        0.95,
+        16000,
+    ),
     "tts": Job("tts", "tts", "tts_model_id", "tts.v1", GPU),
     "align": Job("align", "align", "align_model_id", "align.v1", GPU),
     "image": Job("image", "image", "image_model_id", "image.v1", GPU),
@@ -95,6 +119,16 @@ class SchemaError(Exception):
         super().__init__(f"{job}: invalid output")
         self.job = job
         self.output_hash = output_hash
+
+
+def answer_schema(schema: type[BaseModel], stamp: dict[str, Any]) -> dict[str, Any]:
+    """What the model has to write: the contract without the fields that code fills in."""
+    result = schema.model_json_schema()
+    for name in ("provenance", *stamp):
+        result["properties"].pop(name, None)
+    result["required"] = [n for n in result.get("required", []) if n in result["properties"]]
+    result.get("$defs", {}).pop("Provenance", None)
+    return result
 
 
 class Caller:
@@ -146,6 +180,11 @@ class Caller:
             top_p=job.top_p,
             max_tokens=job.max_tokens,
             timeout_s=job.policy.timeout_s,
+            schema=answer_schema(schema, stamp or {}),
+            tools=[
+                ToolSpec(name, tool.description, tool.arguments.model_json_schema())
+                for name, tool in (tools or {}).items()
+            ],
         )
         # Only a model can use the error messages: a worker would return the same thing again.
         for repair in (False, True) if job.is_llm else (False,):
@@ -201,7 +240,7 @@ class Caller:
 
     def run_tool(self, tools: dict[str, Tool], call: ToolCall, call_id: str) -> dict[str, Any]:
         tool = tools.get(call.name)
-        result = tool(call.args, call_id) if tool else {"error": "this tool is not available"}
+        result = tool.run(call.args, call_id) if tool else {"error": "this tool is not available"}
         return {"name": call.name, "args": call.args, "result": result}
 
     def send(self, job: Job, request: ModelRequest) -> ModelReply:
