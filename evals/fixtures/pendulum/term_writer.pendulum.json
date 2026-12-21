@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "gloss": "A weight that hangs from a fixed point and swings freely.",
+        "definition_script": "A pendulum is a weight that hangs from a fixed point and can swing freely. Pull it to one side, let go, and gravity brings it back, again and again. The weight in a grandfather clock is one example, and a playground swing is another. A spring that bounces up and down also repeats its motion, but it is pulled by the spring, while a pendulum is pulled by gravity.",
+        "has_example": true,
+        "has_contrast": true
+      },
+      "tokens_in": 200,
+      "tokens_out": 110,
+      "latency_ms": 600
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "restatements": [
+          {
+            "segment_id": "seg-004",
+            "restatement": "The time for one full swing equals two pi times the square root of the length divided by the strength of gravity."
+          }
+        ]
+      },
+      "tokens_in": 400,
+      "tokens_out": 200,
+      "latency_ms": 500
+    }
+  ]
+}

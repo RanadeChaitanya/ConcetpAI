@@ -1,0 +1,14 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "preferences_clean": "The learner enjoys playground examples.",
+        "sanitizer_flags": []
+      },
+      "tokens_in": 80,
+      "tokens_out": 20,
+      "latency_ms": 100
+    }
+  ]
+}

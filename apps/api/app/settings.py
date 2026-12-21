@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     max_sim_attempts: int = 3
     max_questions: int = 3
     answer_timeout_min: int = 30
+    # UNMEASURED placeholder: Phase 4 replaces it with a measured value. The cap is enforced.
     run_cost_cap_gpu_s: int = 3600
 
     rl_runs_per_hour: int = 5

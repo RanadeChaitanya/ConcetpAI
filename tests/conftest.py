@@ -5,6 +5,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack
 from pathlib import Path
+from typing import Any
 
 import pytest
 import redis
@@ -23,7 +24,7 @@ SERVER_URL = make_url(
     )
 )
 # Test processes running side by side each need their own slot (0 to 9).
-SLOT = int(os.environ.get("TEST_SLOT", "0"))
+SLOT = int(os.environ.get("TEST_SLOT") or os.environ.get("PYTEST_XDIST_WORKER", "gw0")[2:])
 # Redis databases 6 to 15 are only ever used by tests, which flush them.
 REDIS_URL = f"redis://127.0.0.1:6379/{15 - SLOT}"
 ENV_EXAMPLE = Path(__file__).parents[1] / ".env.example"
@@ -62,6 +63,13 @@ def redis_client() -> Iterator[redis.Redis]:
         yield client
 
 
+def clear(database_url: str) -> None:
+    engine = create_engine(database_url, poolclass=NullPool)
+    with engine.begin() as connection:
+        for table in reversed(Base.metadata.sorted_tables):
+            connection.execute(table.delete())
+
+
 ClientFactory = Callable[..., TestClient]
 
 
@@ -79,10 +87,7 @@ def make_client(database_url: str, redis_client: redis.Redis) -> Iterator[Client
         clients.enter_context(client)
         return client
 
-    engine = create_engine(database_url, poolclass=NullPool)
-    with engine.begin() as connection:
-        for table in reversed(Base.metadata.sorted_tables):
-            connection.execute(table.delete())
+    clear(database_url)
     with clients:
         yield build
     for used in engines:
@@ -112,3 +117,26 @@ def assert_exact(attempt: Callable[[], bool], capacity: int, window_s: float) ->
     for (first, _), (_, last) in zip(accepted, accepted[capacity:], strict=False):
         assert last - first > 0.99 * window_s, f"{capacity + 1} requests in {last - first:.2f}s"
     assert len(accepted) > 2 * capacity, "room must come back once old requests leave the window"
+
+
+@pytest.fixture
+def orchestra(database_url: str) -> Iterator[Callable[..., Any]]:
+    """Build a run on an empty database, with some settings, answers or a scenario changed."""
+    from tests.integration.orchestration import Orchestra, make_settings
+
+    engine = create_engine(database_url, pool_size=10)
+    clear(database_url)
+    settings = make_settings(database_url)
+    Orchestra(engine, settings).runner().prepare()
+
+    def build(scenario: str = "", answers: Any = None, **changes: Any) -> Orchestra:
+        used = make_settings(database_url, **changes) if changes else settings
+        return Orchestra(engine, used, scenario, answers or {})
+
+    yield build
+    engine.dispose()
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(_env_file=ENV_EXAMPLE)

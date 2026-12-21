@@ -1,0 +1,117 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "title": "The Swing That Keeps Time",
+        "summary": "Why a pendulum keeps a steady beat, and what sets it.",
+        "intuition_map": {
+          "problem": "A swing keeps the same beat whether it goes high or low, and nobody is counting.",
+          "analogy": "A marble in a smooth bowl always rolls back to the middle, and climbs the other side.",
+          "building_blocks": [
+            "the pull back to the middle",
+            "distance and pull grow together",
+            "length sets the beat"
+          ],
+          "analogy_breaks": "In a wide swing the pull no longer grows in step with the distance, so the beat slows."
+        },
+        "segments": [
+          {
+            "segment_id": "seg-001",
+            "narration": "You are pushing a child on a swing, and you notice something odd. Whether the swing goes high or barely moves, your pushes come at the same steady beat. Hang a weight from a string and you have the same thing, a pendulum. Where does its steady beat come from?",
+            "terms_introduced": [
+              "pendulum"
+            ],
+            "equation": null,
+            "visual": {
+              "kind": "image",
+              "spec": "A child on a park swing in soft evening light, seen from the side.",
+              "alt_text": "A child on a swing, seen from the side."
+            },
+            "animation": {
+              "kind": "none",
+              "intent": null,
+              "claims_shown": []
+            }
+          },
+          {
+            "segment_id": "seg-002",
+            "narration": "Think of a marble in a smooth bowl. Push it up the side and it rolls back, races through the bottom, and climbs the other side. Whenever a swing is off to one side, gravity pulls it back toward the middle in the same way. That pull is called the restoring force, and it grows with the distance.",
+            "terms_introduced": [
+              "restoring-force"
+            ],
+            "equation": null,
+            "visual": {
+              "kind": "mermaid",
+              "spec": "flowchart LR\n  A[Weight off to one side] --> B[Pulled back to the middle]\n  B --> C[Races through the middle]\n  C --> A",
+              "alt_text": "A loop: the weight is pulled back, passes the middle and rises on the other side."
+            },
+            "animation": {
+              "kind": "none",
+              "intent": null,
+              "claims_shown": []
+            }
+          },
+          {
+            "segment_id": "seg-003",
+            "narration": "Now watch one swing closely. The distance from the middle to the highest point is the amplitude. The time for one full trip, there and back, is the period. Make the swing a little wider. The weight has farther to go, but it is also pulled harder, so it moves faster. The two effects almost cancel, and the period barely changes.",
+            "terms_introduced": [
+              "amplitude",
+              "period"
+            ],
+            "equation": null,
+            "visual": {
+              "kind": "none",
+              "spec": "",
+              "alt_text": ""
+            },
+            "animation": {
+              "kind": "simulation",
+              "intent": "Two pendulums of the same length, one swinging a little wider, stay nearly in step.",
+              "claims_shown": [
+                "A slightly wider swing takes almost the same time."
+              ]
+            }
+          },
+          {
+            "segment_id": "seg-004",
+            "narration": "So what does set the beat? The length of the string. The period grows with the square root of the length divided by the strength of gravity. Make the string four times longer, and each swing takes twice as long. The weight at the end does not matter at all.",
+            "terms_introduced": [],
+            "equation": {
+              "latex": "T = 2\\pi\\sqrt{\\frac{L}{g}}"
+            },
+            "visual": {
+              "kind": "image",
+              "spec": "The equation for the period of a small swing.",
+              "alt_text": "The period equals two pi times the square root of length over gravity."
+            },
+            "animation": {
+              "kind": "none",
+              "intent": null,
+              "claims_shown": []
+            }
+          },
+          {
+            "segment_id": "seg-005",
+            "narration": "The bowl picture has a limit. It works for small swings only. Pull the weight very far to the side, and the pull no longer keeps up with the distance, so wide swings take slightly longer. Keep the swings small, and you hold a clock made of string. That is how pendulum clocks kept time for centuries.",
+            "terms_introduced": [],
+            "equation": null,
+            "visual": {
+              "kind": "none",
+              "spec": "",
+              "alt_text": ""
+            },
+            "animation": {
+              "kind": "none",
+              "intent": null,
+              "claims_shown": []
+            }
+          }
+        ]
+      },
+      "tokens_in": 900,
+      "tokens_out": 1400,
+      "latency_ms": 9000
+    }
+  ]
+}

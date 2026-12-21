@@ -1,0 +1,20 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "verdicts": [
+          {
+            "claim": "A slightly wider swing takes almost the same time.",
+            "verdict": "supported",
+            "detail": null
+          }
+        ],
+        "overall": "pass"
+      },
+      "tokens_in": 300,
+      "tokens_out": 40,
+      "latency_ms": 400
+    }
+  ]
+}

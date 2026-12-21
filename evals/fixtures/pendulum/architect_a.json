@@ -1,0 +1,27 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "verdict": "clear",
+        "questions": [],
+        "resolved_senses": [
+          {
+            "term_id": "period",
+            "sense_id": "period-oscillation"
+          }
+        ],
+        "domain_hint": "mechanics",
+        "skipped_reasons": [
+          {
+            "field": "math_level",
+            "reason": "not_changing_story"
+          }
+        ]
+      },
+      "tokens_in": 300,
+      "tokens_out": 90,
+      "latency_ms": 200
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "segments": [
+          {
+            "segment_id": "seg-003",
+            "narration": "Now watch one swing closely. The distance from the middle to the highest point is the amplitude. The time for one full trip, there and back, is the period. Make the swing a little wider. The weight has farther to go, but it is also pulled harder, so it moves faster. So a wider swing always has a much longer period than a small one.",
+            "terms_introduced": [
+              "amplitude",
+              "period"
+            ],
+            "equation": null,
+            "visual": {
+              "kind": "none",
+              "spec": "",
+              "alt_text": ""
+            },
+            "animation": {
+              "kind": "simulation",
+              "intent": "Two pendulums of the same length, one swinging a little wider, stay nearly in step.",
+              "claims_shown": [
+                "A slightly wider swing takes almost the same time."
+              ]
+            }
+          }
+        ]
+      },
+      "tokens_in": 1100,
+      "tokens_out": 300,
+      "latency_ms": 2500
+    }
+  ]
+}

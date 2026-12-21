@@ -1,0 +1,1673 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "words": [
+          {
+            "segment_id": "seg-001",
+            "text": "You",
+            "start_s": 0.0,
+            "end_s": 0.382
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "are",
+            "start_s": 0.424,
+            "end_s": 0.805
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "pushing",
+            "start_s": 0.848,
+            "end_s": 1.229
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "a",
+            "start_s": 1.272,
+            "end_s": 1.653
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "child",
+            "start_s": 1.696,
+            "end_s": 2.077
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "on",
+            "start_s": 2.12,
+            "end_s": 2.501
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "a",
+            "start_s": 2.543,
+            "end_s": 2.925
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "swing,",
+            "start_s": 2.967,
+            "end_s": 3.349
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "and",
+            "start_s": 3.391,
+            "end_s": 3.773
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "you",
+            "start_s": 3.815,
+            "end_s": 4.197
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "notice",
+            "start_s": 4.239,
+            "end_s": 4.621
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "something",
+            "start_s": 4.663,
+            "end_s": 5.045
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "odd.",
+            "start_s": 5.087,
+            "end_s": 5.468
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "Whether",
+            "start_s": 5.511,
+            "end_s": 5.892
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "the",
+            "start_s": 5.935,
+            "end_s": 6.316
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "swing",
+            "start_s": 6.359,
+            "end_s": 6.74
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "goes",
+            "start_s": 6.783,
+            "end_s": 7.164
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "high",
+            "start_s": 7.207,
+            "end_s": 7.588
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "or",
+            "start_s": 7.63,
+            "end_s": 8.012
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "barely",
+            "start_s": 8.054,
+            "end_s": 8.436
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "moves,",
+            "start_s": 8.478,
+            "end_s": 8.86
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "your",
+            "start_s": 8.902,
+            "end_s": 9.284
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "pushes",
+            "start_s": 9.326,
+            "end_s": 9.708
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "come",
+            "start_s": 9.75,
+            "end_s": 10.132
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "at",
+            "start_s": 10.174,
+            "end_s": 10.555
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "the",
+            "start_s": 10.598,
+            "end_s": 10.979
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "same",
+            "start_s": 11.022,
+            "end_s": 11.403
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "steady",
+            "start_s": 11.446,
+            "end_s": 11.827
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "beat.",
+            "start_s": 11.87,
+            "end_s": 12.251
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "Hang",
+            "start_s": 12.293,
+            "end_s": 12.675
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "a",
+            "start_s": 12.717,
+            "end_s": 13.099
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "weight",
+            "start_s": 13.141,
+            "end_s": 13.523
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "from",
+            "start_s": 13.565,
+            "end_s": 13.947
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "a",
+            "start_s": 13.989,
+            "end_s": 14.371
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "string",
+            "start_s": 14.413,
+            "end_s": 14.795
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "and",
+            "start_s": 14.837,
+            "end_s": 15.218
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "you",
+            "start_s": 15.261,
+            "end_s": 15.642
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "have",
+            "start_s": 15.685,
+            "end_s": 16.066
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "the",
+            "start_s": 16.109,
+            "end_s": 16.49
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "same",
+            "start_s": 16.533,
+            "end_s": 16.914
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "thing,",
+            "start_s": 16.957,
+            "end_s": 17.338
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "a",
+            "start_s": 17.38,
+            "end_s": 17.762
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "pendulum.",
+            "start_s": 17.804,
+            "end_s": 18.186
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "Where",
+            "start_s": 18.228,
+            "end_s": 18.61
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "does",
+            "start_s": 18.652,
+            "end_s": 19.034
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "its",
+            "start_s": 19.076,
+            "end_s": 19.458
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "steady",
+            "start_s": 19.5,
+            "end_s": 19.882
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "beat",
+            "start_s": 19.924,
+            "end_s": 20.305
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "come",
+            "start_s": 20.348,
+            "end_s": 20.729
+          },
+          {
+            "segment_id": "seg-001",
+            "text": "from?",
+            "start_s": 20.772,
+            "end_s": 21.153
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "Think",
+            "start_s": 21.446,
+            "end_s": 21.827
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "of",
+            "start_s": 21.87,
+            "end_s": 22.251
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "a",
+            "start_s": 22.293,
+            "end_s": 22.675
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "marble",
+            "start_s": 22.717,
+            "end_s": 23.099
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "in",
+            "start_s": 23.141,
+            "end_s": 23.523
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "a",
+            "start_s": 23.565,
+            "end_s": 23.947
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "smooth",
+            "start_s": 23.989,
+            "end_s": 24.371
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "bowl.",
+            "start_s": 24.413,
+            "end_s": 24.795
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "Push",
+            "start_s": 24.837,
+            "end_s": 25.218
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "it",
+            "start_s": 25.261,
+            "end_s": 25.642
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "up",
+            "start_s": 25.685,
+            "end_s": 26.066
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 26.109,
+            "end_s": 26.49
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "side",
+            "start_s": 26.533,
+            "end_s": 26.914
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "and",
+            "start_s": 26.957,
+            "end_s": 27.338
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "it",
+            "start_s": 27.38,
+            "end_s": 27.762
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "rolls",
+            "start_s": 27.804,
+            "end_s": 28.186
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "back,",
+            "start_s": 28.228,
+            "end_s": 28.61
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "races",
+            "start_s": 28.652,
+            "end_s": 29.034
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "through",
+            "start_s": 29.076,
+            "end_s": 29.458
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 29.5,
+            "end_s": 29.882
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "bottom,",
+            "start_s": 29.924,
+            "end_s": 30.305
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "and",
+            "start_s": 30.348,
+            "end_s": 30.729
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "climbs",
+            "start_s": 30.772,
+            "end_s": 31.153
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 31.196,
+            "end_s": 31.577
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "other",
+            "start_s": 31.62,
+            "end_s": 32.001
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "side.",
+            "start_s": 32.043,
+            "end_s": 32.425
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "Whenever",
+            "start_s": 32.467,
+            "end_s": 32.849
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "a",
+            "start_s": 32.891,
+            "end_s": 33.273
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "swing",
+            "start_s": 33.315,
+            "end_s": 33.697
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "is",
+            "start_s": 33.739,
+            "end_s": 34.121
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "off",
+            "start_s": 34.163,
+            "end_s": 34.545
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "to",
+            "start_s": 34.587,
+            "end_s": 34.968
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "one",
+            "start_s": 35.011,
+            "end_s": 35.392
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "side,",
+            "start_s": 35.435,
+            "end_s": 35.816
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "gravity",
+            "start_s": 35.859,
+            "end_s": 36.24
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "pulls",
+            "start_s": 36.283,
+            "end_s": 36.664
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "it",
+            "start_s": 36.707,
+            "end_s": 37.088
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "back",
+            "start_s": 37.13,
+            "end_s": 37.512
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "toward",
+            "start_s": 37.554,
+            "end_s": 37.936
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 37.978,
+            "end_s": 38.36
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "middle",
+            "start_s": 38.402,
+            "end_s": 38.784
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "in",
+            "start_s": 38.826,
+            "end_s": 39.208
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 39.25,
+            "end_s": 39.632
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "same",
+            "start_s": 39.674,
+            "end_s": 40.055
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "way.",
+            "start_s": 40.098,
+            "end_s": 40.479
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "That",
+            "start_s": 40.522,
+            "end_s": 40.903
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "pull",
+            "start_s": 40.946,
+            "end_s": 41.327
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "is",
+            "start_s": 41.37,
+            "end_s": 41.751
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "called",
+            "start_s": 41.793,
+            "end_s": 42.175
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 42.217,
+            "end_s": 42.599
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "restoring",
+            "start_s": 42.641,
+            "end_s": 43.023
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "force,",
+            "start_s": 43.065,
+            "end_s": 43.447
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "and",
+            "start_s": 43.489,
+            "end_s": 43.871
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "it",
+            "start_s": 43.913,
+            "end_s": 44.295
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "grows",
+            "start_s": 44.337,
+            "end_s": 44.718
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "with",
+            "start_s": 44.761,
+            "end_s": 45.142
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "the",
+            "start_s": 45.185,
+            "end_s": 45.566
+          },
+          {
+            "segment_id": "seg-002",
+            "text": "distance.",
+            "start_s": 45.609,
+            "end_s": 45.99
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "Now",
+            "start_s": 46.283,
+            "end_s": 46.664
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "watch",
+            "start_s": 46.707,
+            "end_s": 47.088
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "one",
+            "start_s": 47.13,
+            "end_s": 47.512
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "swing",
+            "start_s": 47.554,
+            "end_s": 47.936
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "closely.",
+            "start_s": 47.978,
+            "end_s": 48.36
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "The",
+            "start_s": 48.402,
+            "end_s": 48.784
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "distance",
+            "start_s": 48.826,
+            "end_s": 49.208
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "from",
+            "start_s": 49.25,
+            "end_s": 49.632
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "the",
+            "start_s": 49.674,
+            "end_s": 50.055
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "middle",
+            "start_s": 50.098,
+            "end_s": 50.479
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "to",
+            "start_s": 50.522,
+            "end_s": 50.903
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "the",
+            "start_s": 50.946,
+            "end_s": 51.327
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "highest",
+            "start_s": 51.37,
+            "end_s": 51.751
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "point",
+            "start_s": 51.793,
+            "end_s": 52.175
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "is",
+            "start_s": 52.217,
+            "end_s": 52.599
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "the",
+            "start_s": 52.641,
+            "end_s": 53.023
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "amplitude.",
+            "start_s": 53.065,
+            "end_s": 53.447
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "The",
+            "start_s": 53.489,
+            "end_s": 53.871
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "time",
+            "start_s": 53.913,
+            "end_s": 54.295
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "for",
+            "start_s": 54.337,
+            "end_s": 54.718
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "one",
+            "start_s": 54.761,
+            "end_s": 55.142
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "full",
+            "start_s": 55.185,
+            "end_s": 55.566
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "trip,",
+            "start_s": 55.609,
+            "end_s": 55.99
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "there",
+            "start_s": 56.033,
+            "end_s": 56.414
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "and",
+            "start_s": 56.457,
+            "end_s": 56.838
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "back,",
+            "start_s": 56.88,
+            "end_s": 57.262
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "is",
+            "start_s": 57.304,
+            "end_s": 57.686
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "the",
+            "start_s": 57.728,
+            "end_s": 58.11
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "period.",
+            "start_s": 58.152,
+            "end_s": 58.534
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "Make",
+            "start_s": 58.576,
+            "end_s": 58.958
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "the",
+            "start_s": 59.0,
+            "end_s": 59.382
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "swing",
+            "start_s": 59.424,
+            "end_s": 59.805
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "a",
+            "start_s": 59.848,
+            "end_s": 60.229
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "little",
+            "start_s": 60.272,
+            "end_s": 60.653
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "wider.",
+            "start_s": 60.696,
+            "end_s": 61.077
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "The",
+            "start_s": 61.12,
+            "end_s": 61.501
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "weight",
+            "start_s": 61.543,
+            "end_s": 61.925
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "has",
+            "start_s": 61.967,
+            "end_s": 62.349
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "farther",
+            "start_s": 62.391,
+            "end_s": 62.773
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "to",
+            "start_s": 62.815,
+            "end_s": 63.197
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "go,",
+            "start_s": 63.239,
+            "end_s": 63.621
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "but",
+            "start_s": 63.663,
+            "end_s": 64.045
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "it",
+            "start_s": 64.087,
+            "end_s": 64.468
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "is",
+            "start_s": 64.511,
+            "end_s": 64.892
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "also",
+            "start_s": 64.935,
+            "end_s": 65.316
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "pulled",
+            "start_s": 65.359,
+            "end_s": 65.74
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "harder,",
+            "start_s": 65.783,
+            "end_s": 66.164
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "so",
+            "start_s": 66.207,
+            "end_s": 66.588
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "it",
+            "start_s": 66.63,
+            "end_s": 67.012
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "moves",
+            "start_s": 67.054,
+            "end_s": 67.436
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "faster.",
+            "start_s": 67.478,
+            "end_s": 67.86
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "The",
+            "start_s": 67.902,
+            "end_s": 68.284
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "two",
+            "start_s": 68.326,
+            "end_s": 68.708
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "effects",
+            "start_s": 68.75,
+            "end_s": 69.132
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "almost",
+            "start_s": 69.174,
+            "end_s": 69.555
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "cancel,",
+            "start_s": 69.598,
+            "end_s": 69.979
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "and",
+            "start_s": 70.022,
+            "end_s": 70.403
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "the",
+            "start_s": 70.446,
+            "end_s": 70.827
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "period",
+            "start_s": 70.87,
+            "end_s": 71.251
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "barely",
+            "start_s": 71.293,
+            "end_s": 71.675
+          },
+          {
+            "segment_id": "seg-003",
+            "text": "changes.",
+            "start_s": 71.717,
+            "end_s": 72.099
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "So",
+            "start_s": 72.391,
+            "end_s": 72.773
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "what",
+            "start_s": 72.815,
+            "end_s": 73.197
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "does",
+            "start_s": 73.239,
+            "end_s": 73.621
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "set",
+            "start_s": 73.663,
+            "end_s": 74.045
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 74.087,
+            "end_s": 74.468
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "beat?",
+            "start_s": 74.511,
+            "end_s": 74.892
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "The",
+            "start_s": 74.935,
+            "end_s": 75.316
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "length",
+            "start_s": 75.359,
+            "end_s": 75.74
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "of",
+            "start_s": 75.783,
+            "end_s": 76.164
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 76.207,
+            "end_s": 76.588
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "string.",
+            "start_s": 76.63,
+            "end_s": 77.012
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "The",
+            "start_s": 77.054,
+            "end_s": 77.436
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "period",
+            "start_s": 77.478,
+            "end_s": 77.86
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "grows",
+            "start_s": 77.902,
+            "end_s": 78.284
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "with",
+            "start_s": 78.326,
+            "end_s": 78.708
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 78.75,
+            "end_s": 79.132
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "square",
+            "start_s": 79.174,
+            "end_s": 79.555
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "root",
+            "start_s": 79.598,
+            "end_s": 79.979
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "of",
+            "start_s": 80.022,
+            "end_s": 80.403
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 80.446,
+            "end_s": 80.827
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "length",
+            "start_s": 80.87,
+            "end_s": 81.251
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "divided",
+            "start_s": 81.293,
+            "end_s": 81.675
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "by",
+            "start_s": 81.717,
+            "end_s": 82.099
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 82.141,
+            "end_s": 82.523
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "strength",
+            "start_s": 82.565,
+            "end_s": 82.947
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "of",
+            "start_s": 82.989,
+            "end_s": 83.371
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "gravity.",
+            "start_s": 83.413,
+            "end_s": 83.795
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "Make",
+            "start_s": 83.837,
+            "end_s": 84.218
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 84.261,
+            "end_s": 84.642
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "string",
+            "start_s": 84.685,
+            "end_s": 85.066
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "four",
+            "start_s": 85.109,
+            "end_s": 85.49
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "times",
+            "start_s": 85.533,
+            "end_s": 85.914
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "longer,",
+            "start_s": 85.957,
+            "end_s": 86.338
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "and",
+            "start_s": 86.38,
+            "end_s": 86.762
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "each",
+            "start_s": 86.804,
+            "end_s": 87.186
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "swing",
+            "start_s": 87.228,
+            "end_s": 87.61
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "takes",
+            "start_s": 87.652,
+            "end_s": 88.034
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "twice",
+            "start_s": 88.076,
+            "end_s": 88.458
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "as",
+            "start_s": 88.5,
+            "end_s": 88.882
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "long.",
+            "start_s": 88.924,
+            "end_s": 89.305
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "The",
+            "start_s": 89.348,
+            "end_s": 89.729
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "weight",
+            "start_s": 89.772,
+            "end_s": 90.153
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "at",
+            "start_s": 90.196,
+            "end_s": 90.577
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "the",
+            "start_s": 90.62,
+            "end_s": 91.001
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "end",
+            "start_s": 91.043,
+            "end_s": 91.425
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "does",
+            "start_s": 91.467,
+            "end_s": 91.849
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "not",
+            "start_s": 91.891,
+            "end_s": 92.273
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "matter",
+            "start_s": 92.315,
+            "end_s": 92.697
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "at",
+            "start_s": 92.739,
+            "end_s": 93.121
+          },
+          {
+            "segment_id": "seg-004",
+            "text": "all.",
+            "start_s": 93.163,
+            "end_s": 93.545
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "The",
+            "start_s": 93.837,
+            "end_s": 94.218
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "bowl",
+            "start_s": 94.261,
+            "end_s": 94.642
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "picture",
+            "start_s": 94.685,
+            "end_s": 95.066
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "has",
+            "start_s": 95.109,
+            "end_s": 95.49
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "a",
+            "start_s": 95.533,
+            "end_s": 95.914
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "limit.",
+            "start_s": 95.957,
+            "end_s": 96.338
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "It",
+            "start_s": 96.38,
+            "end_s": 96.762
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "works",
+            "start_s": 96.804,
+            "end_s": 97.186
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "for",
+            "start_s": 97.228,
+            "end_s": 97.61
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "small",
+            "start_s": 97.652,
+            "end_s": 98.034
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "swings",
+            "start_s": 98.076,
+            "end_s": 98.458
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "only.",
+            "start_s": 98.5,
+            "end_s": 98.882
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "Pull",
+            "start_s": 98.924,
+            "end_s": 99.305
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "the",
+            "start_s": 99.348,
+            "end_s": 99.729
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "weight",
+            "start_s": 99.772,
+            "end_s": 100.153
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "very",
+            "start_s": 100.196,
+            "end_s": 100.577
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "far",
+            "start_s": 100.62,
+            "end_s": 101.001
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "to",
+            "start_s": 101.043,
+            "end_s": 101.425
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "the",
+            "start_s": 101.467,
+            "end_s": 101.849
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "side,",
+            "start_s": 101.891,
+            "end_s": 102.273
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "and",
+            "start_s": 102.315,
+            "end_s": 102.697
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "the",
+            "start_s": 102.739,
+            "end_s": 103.121
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "pull",
+            "start_s": 103.163,
+            "end_s": 103.545
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "no",
+            "start_s": 103.587,
+            "end_s": 103.968
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "longer",
+            "start_s": 104.011,
+            "end_s": 104.392
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "keeps",
+            "start_s": 104.435,
+            "end_s": 104.816
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "up",
+            "start_s": 104.859,
+            "end_s": 105.24
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "with",
+            "start_s": 105.283,
+            "end_s": 105.664
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "the",
+            "start_s": 105.707,
+            "end_s": 106.088
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "distance,",
+            "start_s": 106.13,
+            "end_s": 106.512
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "so",
+            "start_s": 106.554,
+            "end_s": 106.936
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "wide",
+            "start_s": 106.978,
+            "end_s": 107.36
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "swings",
+            "start_s": 107.402,
+            "end_s": 107.784
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "take",
+            "start_s": 107.826,
+            "end_s": 108.208
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "slightly",
+            "start_s": 108.25,
+            "end_s": 108.632
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "longer.",
+            "start_s": 108.674,
+            "end_s": 109.055
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "Keep",
+            "start_s": 109.098,
+            "end_s": 109.479
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "the",
+            "start_s": 109.522,
+            "end_s": 109.903
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "swings",
+            "start_s": 109.946,
+            "end_s": 110.327
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "small,",
+            "start_s": 110.37,
+            "end_s": 110.751
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "and",
+            "start_s": 110.793,
+            "end_s": 111.175
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "you",
+            "start_s": 111.217,
+            "end_s": 111.599
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "hold",
+            "start_s": 111.641,
+            "end_s": 112.023
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "a",
+            "start_s": 112.065,
+            "end_s": 112.447
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "clock",
+            "start_s": 112.489,
+            "end_s": 112.871
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "made",
+            "start_s": 112.913,
+            "end_s": 113.295
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "of",
+            "start_s": 113.337,
+            "end_s": 113.718
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "string.",
+            "start_s": 113.761,
+            "end_s": 114.142
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "That",
+            "start_s": 114.185,
+            "end_s": 114.566
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "is",
+            "start_s": 114.609,
+            "end_s": 114.99
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "how",
+            "start_s": 115.033,
+            "end_s": 115.414
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "pendulum",
+            "start_s": 115.457,
+            "end_s": 115.838
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "clocks",
+            "start_s": 115.88,
+            "end_s": 116.262
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "kept",
+            "start_s": 116.304,
+            "end_s": 116.686
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "time",
+            "start_s": 116.728,
+            "end_s": 117.11
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "for",
+            "start_s": 117.152,
+            "end_s": 117.534
+          },
+          {
+            "segment_id": "seg-005",
+            "text": "centuries.",
+            "start_s": 117.576,
+            "end_s": 117.958
+          }
+        ],
+        "mean_confidence": 0.97,
+        "unmatched_tokens": 0,
+        "segments_needing_resynthesis": []
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "latency_ms": 3000
+    }
+  ]
+}

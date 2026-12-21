@@ -3,19 +3,22 @@ from uuid import UUID
 
 from contracts.models.api import ApiErrorBody, ConceptSummary, ProgressUpdate
 from contracts.models.common import Contract
-from contracts.models.graph import ConceptGraph, GraphLink
+from contracts.models.graph import ConceptGraph
 from contracts.models.package import ConceptPackage
+from contracts.models.request import ConceptRequest
 from contracts.models.terms import TermListItem
 from fastapi import APIRouter, Header, Path, Query, Response
-from sqlalchemy import exists, func, select
+from orchestrator.requests import fit_depth, slug
+from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, SessionDep, SettingsDep
 from app.errors import ApiFailure, not_found
+from app.queries import concept_graph, newest_package
 from app.routes.runs import ACTIVE, conflict
 from app.settings import Settings
-from app.tables import Concept, GlossaryTerm, GraphEdge, Package, Progress, Run, Term
+from app.tables import Concept, GlossaryTerm, Package, Progress, Run, Term
 
 router = APIRouter(prefix="/v1")
 
@@ -40,19 +43,28 @@ def get_concept(session: Session, concept_id: UUID) -> Concept:
     return concept
 
 
-def latest_package(session: Session, concept_id: UUID, depth: int) -> Package:
-    get_concept(session, concept_id)
-    package = session.scalar(
-        select(Package)
-        .where(Package.concept_id == concept_id, Package.depth == depth)
-        .order_by(Package.created_at.desc())
-        .limit(1)
+def is_generating(session: Session, settings: Settings, concept: Concept, depth: int) -> bool:
+    """Whether an active run will create this depth of the concept (docs/DECISIONS.md)."""
+    # The orchestrator links a run to its concept late. Until then only the name can tell.
+    runs = session.scalars(
+        select(Run).where(
+            Run.status.in_(ACTIVE), or_(Run.concept_id == concept.id, Run.concept_id.is_(None))
+        )
     )
-    if package:
+    for run in runs:
+        request = ConceptRequest.model_validate(run.request_json)
+        same_concept = run.concept_id is not None or slug(request.concept) == concept.slug
+        # A run creates one depth: the requested one, or a lower one if the time is too short.
+        if same_concept and fit_depth(request, settings.time_default_s).depth == depth:
+            return True
+    return False
+
+
+def latest_package(session: Session, settings: Settings, concept_id: UUID, depth: int) -> Package:
+    concept = get_concept(session, concept_id)
+    if package := newest_package(session, concept_id, depth):
         return package
-    # One run creates every depth, so any active run for the concept will deliver this one.
-    generating = exists().where(Run.concept_id == concept_id, Run.status.in_(ACTIVE))
-    if session.scalar(select(generating)):
+    if is_generating(session, settings, concept, depth):
         raise ApiFailure(409, ApiErrorBody(code="not_ready", message="Still generating."))
     raise not_found()
 
@@ -87,10 +99,11 @@ def read_package(
     depth: Annotated[int, Path(ge=1, le=3)],
     _: LearnerDep,
     session: SessionDep,
+    settings: SettingsDep,
     response: Response,
     if_none_match: Annotated[str | None, Header()] = None,
 ) -> Any:
-    package = latest_package(session, concept_id, depth)
+    package = latest_package(session, settings, concept_id, depth)
     etag = f'"{package.version}"'
     known = {tag.strip().removeprefix("W/") for tag in (if_none_match or "").split(",")}
     if etag in known:
@@ -104,10 +117,11 @@ def read_concept_terms(
     concept_id: UUID,
     _: LearnerDep,
     session: SessionDep,
+    settings: SettingsDep,
     depth: Annotated[int, Query(ge=1, le=3)] = 1,
 ) -> TermList:
     # From the package, which fixes the sense of each term; term_usages does not record it.
-    package = latest_package(session, concept_id, depth)
+    package = latest_package(session, settings, concept_id, depth)
     return TermList(terms=ConceptPackage.model_validate(package.package_json).terms)
 
 
@@ -140,21 +154,7 @@ def read_term(
 @router.get("/concepts/{concept_id}/graph")
 def read_graph(concept_id: UUID, _: LearnerDep, session: SessionDep) -> ConceptGraph:
     get_concept(session, concept_id)
-    rows = session.execute(
-        select(GraphEdge.relation, Concept.id, Concept.title)
-        .join(Concept, Concept.id == GraphEdge.to_concept_id)
-        .where(GraphEdge.from_concept_id == concept_id, GraphEdge.status == "approved")
-        .order_by(Concept.title)
-    )
-    links = [
-        GraphLink.model_validate({"concept_id": str(id_), "title": title, "relation": relation})
-        for relation, id_, title in rows
-    ]
-    return ConceptGraph(
-        concept_id=str(concept_id),
-        prerequisites=[link for link in links if link.relation == "requires"],
-        follow_ups=[link for link in links if link.relation != "requires"],
-    )
+    return concept_graph(session, concept_id)
 
 
 @router.get("/catalog")

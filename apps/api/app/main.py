@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from sqlalchemy import create_engine
 
 from app import errors, middleware
+from app.queue import make_celery
 from app.rate_limit import RateLimiter
 from app.routes import concepts, health, learners, runs
 from app.settings import Settings
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.redis_url, socket_connect_timeout=2, socket_timeout=2, decode_responses=True
     )
     app.state.limiter = RateLimiter(client, settings)
+    app.state.celery = make_celery(settings)
     errors.install(app)
     middleware.install(app)
     app.include_router(health.router)

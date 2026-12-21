@@ -5,7 +5,9 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY apps/api apps/api
 COPY apps/orchestrator apps/orchestrator
+COPY apps/workers apps/workers
 COPY packages packages
+COPY evals/fixtures evals/fixtures
 ENV PATH="/srv/.venv/bin:$PATH" PYTHONPATH=/srv/apps/api:/srv/apps:/srv/packages
 USER nobody
 CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

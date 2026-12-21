@@ -49,6 +49,14 @@ Where the code deviates from, or adds to, the build specification.
   `concept_id`. A new run still returns HTTP 202 with `RunCreated`.
 - A cache hit creates no run, so it does not use up the new-run limits. The per-IP limit on POST
   requests still applies.
+- A run counts as cached only while its package is the one the concept serves. The package endpoint
+  knows a concept and a depth, not a run, so without this rule a repeated request could get a newer
+  package made for other preferences. The cost: two learners who alternate between different
+  preferences for one concept cause new runs.
+- The package is looked up at the depth the run really created. Requests whose depth was lowered by
+  the time budget (Section 8.1) were never cached before.
+- Answers to clarifying questions are not part of the key, because Section 10.3 does not list them. A
+  repeated request gets the story made with the first learner's answers.
 - The cache key is a hash of the normalized concept, depth, time, nearby flag, normalized prompt
   and a `cache_version`. Raise `CACHE_VERSION` when equal requests should stop sharing a package,
   for example when the prompt sanitizer arrives.
@@ -134,6 +142,158 @@ Where the code deviates from, or adds to, the build specification.
 - Simulations return 404. Progress returns 404 while `PROGRESS_ENABLED` is false.
 - `RL_ANSWERS_PER_HOUR` (default 10) is added to Section 17.
 
+## Phase 3 generates one depth
+
+- Date: 2026-12-21
+- Conflict: Section 7.3 says one run generates all three depths, but the request names one depth and
+  `RunState` holds one story.
+- Decision: the orchestrator generates only the requested depth. Generating several depths, with
+  `RunState` keyed by depth, is deferred to Phase 9. Phase 3 claims no multi-depth behaviour.
+- The acceptance criterion "a package for depth 1" stands as written.
+
+## The depth superset check is a standalone validator
+
+- Date: 2026-12-21
+- Conflict: Section 9.2 compares the depths of one concept, but a Phase 3 run has only one depth.
+- Decision: the check is a separate validator with its own tests. No Phase 3 run uses it. It is
+  first exercised in Phase 9.
+
+## Internal orchestrator types stay out of the contracts
+
+- Date: 2026-12-21
+- Problem: Section 7.1 uses `SegmentStatus`, `BudgetLedger`, `RunError` and `ProvenanceLog` without
+  defining them.
+- Decision: they are defined in `apps/orchestrator`, not in `packages/contracts`, and must not leak
+  out of it.
+- If one of them is ever sent to the API or stored in a table, it moves into the contracts through
+  the full procedure: version bump, regenerated JSON Schema snapshot and TypeScript types,
+  round-trip test, and an entry here.
+
+## The glossary is seeded for the fixture concept
+
+- Date: 2026-12-21
+- Conflict: Section 8.6 accepts a term that is in the glossary or in the term queue, but nothing in
+  Phase 3 creates glossary entries.
+- Decision: the glossary is seeded for the fixture concept. A term that is not in the glossary fails
+  validation, and a test covers it. Creating glossary entries is deferred to Phase 6.
+
+## Why a segment review failed is a separate field
+
+- Date: 2026-12-21
+- Conflict: Section 5.6 marks a segment `reviewer_error`, but Section 7.1 allows only `passed`,
+  `revise` and `human_review`.
+- Decision: segment status stays exactly as in Section 7.1. A separate internal field,
+  `review_failure_reason`, is `content_failed` or `reviewer_error`. It is not in the contracts.
+- This supersedes the use of `reviewer_error` as a status in Section 5.6.
+
+## A reviewer failure covers the call that failed
+
+- Date: 2026-12-21
+- Problem: the specification does not say which segments are affected when a review call stays
+  invalid after the repair call of Section 9.1.
+- Decision: the scope is the call.
+  - The main review call (R2 as a whole) is invalid twice: every segment in that call gets
+    `reviewer_error`.
+  - One segment's comparator check is invalid twice: only that segment gets `reviewer_error`.
+- Both cases are tested separately.
+
+## New runs no longer stay queued
+
+- Date: 2026-12-21
+- Problem: in Phase 2 nothing consumed the queue, so every new run stayed `queued`.
+- Decision: that ends here. `POST /v1/runs` and submitted answers put a job in the Redis queue, and
+  the `worker-cpu` service runs the orchestrator as its Celery consumer. There is no `worker-gpu`.
+- A job only says "continue this run". Postgres holds the state and a lock per run, so a job that is
+  lost, repeated or late does no harm. Every 30 seconds the worker looks for runs that were answered,
+  ran out of time to answer, or have not moved for 5 minutes.
+- LangGraph creates and migrates its own checkpoint tables when the worker starts. They are not part
+  of the Alembic migrations.
+- All model clients replay fixtures until Phase 4, so only the concept "pendulum" can succeed. Any
+  other concept fails with the reason `not_configured`.
+
+## Orchestrator behaviour the specification leaves open
+
+- Date: 2026-12-21
+- Reviews:
+  - R1 stays invalid after its repair call: the rule for R2 applies, so only the equation segments in
+    that call get `reviewer_error`.
+  - Section 7.3 draws no way back from the claims check, but Section 14.4 counts it as an attempt. A
+    contradicted claim therefore sends the simulation back to the maker while attempts are left. A
+    claim that stays unclear marks the simulation `human_review`.
+  - A review of a patch still receives the unchanged segments as context (Section 8.8). Complaints
+    about them are ignored.
+  - `fact_sensitive` is always false. Nothing says who decides it, and the search tool itself belongs
+    to Phase 5. The limit of 3 searches is enforced and tested already.
+- Storyteller:
+  - A concept-level `ask_followup` gets its default sense and is recorded. The run does not pause.
+  - The exact prompt text is kept in the run's checkpoint only.
+  - Both are listed under "Known gaps after Phase 3".
+- Audio: a duration outside the time budget has no route in Section 7.3. See "Audio that misses the
+  time budget is reported".
+- Stored results:
+  - Segment rows are written with the package, once their status is final. `revise` and the internal
+    failure reason never reach a table.
+  - A term without a verified definition does not change the status of the run, because Section 7.5
+    only names segments and simulations. See "The package names its missing terms".
+  - Until a simulation is verified, its artifact in the run state has the status `human_review`.
+- Cost: see "The cost cap uses unmeasured numbers".
+- Term length: Section 8.10 allows 60 to 90 words but also at most 32 seconds, which is 74 words at
+  140 words per minute. Both rules are enforced, so the shorter one decides.
+
+## Which depth is still being generated
+
+- Date: 2026-12-21
+- Problem: a time budget can lower the depth of a run (Section 8.1), but the package endpoint compared
+  the requested depth only. The depth being generated returned 404, and the depth that would never
+  come returned 409.
+- Decision: the endpoint applies the same rule as the orchestrator. The depth a run really creates
+  returns 409 `not_ready` while the run is active. Every other depth without a package returns 404.
+- A run is linked to its concept only when the package is assembled. Until then it is matched by the
+  concept's name. The domain is not known yet, so another concept with exactly the same name in
+  another domain also returns 409 during that time.
+
+## The cost cap uses unmeasured numbers
+
+- Date: 2026-12-21
+- **UNMEASURED**: `RUN_COST_CAP_GPU_S` (3600) and the conversion of 50 output tokens to one GPU second
+  (`TOKENS_PER_GPU_S`). Both are placeholders. No model or GPU has been measured.
+- The cost of a run is the seconds reported by the workers plus its output tokens divided by that
+  rate. The orchestrator enforces the cap at every node boundary, whatever the numbers are.
+- Owner: Phase 4 replaces both with values measured on real serving.
+
+## The package names its missing terms
+
+- Date: 2026-12-21
+- Problem: a term whose definition failed review was left out of the package without a trace.
+- Decision: `ConceptPackage.terms` still holds only verified definitions. Each missing term gets an
+  entry in the existing field `provenance.verdicts`, with `item` (`term:<term_id>`), `status`
+  (`human_review`), `label`, `segment_id` and `reason`. The reason is the reviewer's explanation, or
+  a fixed sentence when the definition could not be written or reviewed.
+- No contract changed: `verdicts` is already a list of free-form records. `reviewer_summary` was not
+  used, because it describes a segment, and the segment itself passed.
+- Owner of showing it: the Terms panel in Phase 10.
+
+## Audio that misses the time budget is reported
+
+- Date: 2026-12-21
+- Decision: when the measured duration is more than 5 percent off the time budget, the orchestrator
+  writes a `run_events` row of the existing type `audio.progress` with `stage`
+  `duration_off_target`, `measured_s` and `target_s`. The run still completes, and its status does
+  not change.
+- Who sees it today: everybody who reads the run's event stream.
+- The admin review queue (`GET /v1/admin/review-queue`) is **not built yet**. Phase 11 owns it, and
+  has to read these rows, because the queue in Section 16.3 lists `human_review` items only.
+
+## Known gaps after Phase 3
+
+- Date: 2026-12-21
+- **Pausing for a concept-level follow-up question.** Section 6.2 pauses the run for the learner, but
+  the graph in Section 7.3 has no edge for it. The default sense is used. Owner: **Phase 4**, which
+  brings the first storyteller that asks real questions. Section 7.3 needs the edge first.
+- **The `prompt_versions` table.** Section 5.1 names it, and Section 11 does not define it. Decision:
+  **not built, spec amendment required**. Owner: **Phase 4**, which adds the versioned prompt files,
+  once Section 11 defines the table.
+
 ## How tests are counted
 
 - Date: 2026-12-21
@@ -141,14 +301,19 @@ Where the code deviates from, or adds to, the build specification.
   to 277 while the suite had 271 tests.
 - Decision: a test file belongs to exactly one area, and a test counts once, for its file. The six
   rate-limit rows that need runs are in `test_runs.py`, so they count as API tests.
-- Python tests at the end of Phase 2:
+- Python tests at the end of Phase 3:
 
 | Area | Files | Tests |
 |---|---|---|
 | Contracts | `test_contracts.py` 175, `test_isolation.py` 17 | 192 |
-| API | `test_runs.py` 27, `test_concepts.py` 10, `test_errors.py` 5, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 50 |
+| Validators and story rules | `test_validators.py` 43, `test_story_rules.py` 25 | 68 |
+| API | `test_runs.py` 27, `test_concepts.py` 12, `test_errors.py` 5, `test_cache.py` 4, `test_events.py` 4, `test_learners.py` 2, `test_health.py` 2 | 56 |
+| Orchestrator runs | `test_paths.py` 25, `test_review_failures.py` 11, `test_interruptions.py` 9 | 45 |
+| Fixtures | `test_fixtures.py` 33 | 33 |
 | Input guard | `test_input_guard.py` 24 | 24 |
+| Model calls | `test_calls.py` 21 | 21 |
+| Per-run limits | `test_limits.py` 12 | 12 |
 | Rate limiting | `test_rate_limit.py` 7 | 7 |
 | Settings | `test_settings.py` 5 | 5 |
 | Migrations | `test_migrations.py` 5 | 5 |
-| **Total** | 12 files | **283** |
+| **Total** | 21 files | **468** |

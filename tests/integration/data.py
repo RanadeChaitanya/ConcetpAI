@@ -48,7 +48,11 @@ def add_concept(client: TestClient, slug: str = "orbit") -> UUID:
     return concept.id
 
 
-def add_package(client: TestClient, concept_id: UUID, depth: int = 1, **values: Any) -> None:
+def add_package(
+    client: TestClient, concept_id: UUID, depth: int = 1, run_id: str = "", **values: Any
+) -> None:
+    provenance = SAMPLES["PackageProvenance"] | {"run_id": run_id}
+    values = {"provenance": provenance, **values}
     content = {**SAMPLES["ConceptPackage"], "concept_id": str(concept_id), "depth": depth, **values}
     package = Package(
         concept_id=concept_id,

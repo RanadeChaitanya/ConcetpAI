@@ -1,0 +1,48 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "verdict": "concept_ambiguous",
+        "questions": [
+          {
+            "field": "concept_sense",
+            "prompt_text": "Which pendulum do you mean?",
+            "options": [
+              {
+                "value": "a simple swinging weight",
+                "label": "A simple swinging weight"
+              },
+              {
+                "value": "the Foucault pendulum",
+                "label": "The one that shows the Earth turning"
+              }
+            ],
+            "default": "a simple swinging weight"
+          },
+          {
+            "field": "example_domain",
+            "prompt_text": "Which world should the examples come from?",
+            "options": [
+              {
+                "value": "playground",
+                "label": "The playground"
+              },
+              {
+                "value": "clocks",
+                "label": "Old clocks"
+              }
+            ],
+            "default": "playground"
+          }
+        ],
+        "resolved_senses": [],
+        "domain_hint": "mechanics",
+        "skipped_reasons": []
+      },
+      "tokens_in": 300,
+      "tokens_out": 160,
+      "latency_ms": 250
+    }
+  ]
+}

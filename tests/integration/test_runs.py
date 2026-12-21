@@ -130,7 +130,7 @@ def test_cached_request_returns_the_completed_run(make_client: ClientFactory) ->
     client = make_client()
     sign_up(client)
     run_id, concept_id = new_run(client), add_concept(client)
-    add_package(client, concept_id)
+    add_package(client, concept_id, run_id=run_id)
     finish(client, run_id, concept_id)
     sign_up(client)  # another learner
     response = client.post("/v1/runs", json={"concept": " oRBit "})
@@ -145,8 +145,8 @@ def test_different_requests_are_not_cached(make_client: ClientFactory) -> None:
     client = make_client(rl_active_runs=9)
     sign_up(client)
     run_id, concept_id = new_run(client), add_concept(client)
-    add_package(client, concept_id, depth=1)
-    add_package(client, concept_id, depth=2)
+    add_package(client, concept_id, depth=1, run_id=run_id)
+    add_package(client, concept_id, depth=2, run_id=run_id)
     finish(client, run_id, concept_id)
     assert client.post("/v1/runs", json=ORBIT).status_code == 200
     new_run(client, depth=2)
@@ -161,7 +161,7 @@ def test_cache_ends_after_seven_days_or_a_new_cache_version(
     client = make_client(rl_active_runs=9)
     sign_up(client)
     run_id, concept_id = new_run(client), add_concept(client)
-    add_package(client, concept_id)
+    add_package(client, concept_id, run_id=run_id)
     finish(client, run_id, concept_id, days_ago=8)
     new_run(client)
     finish(client, run_id, concept_id, days_ago=6)
@@ -174,7 +174,7 @@ def test_packages_under_review_are_not_cached(make_client: ClientFactory) -> Non
     client = make_client()
     sign_up(client)
     run_id, concept_id = new_run(client), add_concept(client)
-    add_package(client, concept_id, status="completed_with_review")
+    add_package(client, concept_id, status="completed_with_review", run_id=run_id)
     finish(client, run_id, concept_id)
     new_run(client)
 

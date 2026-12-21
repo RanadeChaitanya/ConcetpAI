@@ -22,3 +22,14 @@
 - Input guard with a fixed refusal message.
 - Every error uses `ApiError`. Every response has a request id and rate-limit headers.
 - Partial: the five per-run limits belong to Phase 3 (see `docs/DECISIONS.md`).
+
+## Phase 3: Orchestrator with mocked models
+
+- The execution graph on LangGraph with checkpoints in Postgres: questions with a timeout, revision
+  of single segments, terms, simulations with a static fallback, audio, visuals and the package.
+- Every model and worker sits behind one interface. Hand-written fixtures for "pendulum" answer all
+  calls, and the real clients refuse to run until their phase.
+- Retries, one repair call, the per-run limits, the cost cap and reviewer isolation in code.
+- The `worker-cpu` service, a queue between the API and the orchestrator, and recovery of runs that
+  lost their worker.
+- Only the requested depth is generated.

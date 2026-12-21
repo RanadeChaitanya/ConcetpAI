@@ -25,7 +25,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
-      - run: uv run pytest
+      - name: Object storage for the integration tests
+        run: |
+          cp .env.example .env
+          docker compose up -d minio
+          timeout 60 sh -c 'until curl -fs http://127.0.0.1:9000/minio/health/live; do sleep 1; done'
+      - run: uv run pytest -n 4
 
   web:
     runs-on: ubuntu-latest

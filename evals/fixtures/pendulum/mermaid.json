@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "image_uri": null,
+        "mermaid_ok": true,
+        "width": 0,
+        "height": 0
+      },
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "latency_ms": 50
+    }
+  ]
+}

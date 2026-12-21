@@ -1,0 +1,16 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "gloss": "How far a swing goes from its middle to its highest point.",
+        "definition_script": "Amplitude is how far something swings from its middle position to its farthest point. If a hanging lamp moves ten centimeters to each side, its amplitude is ten centimeters, not twenty, because we measure from the middle. Do not confuse amplitude with period. Amplitude tells you how wide a swing is, while period tells you how long one full swing takes, there and back.",
+        "has_example": true,
+        "has_contrast": true
+      },
+      "tokens_in": 200,
+      "tokens_out": 110,
+      "latency_ms": 600
+    }
+  ]
+}
