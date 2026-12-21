@@ -7,8 +7,9 @@ from contracts.models.api import ApiErrorBody, RunStatus
 from contracts.models.architect import ArchitectQuestion
 from contracts.models.common import Contract, Depth
 from contracts.models.request import AnswerItem, ConceptRequest, RunCreated
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import StreamingResponse
 from orchestrator.guards.input_guard import REFUSAL, is_unsafe, normalize
 from pydantic import Field, ValidationError
 from sqlalchemy import exists, func, select, text
@@ -16,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.deps import LearnerDep, LimiterDep, SessionDep, SettingsDep, client_ip, sha256
 from app.errors import ApiFailure, not_found
+from app.sse import event_stream
 from app.tables import Learner, Package, Run, RunAnswer, RunEventRow
 
 router = APIRouter(prefix="/v1/runs")
@@ -193,6 +195,24 @@ def get_questions(
 ) -> list[ArchitectQuestion]:
     run = owned_run(session, run_id, learner)
     return asked_questions(session, run) if run.status == "awaiting_answers" else []
+
+
+@router.get("/{run_id}/events")
+def get_events(
+    run_id: UUID,
+    request: Request,
+    learner: LearnerDep,
+    last_event_id: Annotated[int, Header(ge=0)] = 0,
+) -> StreamingResponse:
+    engine = request.app.state.engine
+    # A session of its own, closed before streaming, so listeners do not hold connections.
+    with Session(engine) as session:
+        owned_run(session, run_id, learner)
+    return StreamingResponse(
+        event_stream(engine, run_id, last_event_id),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.post("/{run_id}/answers", status_code=202)
