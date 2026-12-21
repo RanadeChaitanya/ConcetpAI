@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/AlignInput",
+  "$id": "contracts/1.2.0/AlignInput",
   "$defs": {
     "SegmentBoundary": {
       "additionalProperties": false,

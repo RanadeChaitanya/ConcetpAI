@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/RunCreated",
+  "$id": "contracts/1.2.0/RunCreated",
   "additionalProperties": false,
   "properties": {
     "run_id": {

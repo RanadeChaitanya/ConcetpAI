@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/QuestionOption",
+  "$id": "contracts/1.2.0/QuestionOption",
   "additionalProperties": false,
   "properties": {
     "value": {

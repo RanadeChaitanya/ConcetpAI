@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/TermReviewInput",
+  "$id": "contracts/1.2.0/TermReviewInput",
   "additionalProperties": false,
   "properties": {
     "term_id": {

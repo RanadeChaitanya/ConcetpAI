@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/RunStatus",
+  "$id": "contracts/1.2.0/RunStatus",
   "$defs": {
     "ApiErrorBody": {
       "additionalProperties": false,
@@ -7,6 +7,7 @@
         "code": {
           "enum": [
             "invalid_request",
+            "unauthorized",
             "not_found",
             "not_ready",
             "conflict",

@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/Restatement",
+  "$id": "contracts/1.2.0/Restatement",
   "additionalProperties": false,
   "properties": {
     "segment_id": {

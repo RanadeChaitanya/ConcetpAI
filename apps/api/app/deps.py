@@ -52,7 +52,7 @@ def get_learner(
             select(Learner).where(Learner.token_hash == sha256(token))
         )
     if not learner:
-        body = ApiErrorBody(code="invalid_request", message="A valid learner token is required.")
+        body = ApiErrorBody(code="unauthorized", message="A valid learner token is required.")
         raise ApiFailure(401, body)
     return learner
 

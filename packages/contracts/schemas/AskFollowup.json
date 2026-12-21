@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/AskFollowup",
+  "$id": "contracts/1.2.0/AskFollowup",
   "$defs": {
     "CandidateSense": {
       "additionalProperties": false,

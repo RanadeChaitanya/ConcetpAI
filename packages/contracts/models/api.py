@@ -38,6 +38,7 @@ class ProgressUpdate(Contract):
 class ApiErrorBody(Contract):
     code: Literal[
         "invalid_request",
+        "unauthorized",
         "not_found",
         "not_ready",
         "conflict",

@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/SimFailure",
+  "$id": "contracts/1.2.0/SimFailure",
   "additionalProperties": false,
   "properties": {
     "stage": {

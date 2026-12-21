@@ -116,6 +116,7 @@ export interface ApiError {
 export interface ApiErrorBody {
   code:
     | "invalid_request"
+    | "unauthorized"
     | "not_found"
     | "not_ready"
     | "conflict"

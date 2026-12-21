@@ -163,4 +163,4 @@ def test_progress_is_saved_per_learner_when_enabled(make_client: ClientFactory) 
 def test_reads_need_a_learner_token(make_client: ClientFactory) -> None:
     client = make_client()
     for path in ("catalog", f"concepts/{uuid4()}", "terms/momentum", f"progress/{uuid4()}"):
-        assert error(client.get(f"/v1/{path}")) == (401, "invalid_request")
+        assert error(client.get(f"/v1/{path}")) == (401, "unauthorized")

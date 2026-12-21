@@ -115,8 +115,9 @@ Where the code deviates from, or adds to, the build specification.
 ## API behaviour the specification leaves open
 
 - Date: 2026-12-21
-- A missing or unknown learner token returns HTTP 401 with code `invalid_request`, because
-  `ApiError` has no code for it. The under-13 refusal is HTTP 403.
+- A missing or invalid learner token returns HTTP 401 with code `unauthorized`. The code was added
+  to `ApiError` for this (contracts version 1.2.0). The under-13 refusal is HTTP 403 with code
+  `invalid_request`.
 - A run that belongs to another learner returns 404.
 - Answers are accepted only for questions that were asked, with one of the offered options, because
   their values later reach a model prompt.

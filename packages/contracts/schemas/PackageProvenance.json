@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/PackageProvenance",
+  "$id": "contracts/1.2.0/PackageProvenance",
   "$defs": {
     "AnswerItem": {
       "additionalProperties": false,

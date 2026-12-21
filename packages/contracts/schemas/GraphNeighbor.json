@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/GraphNeighbor",
+  "$id": "contracts/1.2.0/GraphNeighbor",
   "additionalProperties": false,
   "description": "One result of the concept_graph_neighbors tool (spec 6.1).",
   "properties": {

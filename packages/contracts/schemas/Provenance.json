@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/Provenance",
+  "$id": "contracts/1.2.0/Provenance",
   "additionalProperties": false,
   "properties": {
     "role": {

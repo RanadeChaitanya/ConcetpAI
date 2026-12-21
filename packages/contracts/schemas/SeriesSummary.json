@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/SeriesSummary",
+  "$id": "contracts/1.2.0/SeriesSummary",
   "additionalProperties": false,
   "properties": {
     "name": {

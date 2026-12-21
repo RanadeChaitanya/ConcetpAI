@@ -1,5 +1,5 @@
 {
-  "$id": "contracts/1.1.0/SimParam",
+  "$id": "contracts/1.2.0/SimParam",
   "additionalProperties": false,
   "properties": {
     "name": {

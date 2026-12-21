@@ -77,7 +77,7 @@ def test_learner_id_in_the_body_is_not_trusted(make_client: ClientFactory) -> No
 @pytest.mark.parametrize("headers", [{}, {"X-Learner-Token": "0" * 32}])
 def test_learner_token_is_required(make_client: ClientFactory, headers: dict[str, str]) -> None:
     response = make_client().post("/v1/runs", json=ORBIT, headers=headers)
-    assert (response.status_code, code(response)) == (401, "invalid_request")
+    assert (response.status_code, code(response)) == (401, "unauthorized")
 
 
 def test_cookie_works_as_the_token(make_client: ClientFactory) -> None:

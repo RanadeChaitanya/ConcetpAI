@@ -1,10 +1,11 @@
 {
-  "$id": "contracts/1.1.0/ApiErrorBody",
+  "$id": "contracts/1.2.0/ApiErrorBody",
   "additionalProperties": false,
   "properties": {
     "code": {
       "enum": [
         "invalid_request",
+        "unauthorized",
         "not_found",
         "not_ready",
         "conflict",
