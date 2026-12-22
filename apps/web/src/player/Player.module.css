@@ -268,3 +268,16 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Desktop: two columns, with the header across both (spec 16.3 Screen 4). */
+@media (min-width: 1024px) {
+  .player {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .player > :first-child,
+  .bar {
+    grid-column: 1 / -1;
+  }
+}
