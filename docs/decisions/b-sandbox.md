@@ -19,3 +19,36 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
 - The Node dependencies live in `apps/sandbox/package.json` with their own lock file, outside the
   pnpm workspace, so the web image and the workspace lock do not change. CI installs them with
   `pnpm install --ignore-workspace --frozen-lockfile --dir apps/sandbox`.
+
+## Playwright runner
+
+- Date: 2026-12-22
+- The runner uses the Python `playwright` package, so `verify.py` drives the browser itself.
+  `runner.js` is the code evaluated inside the widget's page for one check: it checks `window.sim`,
+  calls `play`, `pause`, `reset`, `setParam` and `seek`, and returns `getTrace()`.
+- Section 14.3 says `page.setContent`. Instead the page opens a fixed `.invalid` address that the
+  route answers with the widget and the exact headers of Section 14.5 (`apps/sandbox/headers.py`).
+  `setContent` cannot send a CSP header, and a `<meta>` CSP cannot carry `sandbox` or
+  `frame-ancestors`. The widget therefore runs under the same headers it is served with.
+- A run is deterministic: the runner seeks to the end instead of playing in real time. The frame
+  count check compares the number of trace samples with one per 1/20 s (Section 14.2), within 10
+  percent.
+- NaN and infinite values come back from the browser as `null`, and fail the run like NaN.
+- Limits, and what is enforced:
+  - 5 s CPU per check: enforced as 5 s of wall time, which is at least the CPU time. Loading the
+    page and each run are one check each. A run is stopped with the DevTools `timeout` of
+    `Runtime.evaluate`, which ends the script. Tested.
+  - 256 MB memory: only the V8 heap is limited (`--max-old-space-size=256`). The renderer process
+    itself is not limited, because there are no cgroups on Windows and none are set up in CI. Tried
+    by hand on Windows: the page ran out of heap after about 1 s, but Chromium then took about 85 s
+    to report the crash, so there is no automated test. **Pending** for the `worker-sim` container.
+  - 180 s wall clock: enforced by `verify` (item 8) between checks.
+- Network egress: every request goes through the Playwright route. The widget's own document and the
+  CDN allowlist pass; everything else is aborted. Any request outside the allowlist also fails the
+  run, even when it was stopped, so the runner fails closed. Service workers are blocked, and an
+  opened WebSocket fails the run.
+- **Not enforced here:** OS-level egress isolation (a network namespace with the allowlist at a
+  proxy, Section 14.3). It belongs to the `worker-sim` container, which does not exist yet.
+- Chromium runs with Playwright's default `--no-sandbox`. Turning on its own sandbox in CI needs
+  unprivileged user namespaces, which Ubuntu runners restrict. Owner: the `worker-sim` container.
+- CI installs the headless shell with `uv run playwright install --with-deps --only-shell chromium`.

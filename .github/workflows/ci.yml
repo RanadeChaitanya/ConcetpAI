@@ -27,6 +27,8 @@ jobs:
       - run: npm install -g pnpm@12.30.1
       - name: Static scan dependencies
         run: pnpm install --ignore-workspace --frozen-lockfile --dir apps/sandbox
+      - name: Browser for the simulation sandbox
+        run: uv run playwright install --with-deps --only-shell chromium
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
