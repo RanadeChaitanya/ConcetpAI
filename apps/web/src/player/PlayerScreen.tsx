@@ -7,6 +7,7 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { StatItem } from "../components/StatItem";
 import { SegmentedControl } from "../components/SegmentedControl";
 import type { SimBridge } from "../sim-bridge/bridge";
+import { BuildUpon } from "./BuildUpon";
 import { PlayerBar } from "./PlayerBar";
 import { SimControls } from "./SimControls";
 import { TermsList } from "./TermsList";
@@ -25,7 +26,18 @@ const DEPTHS = [
 const DEPTH_NAMES = { 1: "Simple", 2: "Detailed", 3: "Full" } as const;
 const DOMAIN_ICONS: Record<string, () => JSX.Element> = { mechanics: AtomIcon };
 
-export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: string }) {
+// shortcut: the app has no concept route yet, so opening a linked concept is left to the caller
+const stay = () => {};
+
+export function PlayerScreen({
+  pkg,
+  domain,
+  onOpenConcept = stay,
+}: {
+  pkg: ConceptPackage;
+  domain: string;
+  onOpenConcept?: (conceptId: string) => void;
+}) {
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
   const [terms, setTerms] = useState(false);
   const player = usePlayer(pkg.audio_mp3_url, pkg.duration_s, () => setTerms(true));
@@ -66,6 +78,7 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
             Build upon
           </PrimaryButton>
         </div>
+        {buildUpon && <BuildUpon graph={pkg.graph_links} onOpen={onOpenConcept} />}
       </Card>
       <div className={styles.stats}>
         <StatItem icon={<ClockIcon />} label="Duration" value={clock(pkg.duration_s)} />
