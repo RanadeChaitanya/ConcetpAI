@@ -1,9 +1,10 @@
 """Speech for the worker tool `tts_synthesize` (spec 5.9, 6.6). No model is called here."""
 
+from collections.abc import Collection
 from pathlib import Path
 from typing import Protocol
 
-from contracts.models.audio import TtsSegmentInput
+from contracts.models.audio import TtsRequest, TtsSegmentInput
 
 from orchestrator.clients.base import NotConfigured
 from orchestrator.clients.fixtures import FIXTURES
@@ -33,3 +34,19 @@ class FixtureVoice:
 class KokoroVoice:
     def speak(self, segment: TtsSegmentInput, voice_id: str) -> bytes:
         raise NotConfigured("Kokoro speech synthesis runs in the GPU worker, built in Phase 8")
+
+
+def speak_segments(
+    request: TtsRequest,
+    voice: Voice,
+    previous: dict[str, bytes] | None = None,
+    again: Collection[str] = (),
+) -> dict[str, bytes]:
+    """One WAV per segment. With `previous`, only the segments in `again` are spoken anew."""
+    kept = previous or {}
+    return {
+        segment.segment_id: kept[segment.segment_id]
+        if segment.segment_id in kept and segment.segment_id not in again
+        else voice.speak(segment, request.voice_id)
+        for segment in request.segments
+    }

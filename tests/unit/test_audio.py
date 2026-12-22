@@ -3,10 +3,11 @@ import wave
 from io import BytesIO
 
 import pytest
-from contracts.models.audio import AlignInput, SegmentBoundary, TtsSegmentInput
+from contracts.models.audio import AlignInput, SegmentBoundary, TtsRequest, TtsSegmentInput
 from orchestrator.clients.align import FixtureAligner, WhisperXAligner
+from orchestrator.clients.audio import concatenate, duration_s, frames, to_wav
 from orchestrator.clients.base import NotConfigured
-from orchestrator.clients.tts import AUDIO_FIXTURES, FixtureVoice, KokoroVoice
+from orchestrator.clients.tts import AUDIO_FIXTURES, FixtureVoice, KokoroVoice, speak_segments
 
 SEGMENTS = [
     TtsSegmentInput(segment_id="seg-001", narration="A swing moves back and forth."),
@@ -63,3 +64,49 @@ def test_the_fixture_aligner_keeps_words_in_order_and_inside_their_segment() -> 
     wrong = align_input([(0, 2), (2.25, 5)]).model_copy(update={"script": "one line only"})
     with pytest.raises(ValueError):
         FixtureAligner().align(b"", wrong)
+
+
+def request(segments: list[TtsSegmentInput] = SEGMENTS) -> TtsRequest:
+    return TtsRequest(run_id="run", depth=1, voice_id="af_heart", segments=segments)
+
+
+def test_segments_are_joined_with_silence_and_their_boundaries_recorded() -> None:
+    paragraph = SEGMENTS[1].model_copy(update={"narration": SEGMENTS[1].narration + "\n\n"})
+    segments = [SEGMENTS[0], paragraph, SEGMENTS[2]]
+    wav, boundaries = concatenate(segments, speak_segments(request(segments), FixtureVoice()))
+    # The tones last 0.4, 0.5 and 0.3 s. 250 ms between segments, 450 ms after a paragraph.
+    assert [(b.segment_id, b.start_s, b.end_s) for b in boundaries] == [
+        ("seg-001", 0.0, 0.4),
+        ("seg-002", 0.65, 1.15),
+        ("seg-003", 1.6, 1.9),
+    ]
+    assert duration_s(wav) == pytest.approx(1.9)
+    samples = frames(wav)
+    assert samples[2 * 17640 : 2 * 28665] == bytes(2 * 11025)  # the first gap is silent
+
+
+def test_speaking_one_segment_again_keeps_the_others() -> None:
+    first = speak_segments(request(), FixtureVoice())
+
+    class Longer:
+        def speak(self, segment: TtsSegmentInput, voice_id: str) -> bytes:
+            return to_wav(frames(FixtureVoice().speak(segment, voice_id)) * 2)
+
+    second = speak_segments(request(), Longer(), previous=first, again={"seg-002"})
+    assert {k for k in first if first[k] != second[k]} == {"seg-002"}
+    _, before = concatenate(SEGMENTS, first)
+    _, after = concatenate(SEGMENTS, second)
+    assert before[0] == after[0]
+    assert after[1].end_s - after[1].start_s == pytest.approx(1.0)
+    assert after[2].end_s - after[2].start_s == pytest.approx(before[2].end_s - before[2].start_s)
+
+
+def test_audio_in_another_format_is_refused() -> None:
+    buffer = BytesIO()
+    with wave.open(buffer, "wb") as file:
+        file.setnchannels(2)
+        file.setsampwidth(2)
+        file.setframerate(44100)
+        file.writeframes(bytes(8))
+    with pytest.raises(ValueError):
+        frames(buffer.getvalue())
