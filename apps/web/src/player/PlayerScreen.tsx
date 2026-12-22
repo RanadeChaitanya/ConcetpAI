@@ -1,7 +1,9 @@
 // Screen 4: the concept player (spec 16.3). It plays a package; loading one is outside this screen.
+import { useRef, useState } from "react";
 import type { ConceptPackage } from "../../../../packages/contracts/typescript/contracts";
 import { Card, CardHeader } from "../components/Card";
 import { AtomIcon, BulbIcon } from "../components/icons";
+import { PrimaryButton } from "../components/PrimaryButton";
 import { SegmentedControl } from "../components/SegmentedControl";
 import styles from "./Player.module.css";
 
@@ -16,6 +18,8 @@ const DOMAIN_ICONS: Record<string, () => JSX.Element> = { mechanics: AtomIcon };
 
 export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: string }) {
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
+  const audio = useRef<HTMLAudioElement>(null);
+  const [buildUpon, setBuildUpon] = useState(false);
   return (
     <div className={styles.player}>
       <Card
@@ -39,6 +43,16 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
         </p>
         <p className={styles.note}>Depths 2 and 3 come in Phase 9.</p>
       </Card>
+      <Card header={<CardHeader icon={<BulbIcon />} title="About" />}>
+        <p>{pkg.summary}</p>
+        <div className={styles.actions}>
+          <PrimaryButton onClick={() => void audio.current?.play()}>Play story</PrimaryButton>
+          <PrimaryButton aria-expanded={buildUpon} onClick={() => setBuildUpon(!buildUpon)}>
+            Build upon
+          </PrimaryButton>
+        </div>
+      </Card>
+      <audio ref={audio} src={pkg.audio_mp3_url} preload="metadata" />
     </div>
   );
 }

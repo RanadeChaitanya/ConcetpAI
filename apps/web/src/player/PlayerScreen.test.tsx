@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { PENDULUM } from "./fixture";
 import { PlayerScreen } from "./PlayerScreen";
+
+afterEach(() => vi.restoreAllMocks());
 
 const show = () => render(<PlayerScreen pkg={PENDULUM} domain="Mechanics" />);
 
@@ -22,5 +25,19 @@ describe("header card", () => {
       [false, true],
     ]);
     expect(screen.getByText("Depths 2 and 3 come in Phase 9.")).toBeTruthy();
+  });
+});
+
+describe("about card", () => {
+  it("shows the summary and plays the story", async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    show();
+    expect(screen.getByText(PENDULUM.summary)).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "Play story" }));
+    expect(play).toHaveBeenCalledOnce();
+    const build = screen.getByRole("button", { name: "Build upon" });
+    expect(build.getAttribute("aria-expanded")).toBe("false");
+    await userEvent.click(build);
+    expect(build.getAttribute("aria-expanded")).toBe("true");
   });
 });

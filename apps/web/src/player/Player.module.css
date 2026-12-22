@@ -11,3 +11,10 @@
   font-size: var(--font-size-small);
   color: var(--color-text-muted);
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
