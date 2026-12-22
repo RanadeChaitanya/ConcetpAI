@@ -71,3 +71,17 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
   trace fails the case.
 - Each parameter must be one of the widget's controls and lie within its range, because the host
   bridge would refuse any other value (Section 14.2).
+
+## Iframe bridge
+
+- Date: 2026-12-22
+- `apps/web/src/sim-bridge/bridge.ts` is the host side only. No screen uses it yet; Phase 10 places
+  the iframe with `sandbox={SIM_IFRAME_SANDBOX}` (`"allow-scripts"`) and `simulationUrl(sim_id)`.
+- The host sends only `sim.cmd` and accepts only `sim.reply` and `sim.state` whose `event.source` is
+  the iframe's window. Every other message is dropped.
+- Commands go out with target origin `"*"`, because a sandboxed frame's origin is `"null"`, which
+  cannot be named. They carry no secrets.
+- `setParam` is checked against `controls` (known name, finite number, within `min` and `max`)
+  before it is sent; `seek` needs a finite time of at least 0.
+- Added: a command without a reply fails after 5 s, and state faster than 10 per second is dropped,
+  so a widget cannot flood the host.
