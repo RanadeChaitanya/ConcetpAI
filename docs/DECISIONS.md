@@ -442,10 +442,24 @@ Merged track decisions:
   made by `evals/fixtures/pendulum/make_package.py` and checked against `ConceptPackage`). Known
   limits, each marked `shortcut:` in the code:
   - Depths 2 and 3 are shown but disabled until Phase 9.
-  - Mermaid diagrams show their checked source as text; no Mermaid renderer is installed.
+  - ~~Mermaid diagrams show their checked source as text; no Mermaid renderer is installed.~~
+    Closed: the player draws diagrams with `mermaid` 12.4.1 when `mermaid_ok` is true, and shows
+    the source as text with a label when it is false or drawing fails. See "Mermaid in the player".
   - The simulation iframe title names the segment, because `SimPackageRef` has no `claims_shown`.
   - Linked concepts call `onOpenConcept`; the app has no concept route yet, and the player is not
     yet reachable from the app's screens.
 - **Verification.** `docs/runs/verification_2026-12-22.txt` holds the full outputs. Integration
   tests need Postgres, Redis and MinIO and are pending locally while Docker is not running; CI runs
   them.
+
+## Mermaid in the player
+
+- Date: 2026-12-22
+- **Version.** `mermaid` 12.4.1, pinned exactly in `apps/web/package.json`, published on the npm
+  registry on 2026-12-01. Rule: a new dependency is pinned to a version published at least 14 days
+  before it is added. 13.0.0 (published 2026-12-16) was too new.
+- **Server and browser differ.** The Mermaid worker that sets `mermaid_ok` uses 13.0.0. A diagram
+  valid in 13 and not in 12 is shown as its source, never as a blank area. Align the two versions
+  once 13.0.0 is older than 14 days (from 2026-12-30).
+- **Rendering.** Only a visual with `mermaid_ok: true` is drawn, with `securityLevel: "strict"`.
+  Mermaid loads on first use, in its own chunks.
