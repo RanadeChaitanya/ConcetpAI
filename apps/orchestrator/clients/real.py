@@ -6,11 +6,7 @@ from orchestrator.clients.base import Clients, ModelReply, ModelRequest, NotConf
 from orchestrator.clients.image import ImageClient
 from orchestrator.clients.llm import LlmClient
 from orchestrator.clients.mermaid import MermaidClient
-
-
-class SearchClient:
-    def call(self, request: ModelRequest) -> ModelReply:
-        raise NotConfigured("web search is built in Phase 5")
+from orchestrator.clients.search import SearxngClient
 
 
 class SandboxClient:
@@ -36,5 +32,5 @@ def real_clients(settings: Settings) -> Clients:
         image=ImageClient(),
         sandbox=SandboxClient(),
         mermaid=MermaidClient(),
-        search=SearchClient(),
+        search=SearxngClient(settings.searxng_url),
     )

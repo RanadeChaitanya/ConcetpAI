@@ -151,8 +151,10 @@ def test_real_clients_refuse_to_pretend(orchestra: Build) -> None:
     clients = real_clients(run.settings)
     context = Context.build(run.run_id, run.settings, run.engine, run.store, clients)
     payload = TtsRequest(run_id=run.run_id, depth=1, voice_id="v", segments=[])
-    # Diagram validation needs no model, so its real client works (tests/unit/test_visuals.py).
-    for job in (name for name in JOBS if not JOBS[name].is_llm and name != "mermaid"):
+    # Diagram validation and search need no model, so their real clients work
+    # (tests/unit/test_visuals.py, tests/unit/test_search.py).
+    built = ("mermaid", "web_search")
+    for job in (name for name in JOBS if not JOBS[name].is_llm and name not in built):
         with pytest.raises(NotConfigured):
             context.caller.call(job, payload, TtsResult, log=[])
     assert run.calls == []

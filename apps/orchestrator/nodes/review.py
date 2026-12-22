@@ -1,11 +1,12 @@
-from typing import Any
+import re
+from typing import Annotated, Any
 
 from contracts.models.reviewer import (
     ComparatorVerdict,
     ReviewPhase1Result,
     ReviewReport,
 )
-from pydantic import ValidationError
+from pydantic import Field, ValidationError, field_validator
 
 from orchestrator.calls import SchemaError, Tool
 from orchestrator.context import Node
@@ -27,11 +28,50 @@ from orchestrator.state import (
 
 class SearchInput(Internal):
     query: str
-    max_results: int = 5
+    max_results: Annotated[int, Field(ge=1, le=5)] = 5
+
+    @field_validator("query")
+    @classmethod
+    def at_most_12_words(cls, query: str) -> str:
+        if not 1 <= len(query.split()) <= 12:
+            raise ValueError("a query has 1 to 12 words")
+        return query
+
+
+class SearchHit(Internal):
+    url: str
+    title: str
+    snippet: Annotated[str, Field(max_length=300)]
+    published: str | None
 
 
 class SearchResults(Internal):
-    results: list[dict[str, Any]]
+    results: list[SearchHit]
+
+
+# More consecutive words than this, taken from one search result, is copying (spec 6.3).
+QUOTE_WORDS = 6
+
+
+def words(text: str) -> list[str]:
+    return re.findall(r"\w+", text.lower())
+
+
+def copied(report: ReviewReport, snippets: list[str]) -> list[str]:
+    """Fields of the report that copy more than a few words of a search result."""
+    size = QUOTE_WORDS + 1
+    runs = set()
+    for snippet in snippets:
+        found = words(snippet)
+        runs |= {tuple(found[i : i + size]) for i in range(len(found) - size + 1)}
+    texts: list[str | None] = [item.claim_checked for item in report.evidence]
+    texts += [text for issue in report.issues for text in (issue.explanation, issue.suggested_fix)]
+    problems = []
+    for text in filter(None, texts):
+        found = words(text)
+        if any(tuple(found[i : i + size]) in runs for i in range(len(found) - size + 1)):
+            problems.append(f"paraphrase the search result instead of copying it: {text[:60]}")
+    return problems
 
 
 def reviewed_segments(state: RunState) -> set[str]:
@@ -92,7 +132,7 @@ def review_p1(node: Node, state: RunState) -> Update:
     }
 
 
-def search_tool(node: Node) -> Tool:
+def search_tool(node: Node, seen: list[str]) -> Tool:
     def search(args: dict[str, Any], call_id: str) -> dict[str, Any]:
         try:
             query = SearchInput.model_validate(args)
@@ -102,6 +142,7 @@ def search_tool(node: Node) -> Tool:
             node.error("search_limit", "web search was disabled for the rest of the run")
             return {"error": "search is disabled"}
         results: SearchResults = node.call("web_search", query, SearchResults)
+        seen.extend(hit.snippet for hit in results.results)
         return results.model_dump()
 
     return Tool("Search the web to check one fact that changes over time.", SearchInput, search)
@@ -150,7 +191,10 @@ def review_p2(node: Node, state: RunState) -> Update:
 
     def known_segments(report: ReviewReport) -> list[str]:
         named = {item.segment_id for item in report.issues} | set(report.failed_segment_ids)
-        return [f"unknown segments: {', '.join(sorted(named - sent))}"] if named - sent else []
+        unknown = [f"unknown segments: {', '.join(sorted(named - sent))}"] if named - sent else []
+        return unknown + copied(report, snippets)
+
+    snippets: list[str] = []
 
     attempt = state["segment_attempts"][reviewing[0]]
     try:
@@ -161,7 +205,7 @@ def review_p2(node: Node, state: RunState) -> Update:
             attempt=attempt,
             stamp={"run_id": state["run_id"], "restatements": [], "equation_verdicts": []},
             check=known_segments,
-            tools={"web_search": search_tool(node)} if payload.fact_sensitive else {},
+            tools={"web_search": search_tool(node, snippets)} if payload.fact_sensitive else {},
         )
     except SchemaError as error:
         return {"review_failure_reason": reasons | fail_review(node, error, reviewing)}
