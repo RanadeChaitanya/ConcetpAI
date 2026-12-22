@@ -5,6 +5,8 @@ import {
   apiErrorSchema,
   architectQuestionSchema,
   cancelledSchema,
+  conceptPackageSchema,
+  conceptSummarySchema,
   learnerSchema,
   runCreatedSchema,
   runStatusSchema,
@@ -105,5 +107,17 @@ export const api = {
     request("Cancelled", cancelledSchema, `/v1/runs/${encodeURIComponent(runId)}/cancel`, {
       method: "POST",
     }),
+  getConcept: (conceptId: string) =>
+    request(
+      "ConceptSummary",
+      conceptSummarySchema,
+      `/v1/concepts/${encodeURIComponent(conceptId)}`,
+    ),
+  getPackage: (conceptId: string, depth: 1 | 2 | 3) =>
+    request(
+      "ConceptPackage",
+      conceptPackageSchema,
+      `/v1/concepts/${encodeURIComponent(conceptId)}/packages/${depth}`,
+    ),
   eventsUrl: (runId: string) => `/v1/runs/${encodeURIComponent(runId)}/events`,
 };

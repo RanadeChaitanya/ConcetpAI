@@ -5,6 +5,11 @@ import { z } from "zod";
 import apiErrorJson from "../../../../packages/contracts/schemas/ApiError.json";
 import apiErrorBodyJson from "../../../../packages/contracts/schemas/ApiErrorBody.json";
 import architectQuestionJson from "../../../../packages/contracts/schemas/ArchitectQuestion.json";
+import conceptPackageJson from "../../../../packages/contracts/schemas/ConceptPackage.json";
+import conceptSummaryJson from "../../../../packages/contracts/schemas/ConceptSummary.json";
+import packageSegmentJson from "../../../../packages/contracts/schemas/PackageSegment.json";
+import simPackageRefJson from "../../../../packages/contracts/schemas/SimPackageRef.json";
+import visualResultJson from "../../../../packages/contracts/schemas/VisualResult.json";
 import questionOptionJson from "../../../../packages/contracts/schemas/QuestionOption.json";
 import runCreatedJson from "../../../../packages/contracts/schemas/RunCreated.json";
 import runEventJson from "../../../../packages/contracts/schemas/RunEvent.json";
@@ -13,10 +18,15 @@ import {
   apiErrorBodySchema,
   apiErrorSchema,
   architectQuestionSchema,
+  conceptPackageSchema,
+  conceptSummarySchema,
+  packageSegmentSchema,
   questionOptionSchema,
   runCreatedSchema,
   runEventSchema,
   runStatusSchema,
+  simPackageRefSchema,
+  visualResultSchema,
 } from "./schemas";
 
 type Json = { [key: string]: unknown };
@@ -54,6 +64,11 @@ const pairs: [string, z.ZodType, Json][] = [
   ["RunEvent", runEventSchema, runEventJson],
   ["ArchitectQuestion", architectQuestionSchema, architectQuestionJson],
   ["QuestionOption", questionOptionSchema, questionOptionJson],
+  ["ConceptSummary", conceptSummarySchema, conceptSummaryJson],
+  ["ConceptPackage", conceptPackageSchema, conceptPackageJson],
+  ["PackageSegment", packageSegmentSchema, packageSegmentJson],
+  ["VisualResult", visualResultSchema, visualResultJson],
+  ["SimPackageRef", simPackageRefSchema, simPackageRefJson],
 ];
 
 test.each(pairs)("%s matches its JSON Schema snapshot", (_, schema, snapshot) => {

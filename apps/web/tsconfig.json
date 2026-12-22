@@ -9,7 +9,14 @@
     "noUnusedLocals": true,
     "noUncheckedIndexedAccess": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"]
   },
-  "include": ["src", "vite.config.ts", "../../packages/contracts/typescript"]
+  "include": [
+    "src",
+    "mock",
+    "e2e",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "../../packages/contracts/typescript"
+  ]
 }

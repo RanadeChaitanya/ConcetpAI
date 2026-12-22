@@ -1,5 +1,15 @@
 import styles from "./Player.module.css";
 
+/** The player's shape while its package loads (spec 16.3). */
+export function PlayerSkeleton() {
+  return (
+    <section className={styles.player} aria-busy="true" aria-label="Loading">
+      <div className={styles.skeleton} />
+      <div className={styles.skeleton} />
+    </section>
+  );
+}
+
 /** No package for the chosen depth yet (spec 16.3, empty states). */
 export function StillGenerating({
   nearest,
