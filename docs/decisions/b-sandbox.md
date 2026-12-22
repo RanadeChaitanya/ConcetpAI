@@ -100,3 +100,18 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
   HTTP-only cookie with the iframe request, because the iframe's address is on the app's own site.
 - The headers are the constants in `apps/sandbox/headers.py`, shared with the runner, so a widget
   is verified under the headers it is served with. The API image copies that one module.
+
+## Golden simulations
+
+- Date: 2026-12-22
+- `evals/fixtures/sims/` holds three hand-written widgets: pendulum, projectile and collision. Each
+  file uses the layout of every other fixture, `maker.<name>.json` with a `note` and one reply,
+  and that reply is a complete `SimSpec` that validates against the contract. So the existing
+  fixture tests check them too. `provenance.model_id` is `hand-written`.
+- Their reference values come from closed-form physics, not from running the widget.
+- A golden widget implements the widget side of Section 14.2 too: it answers `sim.cmd` messages from
+  its parent with `sim.reply` to `event.origin`, and sends `sim.state` at most 10 times a second. A
+  test loads the pendulum in a sandboxed iframe under the serving headers and drives `setParam`,
+  `seek`, `getTrace` and `reset` through `postMessage`.
+- `reset()` returns to t = 0 with the default parameters. `setParam` recomputes from t = 0 to the
+  current time, so a change never depends on the order of earlier steps.

@@ -1,0 +1,112 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "sim_id": "golden:projectile",
+        "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Projectile</title>\n<!-- Hand-written golden simulation for the sandbox tests, not model output. -->\n<style>\n:root {\n  --color-primary: #3EC28A; --color-primary-soft: #E6F7EF; --color-bg: #F2FBF7;\n  --color-surface: #FFFFFF; --color-text: #1B2B23; --color-text-muted: #6F8479;\n  --color-border: #E2EFE8; --color-warning: #E5A23B; --radius-control: 10px;\n  --font-family: \"Manrope\", \"Inter\", system-ui, -apple-system, sans-serif;\n}\nbody { margin: 0; background: var(--color-bg); color: var(--color-text);\n  font: 300 15px var(--font-family); }\ncanvas { display: block; width: 100%; height: auto; background: var(--color-surface); }\n.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 12px;\n  font-size: 13px; color: var(--color-text-muted); }\nbutton { font: 500 13px var(--font-family); color: var(--color-text);\n  background: var(--color-surface); border: 1px solid var(--color-border);\n  border-radius: var(--radius-control); padding: 4px 12px; }\ninput[type=range] { accent-color: var(--color-primary); }\n</style>\n</head>\n<body>\n<canvas id=\"view\" width=\"640\" height=\"300\" aria-label=\"Projectile\"></canvas>\n<div class=\"bar\" id=\"bar\"><button id=\"toggle\" type=\"button\">Play</button>\n<span id=\"clock\">t = 0.00 s</span></div>\n<script>\n\"use strict\";\nconst DT = 0.001; // fixed integration step in seconds, never tied to the frame rate\nconst STEPS_PER_SAMPLE = 50; // 20 samples per second\nconst DURATION = 5;\nconst CONTROLS = [{\"name\": \"speed\", \"label\": \"Launch speed (m/s)\", \"min\": 1.0, \"max\": 30.0, \"default\": 15.0, \"step\": 0.5}, {\"name\": \"angle\", \"label\": \"Launch angle (deg)\", \"min\": 10.0, \"max\": 80.0, \"default\": 45.0, \"step\": 1.0}];\nconst OPS = [\"play\", \"pause\", \"seek\", \"setParam\", \"reset\", \"getTrace\"];\nconst css = getComputedStyle(document.documentElement);\nconst color = (name) => css.getPropertyValue(name).trim();\nconst view = document.getElementById(\"view\");\nconst ctx = view.getContext(\"2d\");\nconst params = {};\nlet state, steps, trace, playing = false, last = null, host = null, lastState = 0;\n\n// Projectile without drag. Velocity Verlet is exact for constant gravity.\nconst G = 9.81;\nfunction initial(p) {\n  const angle = (p.angle * Math.PI) / 180;\n  return { x: 0, y: 0, vx: p.speed * Math.cos(angle), vy: p.speed * Math.sin(angle), landed: false };\n}\nfunction step(s, p, dt) {\n  if (s.landed) return;\n  const y = s.y + s.vy * dt - 0.5 * G * dt * dt;\n  if (y <= 0 && s.vy - G * dt < 0) {\n    // Land exactly where the parabola meets the ground inside this step.\n    const tHit = (s.vy + Math.sqrt(s.vy * s.vy + 2 * G * s.y)) / G;\n    s.x += s.vx * tHit;\n    s.y = 0;\n    s.vx = 0;\n    s.vy = 0;\n    s.landed = true;\n    return;\n  }\n  s.x += s.vx * dt;\n  s.y = y;\n  s.vy -= G * dt;\n}\nfunction sample(s) {\n  return { x: s.x, y: s.y, vx: s.vx, vy: s.vy };\n}\nfunction draw(ctx, s, p, w, h) {\n  ctx.clearRect(0, 0, w, h);\n  const scale = (w - 40) / 95, ground = h - 20;\n  ctx.strokeStyle = color(\"--color-border\");\n  ctx.beginPath(); ctx.moveTo(0, ground); ctx.lineTo(w, ground); ctx.stroke();\n  ctx.fillStyle = color(\"--color-primary-soft\");\n  for (const point of trace) ctx.fillRect(20 + scale * point.x - 2, ground - scale * point.y - 2, 4, 4);\n  ctx.fillStyle = color(\"--color-primary\");\n  ctx.beginPath(); ctx.arc(20 + scale * s.x, ground - scale * s.y, 8, 0, 2 * Math.PI); ctx.fill();\n}\n\nfunction defaults() {\n  for (const control of CONTROLS) params[control.name] = control.default;\n}\nfunction restart() {\n  steps = 0;\n  state = initial(params);\n  trace = [{ t: 0, ...sample(state, params) }];\n}\n// Deterministic from t = 0: seeking backward recomputes from the initial state.\nfunction seekTo(t) {\n  const target = Math.round(Math.min(Math.max(t, 0), DURATION) / DT);\n  if (target < steps) restart();\n  while (steps < target) {\n    step(state, params, DT);\n    steps += 1;\n    if (steps % STEPS_PER_SAMPLE === 0) trace.push({ t: steps * DT, ...sample(state, params) });\n  }\n  render();\n}\nfunction render() {\n  draw(ctx, state, params, view.width, view.height);\n  document.getElementById(\"clock\").textContent = \"t = \" + (steps * DT).toFixed(2) + \" s\";\n  document.getElementById(\"toggle\").textContent = playing ? \"Pause\" : \"Play\";\n}\nfunction sendState(now) {\n  if (host === null || now - lastState < 100) return; // at most 10 Hz\n  lastState = now;\n  parent.postMessage({ type: \"sim.state\", t: steps * DT, playing }, host);\n}\nfunction frame(now) {\n  if (!playing) return;\n  if (last !== null) seekTo(steps * DT + Math.min(0.1, (now - last) / 1000));\n  last = now;\n  if (steps * DT >= DURATION) sim.pause();\n  else requestAnimationFrame(frame);\n  sendState(now);\n}\n\nconst sim = {\n  play() {\n    if (playing) return;\n    if (steps * DT >= DURATION) seekTo(0);\n    playing = true;\n    last = null;\n    requestAnimationFrame(frame);\n    render();\n  },\n  pause() {\n    playing = false;\n    render();\n  },\n  reset() {\n    playing = false;\n    defaults();\n    restart();\n    syncInputs();\n    render();\n  },\n  seek(t) {\n    if (!Number.isFinite(t)) throw new Error(\"seek needs a number\");\n    seekTo(t);\n  },\n  setParam(name, value) {\n    const control = CONTROLS.find((item) => item.name === name);\n    if (!control || !Number.isFinite(value) || value < control.min || value > control.max) {\n      throw new Error(\"invalid parameter \" + name);\n    }\n    params[name] = value;\n    const t = steps * DT;\n    restart();\n    seekTo(t);\n    syncInputs();\n  },\n  getTrace() {\n    return trace.slice();\n  },\n  duration() {\n    return DURATION;\n  },\n};\nwindow.sim = sim;\n\naddEventListener(\"message\", (event) => {\n  const message = event.data;\n  if (event.source !== parent || !message || message.type !== \"sim.cmd\") return;\n  if (!OPS.includes(message.op)) return;\n  host = event.origin;\n  const args = message.args || {};\n  let reply;\n  try {\n    const result =\n      message.op === \"seek\" ? sim.seek(args.t)\n      : message.op === \"setParam\" ? sim.setParam(args.name, args.value)\n      : sim[message.op]();\n    reply = { type: \"sim.reply\", reqId: message.reqId, ok: true, result: result ?? null };\n  } catch (error) {\n    reply = { type: \"sim.reply\", reqId: message.reqId, ok: false, error: String(error.message) };\n  }\n  event.source.postMessage(reply, event.origin);\n});\n\nfunction syncInputs() {\n  for (const control of CONTROLS) {\n    const input = document.getElementById(\"param-\" + control.name);\n    if (input) input.value = String(params[control.name]);\n  }\n}\nfor (const control of CONTROLS) {\n  const label = document.createElement(\"label\");\n  const input = document.createElement(\"input\");\n  input.type = \"range\";\n  input.id = \"param-\" + control.name;\n  input.min = String(control.min);\n  input.max = String(control.max);\n  input.step = String(control.step);\n  input.addEventListener(\"input\", () => sim.setParam(control.name, Number(input.value)));\n  label.append(control.label + \" \", input);\n  document.getElementById(\"bar\").append(label);\n}\ndocument.getElementById(\"toggle\").addEventListener(\"click\", () => {\n  if (playing) sim.pause();\n  else sim.play();\n});\n\n// Starts paused on the static frame at t = 0, so reduced motion needs no other path.\ndefaults();\nrestart();\nsyncInputs();\nrender();\n</script>\n</body>\n</html>\n",
+        "controls": [
+          {
+            "name": "speed",
+            "label": "Launch speed (m/s)",
+            "min": 1.0,
+            "max": 30.0,
+            "default": 15.0,
+            "step": 0.5
+          },
+          {
+            "name": "angle",
+            "label": "Launch angle (deg)",
+            "min": 10.0,
+            "max": 80.0,
+            "default": 45.0,
+            "step": 1.0
+          }
+        ],
+        "playback_api": [
+          "play",
+          "pause",
+          "seek",
+          "setParam",
+          "getTrace",
+          "reset"
+        ],
+        "claims_shown": [
+          "The path is a parabola.",
+          "45 degrees throws farthest on flat ground."
+        ],
+        "invariants": [
+          {
+            "limit": null,
+            "min": null,
+            "max": null,
+            "name": "height is never negative",
+            "series": "y",
+            "rule": "non_negative"
+          },
+          {
+            "limit": null,
+            "min": null,
+            "max": null,
+            "name": "the ball only moves forward",
+            "series": "x",
+            "rule": "monotonic_non_decreasing"
+          },
+          {
+            "limit": null,
+            "min": 0.0,
+            "max": 30.0,
+            "name": "horizontal speed stays within the launch speed",
+            "series": "vx",
+            "rule": "within_range"
+          },
+          {
+            "limit": null,
+            "min": null,
+            "max": null,
+            "name": "position is finite",
+            "series": "x",
+            "rule": "finite"
+          }
+        ],
+        "reference_case": {
+          "params": {
+            "speed": 10.0,
+            "angle": 45.0
+          },
+          "expected": [
+            {
+              "series": "x",
+              "at_t": 0.5,
+              "value": 3.5355,
+              "tolerance": 0.001
+            },
+            {
+              "series": "y",
+              "at_t": 0.5,
+              "value": 2.3093,
+              "tolerance": 0.001
+            },
+            {
+              "series": "x",
+              "at_t": 3.0,
+              "value": 10.1937,
+              "tolerance": 0.001
+            }
+          ]
+        },
+        "static_frame_t": 0.0,
+        "provenance": {
+          "role": "maker",
+          "model_id": "hand-written",
+          "model_version": "none",
+          "temperature": 0.0,
+          "prompt_version": "golden.v1",
+          "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "output_tokens": null,
+          "latency_ms": 0
+        }
+      }
+    }
+  ]
+}

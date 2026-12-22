@@ -1,0 +1,113 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "replies": [
+    {
+      "response": {
+        "sim_id": "golden:collision",
+        "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Elastic collision</title>\n<!-- Hand-written golden simulation for the sandbox tests, not model output. -->\n<style>\n:root {\n  --color-primary: #3EC28A; --color-primary-soft: #E6F7EF; --color-bg: #F2FBF7;\n  --color-surface: #FFFFFF; --color-text: #1B2B23; --color-text-muted: #6F8479;\n  --color-border: #E2EFE8; --color-warning: #E5A23B; --radius-control: 10px;\n  --font-family: \"Manrope\", \"Inter\", system-ui, -apple-system, sans-serif;\n}\nbody { margin: 0; background: var(--color-bg); color: var(--color-text);\n  font: 300 15px var(--font-family); }\ncanvas { display: block; width: 100%; height: auto; background: var(--color-surface); }\n.bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 12px;\n  font-size: 13px; color: var(--color-text-muted); }\nbutton { font: 500 13px var(--font-family); color: var(--color-text);\n  background: var(--color-surface); border: 1px solid var(--color-border);\n  border-radius: var(--radius-control); padding: 4px 12px; }\ninput[type=range] { accent-color: var(--color-primary); }\n</style>\n</head>\n<body>\n<canvas id=\"view\" width=\"640\" height=\"300\" aria-label=\"Elastic collision\"></canvas>\n<div class=\"bar\" id=\"bar\"><button id=\"toggle\" type=\"button\">Play</button>\n<span id=\"clock\">t = 0.00 s</span></div>\n<script>\n\"use strict\";\nconst DT = 0.001; // fixed integration step in seconds, never tied to the frame rate\nconst STEPS_PER_SAMPLE = 50; // 20 samples per second\nconst DURATION = 6;\nconst CONTROLS = [{\"name\": \"mass1\", \"label\": \"Mass of cart 1 (kg)\", \"min\": 0.5, \"max\": 5.0, \"default\": 1.0, \"step\": 0.5}, {\"name\": \"mass2\", \"label\": \"Mass of cart 2 (kg)\", \"min\": 0.5, \"max\": 5.0, \"default\": 2.0, \"step\": 0.5}, {\"name\": \"speed\", \"label\": \"Speed of cart 1 (m/s)\", \"min\": 0.5, \"max\": 3.0, \"default\": 2.0, \"step\": 0.1}];\nconst OPS = [\"play\", \"pause\", \"seek\", \"setParam\", \"reset\", \"getTrace\"];\nconst css = getComputedStyle(document.documentElement);\nconst color = (name) => css.getPropertyValue(name).trim();\nconst view = document.getElementById(\"view\");\nconst ctx = view.getContext(\"2d\");\nconst params = {};\nlet state, steps, trace, playing = false, last = null, host = null, lastState = 0;\n\n// Two carts on a frictionless track, one elastic collision, resolved at the moment of contact.\nconst WIDTH = 0.5;\nfunction initial(p) {\n  return { x1: 1, x2: 4.0313, v1: p.speed, v2: 0 };\n}\nfunction bounce(s, p) {\n  const m1 = p.mass1, m2 = p.mass2, total = m1 + m2;\n  const v1 = ((m1 - m2) * s.v1 + 2 * m2 * s.v2) / total;\n  const v2 = ((m2 - m1) * s.v2 + 2 * m1 * s.v1) / total;\n  s.v1 = v1;\n  s.v2 = v2;\n}\nfunction step(s, p, dt) {\n  const gap = s.x2 - s.x1 - WIDTH, closing = s.v1 - s.v2;\n  if (closing > 0 && gap - closing * dt <= 0) {\n    const tHit = gap / closing;\n    s.x1 += s.v1 * tHit;\n    s.x2 += s.v2 * tHit;\n    bounce(s, p);\n    s.x1 += s.v1 * (dt - tHit);\n    s.x2 += s.v2 * (dt - tHit);\n    return;\n  }\n  s.x1 += s.v1 * dt;\n  s.x2 += s.v2 * dt;\n}\nfunction sample(s, p) {\n  return {\n    x1: s.x1,\n    x2: s.x2,\n    gap: s.x2 - s.x1 - WIDTH,\n    momentum: p.mass1 * s.v1 + p.mass2 * s.v2,\n    energy: 0.5 * p.mass1 * s.v1 * s.v1 + 0.5 * p.mass2 * s.v2 * s.v2,\n  };\n}\nfunction draw(ctx, s, p, w, h) {\n  ctx.clearRect(0, 0, w, h);\n  const scale = w / 12, track = h / 2 + 30;\n  ctx.strokeStyle = color(\"--color-border\");\n  ctx.beginPath(); ctx.moveTo(0, track); ctx.lineTo(w, track); ctx.stroke();\n  ctx.fillStyle = color(\"--color-primary\");\n  ctx.fillRect(scale * s.x1, track - 40, scale * WIDTH, 40);\n  ctx.fillStyle = color(\"--color-warning\");\n  ctx.fillRect(scale * s.x2, track - 40, scale * WIDTH, 40);\n}\n\nfunction defaults() {\n  for (const control of CONTROLS) params[control.name] = control.default;\n}\nfunction restart() {\n  steps = 0;\n  state = initial(params);\n  trace = [{ t: 0, ...sample(state, params) }];\n}\n// Deterministic from t = 0: seeking backward recomputes from the initial state.\nfunction seekTo(t) {\n  const target = Math.round(Math.min(Math.max(t, 0), DURATION) / DT);\n  if (target < steps) restart();\n  while (steps < target) {\n    step(state, params, DT);\n    steps += 1;\n    if (steps % STEPS_PER_SAMPLE === 0) trace.push({ t: steps * DT, ...sample(state, params) });\n  }\n  render();\n}\nfunction render() {\n  draw(ctx, state, params, view.width, view.height);\n  document.getElementById(\"clock\").textContent = \"t = \" + (steps * DT).toFixed(2) + \" s\";\n  document.getElementById(\"toggle\").textContent = playing ? \"Pause\" : \"Play\";\n}\nfunction sendState(now) {\n  if (host === null || now - lastState < 100) return; // at most 10 Hz\n  lastState = now;\n  parent.postMessage({ type: \"sim.state\", t: steps * DT, playing }, host);\n}\nfunction frame(now) {\n  if (!playing) return;\n  if (last !== null) seekTo(steps * DT + Math.min(0.1, (now - last) / 1000));\n  last = now;\n  if (steps * DT >= DURATION) sim.pause();\n  else requestAnimationFrame(frame);\n  sendState(now);\n}\n\nconst sim = {\n  play() {\n    if (playing) return;\n    if (steps * DT >= DURATION) seekTo(0);\n    playing = true;\n    last = null;\n    requestAnimationFrame(frame);\n    render();\n  },\n  pause() {\n    playing = false;\n    render();\n  },\n  reset() {\n    playing = false;\n    defaults();\n    restart();\n    syncInputs();\n    render();\n  },\n  seek(t) {\n    if (!Number.isFinite(t)) throw new Error(\"seek needs a number\");\n    seekTo(t);\n  },\n  setParam(name, value) {\n    const control = CONTROLS.find((item) => item.name === name);\n    if (!control || !Number.isFinite(value) || value < control.min || value > control.max) {\n      throw new Error(\"invalid parameter \" + name);\n    }\n    params[name] = value;\n    const t = steps * DT;\n    restart();\n    seekTo(t);\n    syncInputs();\n  },\n  getTrace() {\n    return trace.slice();\n  },\n  duration() {\n    return DURATION;\n  },\n};\nwindow.sim = sim;\n\naddEventListener(\"message\", (event) => {\n  const message = event.data;\n  if (event.source !== parent || !message || message.type !== \"sim.cmd\") return;\n  if (!OPS.includes(message.op)) return;\n  host = event.origin;\n  const args = message.args || {};\n  let reply;\n  try {\n    const result =\n      message.op === \"seek\" ? sim.seek(args.t)\n      : message.op === \"setParam\" ? sim.setParam(args.name, args.value)\n      : sim[message.op]();\n    reply = { type: \"sim.reply\", reqId: message.reqId, ok: true, result: result ?? null };\n  } catch (error) {\n    reply = { type: \"sim.reply\", reqId: message.reqId, ok: false, error: String(error.message) };\n  }\n  event.source.postMessage(reply, event.origin);\n});\n\nfunction syncInputs() {\n  for (const control of CONTROLS) {\n    const input = document.getElementById(\"param-\" + control.name);\n    if (input) input.value = String(params[control.name]);\n  }\n}\nfor (const control of CONTROLS) {\n  const label = document.createElement(\"label\");\n  const input = document.createElement(\"input\");\n  input.type = \"range\";\n  input.id = \"param-\" + control.name;\n  input.min = String(control.min);\n  input.max = String(control.max);\n  input.step = String(control.step);\n  input.addEventListener(\"input\", () => sim.setParam(control.name, Number(input.value)));\n  label.append(control.label + \" \", input);\n  document.getElementById(\"bar\").append(label);\n}\ndocument.getElementById(\"toggle\").addEventListener(\"click\", () => {\n  if (playing) sim.pause();\n  else sim.play();\n});\n\n// Starts paused on the static frame at t = 0, so reduced motion needs no other path.\ndefaults();\nrestart();\nsyncInputs();\nrender();\n</script>\n</body>\n</html>\n",
+        "controls": [
+          {
+            "name": "mass1",
+            "label": "Mass of cart 1 (kg)",
+            "min": 0.5,
+            "max": 5.0,
+            "default": 1.0,
+            "step": 0.5
+          },
+          {
+            "name": "mass2",
+            "label": "Mass of cart 2 (kg)",
+            "min": 0.5,
+            "max": 5.0,
+            "default": 2.0,
+            "step": 0.5
+          },
+          {
+            "name": "speed",
+            "label": "Speed of cart 1 (m/s)",
+            "min": 0.5,
+            "max": 3.0,
+            "default": 2.0,
+            "step": 0.1
+          }
+        ],
+        "playback_api": [
+          "play",
+          "pause",
+          "seek",
+          "setParam",
+          "getTrace",
+          "reset"
+        ],
+        "claims_shown": [
+          "Momentum is the same before and after.",
+          "No energy is lost."
+        ],
+        "invariants": [
+          {
+            "limit": 0.1,
+            "min": null,
+            "max": null,
+            "name": "momentum is conserved",
+            "series": "momentum",
+            "rule": "max_abs_drift_pct"
+          },
+          {
+            "limit": 0.1,
+            "min": null,
+            "max": null,
+            "name": "kinetic energy is conserved",
+            "series": "energy",
+            "rule": "max_abs_drift_pct"
+          },
+          {
+            "limit": null,
+            "min": null,
+            "max": null,
+            "name": "carts never overlap",
+            "series": "gap",
+            "rule": "non_negative"
+          }
+        ],
+        "reference_case": {
+          "params": {
+            "mass1": 1.0,
+            "mass2": 2.0,
+            "speed": 2.0
+          },
+          "expected": [
+            {
+              "series": "x1",
+              "at_t": 1.0,
+              "value": 3.0,
+              "tolerance": 0.001
+            },
+            {
+              "series": "x1",
+              "at_t": 3.0,
+              "value": 2.3751,
+              "tolerance": 0.001
+            },
+            {
+              "series": "x2",
+              "at_t": 3.0,
+              "value": 6.3438,
+              "tolerance": 0.001
+            }
+          ]
+        },
+        "static_frame_t": 0.0,
+        "provenance": {
+          "role": "maker",
+          "model_id": "hand-written",
+          "model_version": "none",
+          "temperature": 0.0,
+          "prompt_version": "golden.v1",
+          "input_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "output_tokens": null,
+          "latency_ms": 0
+        }
+      }
+    }
+  ]
+}
