@@ -1,0 +1,8 @@
+{
+  "name": "mermaid-worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mermaid": "^13.0.0"
+  }
+}
