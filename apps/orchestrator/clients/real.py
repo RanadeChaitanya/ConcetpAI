@@ -3,6 +3,7 @@
 from app.settings import Settings
 
 from orchestrator.clients.base import Clients, ModelReply, ModelRequest, NotConfigured
+from orchestrator.clients.image import ImageClient
 from orchestrator.clients.llm import LlmClient
 
 
@@ -24,11 +25,6 @@ class TtsClient:
 class AlignClient:
     def call(self, request: ModelRequest) -> ModelReply:
         raise NotConfigured("alignment is built in Phase 8")
-
-
-class ImageClient:
-    def call(self, request: ModelRequest) -> ModelReply:
-        raise NotConfigured("image generation is built in Phase 9")
 
 
 class MermaidClient:
