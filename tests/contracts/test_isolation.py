@@ -1,4 +1,5 @@
 import pytest
+from contracts.models.simulation import SimClaimsInput
 from orchestrator.guards.isolation import (
     IsolationViolation,
     comparator_input,
@@ -53,3 +54,10 @@ def test_phase2_scans_nested_fields() -> None:
 def test_phase2_allows_plain_text(text: str) -> None:
     item = {"segment_id": "seg-001", "narration": text}
     review_phase2_input({**PHASE2, "narration_segments": [item]})
+
+
+def test_claims_input_refuses_source_code() -> None:
+    sample = SAMPLES["SimClaimsInput"]
+    SimClaimsInput.model_validate(sample)
+    with pytest.raises(ValidationError):
+        SimClaimsInput.model_validate({**sample, "html": "<html></html>"})

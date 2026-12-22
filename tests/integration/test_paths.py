@@ -432,3 +432,24 @@ def test_a_concept_without_fixtures_fails_clearly(orchestra: Build) -> None:
     run = orchestra()
     assert run.start(concept="gravity").status == "failed"
     assert run.events[-1].payload == {"reason": "not_configured"}
+
+
+def test_claims_are_reviewed_only_for_widgets_that_passed_the_sandbox(orchestra: Build) -> None:
+    run = orchestra("sim_fallback")
+    assert run.start().status == "completed_with_review"
+    assert run.jobs("maker") and run.jobs("r4") == []
+
+
+def test_the_claims_review_sees_numbers_and_never_source_code(orchestra: Build) -> None:
+    run = orchestra()
+    run.start()
+    [claims] = run.jobs("r4")
+    assert set(claims.input) == {
+        "sim_id",
+        "segment_id",
+        "claims_shown",
+        "narration_excerpt",
+        "series",
+        "invariant_results",
+    }
+    assert "<html" not in json.dumps(claims.input).lower()
