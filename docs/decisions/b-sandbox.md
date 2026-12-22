@@ -52,3 +52,13 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
 - Chromium runs with Playwright's default `--no-sandbox`. Turning on its own sandbox in CI needs
   unprivileged user namespaces, which Ubuntu runners restrict. Owner: the `worker-sim` container.
 - CI installs the headless shell with `uv run playwright install --with-deps --only-shell chromium`.
+
+## Invariants
+
+- Date: 2026-12-22
+- `max_abs_drift_pct` is the largest change from the first sample, in percent of the first sample.
+  A series that starts at 0 has no drift in percent, so the rule fails for it, and
+  `SeriesSummary.drift_pct` is `null`.
+- A rule fails when its series is missing from any sample, or holds a NaN or infinite value.
+- `within_range` takes either bound alone. `monotonic_non_decreasing` allows equal neighbours and has
+  no tolerance.

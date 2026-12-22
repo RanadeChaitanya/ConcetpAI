@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from contracts.models.simulation import SimFailure
+from contracts.models.simulation import InvariantResult, InvariantSpec, SeriesSummary, SimFailure
 from playwright.sync_api import Browser, ConsoleMessage, Request, Route, sync_playwright
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
@@ -161,3 +161,76 @@ def trace_problems(trace: Any, end: float) -> list[str]:
 def finite(value: Any) -> bool:
     # NaN and infinity come back from the browser as null.
     return isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def values(trace: list[Sample], series: str) -> list[float] | None:
+    found = [sample.get(series) for sample in trace]
+    if not found or not all(finite(value) for value in found):
+        return None
+    return [float(value) for value in found]  # type: ignore[arg-type]
+
+
+def drift_pct(series: list[float]) -> float | None:
+    """The largest change from the first value, in percent of it."""
+    if series[0] == 0:
+        return None
+    return max(abs(value - series[0]) for value in series) / abs(series[0]) * 100
+
+
+def summarize(trace: list[Sample]) -> list[SeriesSummary]:
+    names = [name for name in trace[0] if name != "t"] if trace else []
+    summaries = []
+    for name in names:
+        series = values(trace, name)
+        if series:
+            summaries.append(
+                SeriesSummary(
+                    name=name,
+                    min=min(series),
+                    max=max(series),
+                    final=series[-1],
+                    drift_pct=drift_pct(series),
+                )
+            )
+    return summaries
+
+
+def check_invariant(spec: InvariantSpec, trace: list[Sample]) -> InvariantResult:
+    """Section 14.4, step 3."""
+
+    def result(detail: str | None) -> InvariantResult:
+        return InvariantResult(name=spec.name, passed=detail is None, detail=detail)
+
+    if not trace or any(spec.series not in sample for sample in trace):
+        return result(f"The trace has no series {spec.series}")
+    series = values(trace, spec.series)
+    if series is None:
+        return result(f"{spec.series} has NaN or infinite values")
+    times = [sample["t"] for sample in trace]
+    if spec.rule == "finite":
+        return result(None)
+    if spec.rule == "max_abs_drift_pct":
+        if spec.limit is None:
+            return result("The rule needs a limit")
+        drift = drift_pct(series)
+        if drift is None:
+            return result(f"{spec.series} starts at 0, so its drift is undefined")
+        if drift > spec.limit:
+            return result(f"{spec.series} drifts {drift:.3g}%, limit {spec.limit}%")
+        return result(None)
+    if spec.rule == "within_range":
+        low = spec.min if spec.min is not None else -math.inf
+        high = spec.max if spec.max is not None else math.inf
+        for t, value in zip(times, series, strict=True):
+            if not low <= value <= high:
+                return result(f"{spec.series} is {value:.6g} at t={t}, outside [{low}, {high}]")
+        return result(None)
+    if spec.rule == "non_negative":
+        for t, value in zip(times, series, strict=True):
+            if value < 0:
+                return result(f"{spec.series} is {value:.6g} at t={t}")
+        return result(None)
+    for index in range(1, len(series)):  # monotonic_non_decreasing
+        if series[index] < series[index - 1]:
+            return result(f"{spec.series} decreases at t={times[index]}")
+    return result(None)
