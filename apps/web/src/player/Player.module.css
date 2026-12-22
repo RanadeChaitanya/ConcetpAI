@@ -90,10 +90,12 @@
 }
 
 @media (max-width: 767px) {
+  /* Last in the column, so sticky keeps it at the bottom of the screen while the rest scrolls. */
   .bar {
     position: sticky;
     bottom: env(safe-area-inset-bottom, 0);
     z-index: 1;
+    order: 1;
   }
 }
 
