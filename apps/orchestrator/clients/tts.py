@@ -1,11 +1,13 @@
 """Speech for the worker tool `tts_synthesize` (spec 5.9, 6.6). No model is called here."""
 
 from collections.abc import Collection
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
-from contracts.models.audio import TtsRequest, TtsSegmentInput
+from contracts.models.audio import SegmentBoundary, TtsRequest, TtsSegmentInput
 
+from orchestrator.clients.audio import concatenate, duration_s, normalize
 from orchestrator.clients.base import NotConfigured
 from orchestrator.clients.fixtures import FIXTURES
 
@@ -50,3 +52,24 @@ def speak_segments(
         else voice.speak(segment, request.voice_id)
         for segment in request.segments
     }
+
+
+@dataclass(frozen=True)
+class Narration:
+    segments: dict[str, bytes]  # kept, so that speaking one segment again changes only that one
+    wav: bytes
+    mp3: bytes
+    duration_s: float  # measured on the normalized file
+    boundaries: list[SegmentBoundary]
+
+
+def narrate(
+    request: TtsRequest,
+    voice: Voice,
+    previous: dict[str, bytes] | None = None,
+    again: Collection[str] = (),
+) -> Narration:
+    segments = speak_segments(request, voice, previous, again)
+    joined, boundaries = concatenate(request.segments, segments)
+    wav, mp3 = normalize(joined)
+    return Narration(segments, wav, mp3, duration_s(wav), boundaries)

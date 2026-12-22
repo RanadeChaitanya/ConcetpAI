@@ -30,6 +30,8 @@ jobs:
           cp .env.example .env
           docker compose up -d minio
           timeout 60 sh -c 'until curl -fs http://127.0.0.1:9000/minio/health/live; do sleep 1; done'
+      - name: ffmpeg for the audio tests
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: uv run pytest -n 4
 
   web:

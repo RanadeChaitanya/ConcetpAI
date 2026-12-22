@@ -1,14 +1,21 @@
 """Joining and measuring narration audio (spec 15.1, tool `audio_concat_and_measure`)."""
 
 import re
+import shutil
+import subprocess
 import wave
 from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from contracts.models.audio import SegmentBoundary, TtsSegmentInput
+
+from orchestrator.clients.base import NotConfigured
 
 SAMPLE_RATE = 44100
 SEGMENT_GAP_S = 0.25
 PARAGRAPH_GAP_S = 0.45
+LOUDNESS = "loudnorm=I=-16:TP=-1.5:LRA=11"  # -16 LUFS integrated (spec 5.9)
 # A blank line at the end of a segment's narration ends a paragraph.
 PARAGRAPH_END = re.compile(r"\n[ \t]*\n\s*$")
 
@@ -65,3 +72,23 @@ def concatenate(
             )
         )
     return to_wav(b"".join(parts)), boundaries
+
+
+def ffmpeg(source: Path, target: Path, *options: str) -> None:
+    path = shutil.which("ffmpeg")
+    if path is None:
+        raise NotConfigured("ffmpeg is not installed")
+    command = [path, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", str(source)]
+    command += [*options, "-map_metadata", "-1", "-fflags", "+bitexact", "-y", str(target)]
+    subprocess.run(command, check=True, capture_output=True, timeout=300)
+
+
+def normalize(wav: bytes) -> tuple[bytes, bytes]:
+    """The narration at -16 LUFS, mono, 44.1 kHz: a WAV for alignment and an MP3 to deliver."""
+    with TemporaryDirectory() as folder:
+        source, level, mp3 = (Path(folder) / name for name in ("in.wav", "out.wav", "out.mp3"))
+        source.write_bytes(wav)
+        rate = ["-ar", str(SAMPLE_RATE), "-ac", "1"]
+        ffmpeg(source, level, "-af", LOUDNESS, *rate, "-c:a", "pcm_s16le")
+        ffmpeg(level, mp3, *rate, "-c:a", "libmp3lame", "-b:a", "128k")
+        return level.read_bytes(), mp3.read_bytes()

@@ -1,13 +1,24 @@
+import json
+import re
 import runpy
+import shutil
+import subprocess
 import wave
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 from contracts.models.audio import AlignInput, SegmentBoundary, TtsRequest, TtsSegmentInput
 from orchestrator.clients.align import FixtureAligner, WhisperXAligner
 from orchestrator.clients.audio import concatenate, duration_s, frames, to_wav
 from orchestrator.clients.base import NotConfigured
-from orchestrator.clients.tts import AUDIO_FIXTURES, FixtureVoice, KokoroVoice, speak_segments
+from orchestrator.clients.tts import (
+    AUDIO_FIXTURES,
+    FixtureVoice,
+    KokoroVoice,
+    narrate,
+    speak_segments,
+)
 
 SEGMENTS = [
     TtsSegmentInput(segment_id="seg-001", narration="A swing moves back and forth."),
@@ -110,3 +121,35 @@ def test_audio_in_another_format_is_refused() -> None:
         file.writeframes(bytes(8))
     with pytest.raises(ValueError):
         frames(buffer.getvalue())
+
+
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is not installed")
+
+
+def describe(path: Path, *options: str) -> str:
+    """What ffmpeg reports about a file, on stderr."""
+    command = ["ffmpeg", "-hide_banner", "-nostdin", "-i", str(path), *options, "-f", "null", "-"]
+    return subprocess.run(command, capture_output=True, text=True, check=True).stderr
+
+
+@needs_ffmpeg
+def test_narration_is_normalized_to_minus_16_lufs(tmp_path: Path) -> None:
+    narration = narrate(request(), FixtureVoice())
+    (tmp_path / "n.wav").write_bytes(narration.wav)
+    (tmp_path / "n.mp3").write_bytes(narration.mp3)
+    report = describe(tmp_path / "n.wav", "-af", "loudnorm=print_format=json")
+    loudness = json.loads(report[report.rindex("{") : report.rindex("}") + 1])
+    assert float(loudness["input_i"]) == pytest.approx(-16, abs=1)
+    with wave.open(BytesIO(narration.wav)) as file:
+        assert (file.getnchannels(), file.getframerate()) == (1, 44100)
+    assert re.search(r"Audio: mp3.*44100 Hz, mono.*128 kb/s", describe(tmp_path / "n.mp3"))
+    # The fixture tones are far quieter, and normalizing keeps the length.
+    assert narration.duration_s == pytest.approx(narration.boundaries[-1].end_s, abs=0.01)
+
+
+@needs_ffmpeg
+def test_speaking_one_segment_again_is_normalized_with_the_rest() -> None:
+    first = narrate(request(), FixtureVoice())
+    second = narrate(request(), FixtureVoice(), previous=first.segments, again={"seg-002"})
+    assert second.segments == first.segments
+    assert second.boundaries == first.boundaries
