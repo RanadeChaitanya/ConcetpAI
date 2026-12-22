@@ -1,0 +1,220 @@
+Player verification, 2026-12-22, on integration at 1c0e0be, against the mock API (MOCK_API=1).
+Docker is not running and is not needed. No model, provider or key is used.
+Machine load: CPU at 100% for most of the session from processes not started here:
+  python -m ingest.index --backfill 720 (PID 27080), python -m eval.retrieval (PID 11660, later gone),
+  python -m ingest.index (PID 12292, later gone), llama-server (PID 26320). Free memory 0.9 to 2.7 GB of 16 GB.
+
+===== STEP 5: real-browser check (Chromium headless shell 1260)
+Walk: open /concepts/pendulum, Play story, click every transcript segment, move the Length slider,
+Reset, open Build upon and Terms, then open /concepts/unknown. Recorded: console errors and
+warnings, page errors, failed requests, responses 400 and above, frames attached.
+requestfailed: GET http://localhost:5199/fixtures/pendulum/narration.mp3 net::ERR_ABORTED
+frame: 
+http 404: GET http://localhost:5199/v1/concepts/unknown
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5199/v1/concepts/unknown
+http 404: GET http://localhost:5199/v1/concepts/unknown/packages/1
+console.error: Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:5199/v1/concepts/unknown/packages/1
+Assessment:
+- requestfailed narration.mp3 net::ERR_ABORTED: environment (browser). Chromium drops its first
+  full media request when it switches to byte-range requests; playback and every seek worked after it.
+- http 404 and console.error for /v1/concepts/unknown and /packages/1: this code, intended. The
+  walk opens an unknown concept on purpose; the page shows 'This could not be found.'
+- frame with an empty URL: the probe's own log of the iframe before its src is set, not an error.
+- No page errors, no warnings, no contract_mismatch reports, no errors from the simulation frame.
+Nothing to fix from this code.
+
+===== 1_vitest
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./mock/plugin" without a file extension (vite.config.ts:3:25). Add the file extension
+  - import "./api" without a file extension (mock/plugin.ts:4:40). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 D:/ConceptAI/apps/web
+
+
+ Test Files  22 passed (22)
+      Tests  139 passed (139)
+   Start at  22:29:44
+   Duration  235.90s (environment 60%, tests 15%, setup 14%, import 8%, transform 3%)
+
+Environment  jsdom was created 22 times · 260.99s total, 60% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+exit 0
+
+===== 2_tsc
+exit 0
+
+===== 3_eslint
+exit 0
+
+===== 4_build
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./mock/plugin" without a file extension (vite.config.ts:3:25). Add the file extension
+  - import "./api" without a file extension (mock/plugin.ts:4:40). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 1750 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                           0.41 kB │ gzip:   0.27 kB
+dist/assets/index-BT_8BWuv.css                           13.33 kB │ gzip:   3.14 kB
+dist/assets/pie-XZMESJXO-DMemP5__.js                      0.07 kB │ gzip:   0.09 kB
+dist/assets/info-OHQRW6UA-eS95n1V-.js                     0.07 kB │ gzip:   0.09 kB
+dist/assets/radar-ABXABTNO--vU-6vnf.js                    0.07 kB │ gzip:   0.09 kB
+dist/assets/packet-JDAUHWVQ-KTw7zYzV.js                   0.07 kB │ gzip:   0.09 kB
+dist/assets/cynefin-EF2NZ3EQ-DWBbFfBc.js                  0.07 kB │ gzip:   0.09 kB
+dist/assets/treemap-SAJKECNS-DqxspFp0.js                  0.07 kB │ gzip:   0.09 kB
+dist/assets/wardley-7MLQ67FV-CDi5F8xR.js                  0.07 kB │ gzip:   0.09 kB
+dist/assets/gitGraph-VSP46ZUC-DHFUSOQS.js                 0.07 kB │ gzip:   0.09 kB
+dist/assets/railroad-I3PHUGI6-BQdhs_GC.js                 0.07 kB │ gzip:   0.09 kB
+dist/assets/treeView-D4JQ5SDB-CbhSEl41.js                 0.07 kB │ gzip:   0.09 kB
+dist/assets/railroad-peg-JR7BVNR7-CPo_Gtrb.js             0.07 kB │ gzip:   0.09 kB
+dist/assets/architecture-WOLXFQ4H-DpwmP9Yr.js             0.07 kB │ gzip:   0.09 kB
+dist/assets/railroad-abnf-LNEFI6M7-BZR0CsA_.js            0.07 kB │ gzip:   0.09 kB
+dist/assets/railroad-ebnf-DWYD2UWJ-DuWJ2d5x.js            0.07 kB │ gzip:   0.09 kB
+dist/assets/eventmodeling-K75KTNOO-Bw9mDi4u.js            0.08 kB │ gzip:   0.10 kB
+dist/assets/chunk-2Q5K7J3B-BVgU-i9r.js                    0.19 kB │ gzip:   0.15 kB
+dist/assets/chunk-3BJB4PZV-bC2s4whm.js                    0.19 kB │ gzip:   0.18 kB
+dist/assets/flowDiagram-JAYNFW54-DX5BQoh4.js              0.20 kB │ gzip:   0.16 kB
+dist/assets/chunk-JWPE2WC7-BZ6saVia.js                    0.22 kB │ gzip:   0.16 kB
+dist/assets/chunk-XXDRQBXY-DMTsWSkr.js                    0.23 kB │ gzip:   0.20 kB
+dist/assets/chunk-5VM5RSS4-oe3G0UVP.js                    0.36 kB │ gzip:   0.26 kB
+dist/assets/swimlanesDiagram-BA3ZWDFA-CO-QAtL9.js         0.43 kB │ gzip:   0.30 kB
+dist/assets/chunk-KTR4FSNJ-B3Ivs7ag.js                    0.44 kB │ gzip:   0.31 kB
+dist/assets/chunk-CNRTWJTD-CdADYtX6.js                    0.50 kB │ gzip:   0.35 kB
+dist/assets/infoDiagram-ATMJ4U3S-Bjtj9pkh.js              0.54 kB │ gzip:   0.36 kB
+dist/assets/sizeCapture-2Q2CQKSF-vfieHC2-.js              1.34 kB │ gzip:   0.68 kB
+dist/assets/railroadDiagram-JIZHGYPL-B7eqGgY9.js          1.56 kB │ gzip:   0.71 kB
+dist/assets/abnfDiagram-XWFEHMT6-BYTtVnVA.js              1.71 kB │ gzip:   0.84 kB
+dist/assets/chunk-D5HYT7QG-B-k4uKF4.js                    1.86 kB │ gzip:   0.82 kB
+dist/assets/pegDiagram-D4NLKWP3-De0x8WDX.js               1.91 kB │ gzip:   0.88 kB
+dist/assets/ebnfDiagram-N527522P-AClStWRW.js              1.96 kB │ gzip:   0.83 kB
+dist/assets/diagram-WERXNKYE-5QJ4ToiW.js                  4.20 kB │ gzip:   1.82 kB
+dist/assets/pieDiagram-36ENHN4W-DEC_7Y56.js               4.82 kB │ gzip:   2.04 kB
+dist/assets/bpmnIcons-APHXDYXF-C0jbCElo.js                5.21 kB │ gzip:   1.15 kB
+dist/assets/chunk-3GCGMST5-CPYuUUhJ.js                    5.52 kB │ gzip:   2.52 kB
+dist/assets/diagram-7YQZDPLS-DJH5-KMI.js                  5.93 kB │ gzip:   2.49 kB
+dist/assets/diagram-RJJCUUZO-BjoPmuVe.js                  7.90 kB │ gzip:   3.54 kB
+dist/assets/cynefinDiagram-NJNITYFG-Bpa-RVib.js           9.80 kB │ gzip:   3.44 kB
+dist/assets/chunk-EBZ3SEQC-DMUwrQ6E.js                   10.16 kB │ gzip:   4.18 kB
+dist/assets/diagram-YHHI257C-BQoRC2Jv.js                 10.77 kB │ gzip:   4.15 kB
+dist/assets/chunk-7U7NFRK5-SDD5bvyC.js                   15.53 kB │ gzip:   4.28 kB
+dist/assets/diagram-YR4HJLHV-D1mDK9xT.js                 15.86 kB │ gzip:   5.51 kB
+dist/assets/ishikawaDiagram-S3EKX5GW-DP1_bmHg.js         17.08 kB │ gzip:   6.42 kB
+dist/assets/kanban-definition-BH5XI6FM-DgIfRi-U.js       19.55 kB │ gzip:   6.92 kB
+dist/assets/mindmap-definition-WVAN44T4-wtAnQ73_.js      22.17 kB │ gzip:   7.44 kB
+dist/assets/journeyDiagram-POQNLL5X-q4dWXRXb.js          23.00 kB │ gzip:   8.08 kB
+dist/assets/graphlib-Coolbgrx.js                         23.43 kB │ gzip:   7.95 kB
+dist/assets/wardleyDiagram-F3OXNVQS-Dk1UCRdT.js          25.06 kB │ gzip:   6.47 kB
+dist/assets/gitGraphDiagram-VXDFKS5L-5oGRMCbK.js         28.86 kB │ gzip:   8.43 kB
+dist/assets/erDiagram-GT5GOJPG-iduVHpXV.js               30.06 kB │ gzip:  10.35 kB
+dist/assets/timeline-definition-7Z437IG3-D0F78YdO.js     30.18 kB │ gzip:   9.89 kB
+dist/assets/requirementDiagram-AXW2TVFA-BKC0EgKP.js      30.56 kB │ gzip:   9.59 kB
+dist/assets/quadrantDiagram-ZQUDMS73-DPhCJsUD.js         33.40 kB │ gzip:   9.69 kB
+dist/assets/sankeyDiagram-FBCJTAIF-l25Lj8Xa.js           38.64 kB │ gzip:  14.60 kB
+dist/assets/d3-scale-Cx7OROvj.js                         40.32 kB │ gzip:  14.49 kB
+dist/assets/vennDiagram-SHRQU5PJ-BZxbdbcS.js             40.92 kB │ gzip:  14.96 kB
+dist/assets/blockDiagram-BEDRHYPZ-3-rNsBUz.js            41.00 kB │ gzip:  13.58 kB
+dist/assets/stateDiagram-v2-XZFR63ZJ-CwFSdFXp.js         41.04 kB │ gzip:  13.70 kB
+dist/assets/xychartDiagram-GDYJKCDI-9Eh9u8gS.js          42.83 kB │ gzip:  11.72 kB
+dist/assets/dagre-KIHZ2IZ3-EX9cPfd3.js                   47.04 kB │ gzip:  16.60 kB
+dist/assets/classDiagram-v2-IZLYA2OM-rn2cc-qE.js         49.58 kB │ gzip:  16.08 kB
+dist/assets/ganttDiagram-3PRQTZWP-CtqyIgeS.js            52.72 kB │ gzip:  17.47 kB
+dist/assets/render-VIF2ZAQL-Bsv87WpN.js                  60.27 kB │ gzip:  24.31 kB
+dist/assets/c4Diagram-M2UUVUY5-By1NHlNc.js               64.62 kB │ gzip:  18.45 kB
+dist/assets/chunk-VN5WK6U6-DzPV2lPg.js                   65.15 kB │ gzip:  21.25 kB
+dist/assets/diagram-QBROCOUO-d7ovg-aP.js                 79.65 kB │ gzip:  24.94 kB
+dist/assets/cose-bilkent-JH36ORCC-BKY2Bhfo.js            81.12 kB │ gzip:  21.48 kB
+dist/assets/sequenceDiagram-3LA2ROMG-C4GTJf1j.js        117.08 kB │ gzip:  31.21 kB
+dist/assets/swimlanes-YQL5WMAO-DW2Lgn4d.js              122.81 kB │ gzip:  42.09 kB
+dist/assets/grid-E2QIVN74-Cvc5iPm0.js                   129.92 kB │ gzip:  40.70 kB
+dist/assets/architectureDiagram-CSQXQB3N-CYg67DCl.js    148.42 kB │ gzip:  40.90 kB
+dist/assets/usecaseDiagram-RDK6N6HP-BQ3aOw-A.js         186.89 kB │ gzip:  48.80 kB
+dist/assets/katex-DkPqmAec.js                           260.58 kB │ gzip:  77.42 kB
+dist/assets/index-BrnE-FPd.js                           304.66 kB │ gzip:  94.09 kB
+dist/assets/cytoscape.esm-2aGSOiny.js                   440.91 kB │ gzip: 139.15 kB
+dist/assets/mermaid-parser.core-BET6sduX.js             642.35 kB │ gzip: 130.11 kB
+dist/assets/mermaid.core-k9fAmjZn.js                    671.25 kB │ gzip: 165.94 kB
+dist/assets/elk-O5DQBFGD-D67pPLEK.js                  1,489.56 kB │ gzip: 464.71 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.32s
+exit 0
+--- mock marker search in dist (conceptai-mock-api, mockReply):
+no file in dist contains the marker
+
+===== 5_playwright
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./mock/plugin" without a file extension (vite.config.ts:3:25). Add the file extension
+[WebServer]   - import "./api" without a file extension (mock/plugin.ts:4:40). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 6 tests using 1 worker
+
+  x  1 [chromium] › e2e\player.spec.ts:25:1 › desktop shows every part of the player in two columns (7.6m)
+  ok 2 [chromium] › e2e\player.spec.ts:44:1 › mobile stacks one column with the player bar stuck to the bottom (3.5s)
+  ok 3 [chromium] › e2e\player.spec.ts:72:1 › Space plays and pauses, Right and Left seek 5 seconds (6.0s)
+  ok 4 [chromium] › e2e\player.spec.ts:91:1 › clicking a transcript segment seeks the audio to its start (2.6s)
+  ok 5 [chromium] › e2e\player.spec.ts:97:1 › a checked diagram is drawn as SVG (6.4s)
+  ok 6 [chromium] › e2e\player.spec.ts:104:1 › with reduced motion the simulation stays paused on its static frame (4.2s)
+
+
+  1) [chromium] › e2e\player.spec.ts:25:1 › desktop shows every part of the player in two columns ──
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Build upon' })
+
+
+      26 |   await page.setViewportSize({ width: 1280, height: 800 });
+      27 |   await open(page);
+    > 28 |   await page.getByRole("button", { name: "Build upon" }).click();
+         |                                                          ^
+      29 |   await page.getByRole("button", { name: "Terms", exact: true }).click();
+      30 |   for (const region of ["Player", "Transcript", "Terms", "Build upon"]) {
+      31 |     await expect(page.getByRole("region", { name: region })).toBeVisible();
+        at D:\ConceptAI\apps\web\e2e\player.spec.ts:28:58
+
+    Error Context: test-results\player-desktop-shows-every-part-of-the-player-in-two-columns-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\player.spec.ts:25:1 › desktop shows every part of the player in two columns ───
+  5 passed (10.0m)
+exit 1
+
+===== 5b_playwright_rerun
+[WebServer] (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+[WebServer]   - import "./mock/plugin" without a file extension (vite.config.ts:3:25). Add the file extension
+[WebServer]   - import "./api" without a file extension (mock/plugin.ts:4:40). Add the file extension
+[WebServer] Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+Running 6 tests using 1 worker
+
+  ok 1 [chromium] › e2e\player.spec.ts:25:1 › desktop shows every part of the player in two columns (4.2s)
+  ok 2 [chromium] › e2e\player.spec.ts:44:1 › mobile stacks one column with the player bar stuck to the bottom (2.9s)
+  ok 3 [chromium] › e2e\player.spec.ts:72:1 › Space plays and pauses, Right and Left seek 5 seconds (2.2s)
+  ok 4 [chromium] › e2e\player.spec.ts:91:1 › clicking a transcript segment seeks the audio to its start (2.7s)
+  ok 5 [chromium] › e2e\player.spec.ts:97:1 › a checked diagram is drawn as SVG (6.0s)
+  ok 6 [chromium] › e2e\player.spec.ts:104:1 › with reduced motion the simulation stays paused on its static frame (4.0s)
+
+  6 passed (45.6s)
+exit 0
+
+===== 6_ruff
+All checks passed!
+exit 0
+175 files already formatted
+exit 0
+
+===== 7_mypy
+Success: no issues found in 84 source files
+exit 0
