@@ -115,3 +115,17 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
   `seek`, `getTrace` and `reset` through `postMessage`.
 - `reset()` returns to t = 0 with the default parameters. `setParam` recomputes from t = 0 to the
   current time, so a change never depends on the order of earlier steps.
+
+## The verify function
+
+- Date: 2026-12-22
+- `sandbox.verify.verify(spec, attempt)` runs Section 14.4 steps 1 to 4 and returns a
+  `SandboxReport`. It stops at the first failed stage and names it in `failure`: `static_scan`,
+  `runtime` (also for errors during the reference run), `invariant`, `reference` or `timeout`.
+- A reference parameter outside the controls fails at the `reference` stage without a second run.
+- The 180 s wall clock is checked between the checks. A single check is bounded by the CPU limit.
+- **Not wired into the orchestrator.** The run graph still gets its sandbox report from the fixture
+  client, and `SandboxClient` in `clients/real.py` still raises `NotConfigured`. The real client
+  needs Chromium and Node in the worker that runs it, which is the `worker-sim` container of
+  Section 14.3. Owner: Phase 7, with that container.
+- The claims review (R4) is out of this track. The orchestrator keeps its fixture verdict.

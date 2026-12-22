@@ -3,6 +3,7 @@
 import json
 import math
 import subprocess
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -14,9 +15,11 @@ from contracts.models.simulation import (
     InvariantResult,
     InvariantSpec,
     ReferenceCase,
+    SandboxReport,
     SeriesSummary,
     SimFailure,
     SimParam,
+    SimSpec,
 )
 from playwright.sync_api import Browser, ConsoleMessage, Request, Route, sync_playwright
 from playwright.sync_api import Error as PlaywrightError
@@ -279,3 +282,63 @@ def reference_problems(case: ReferenceCase, trace: list[Sample]) -> list[str]:
                 f"expected {expected.value} +/- {expected.tolerance}"
             )
     return problems
+
+
+def verify(spec: SimSpec, attempt: int = 1) -> SandboxReport:
+    """Section 14.4, steps 1 to 4. The claims review (R4) is a separate job."""
+    started = time.monotonic()
+
+    def report(failure: SimFailure | None, **values: Any) -> SandboxReport:
+        fields: dict[str, Any] = {
+            "static_scan_ok": True,
+            "runtime_ok": True,
+            "runtime_errors": [],
+            "series": [],
+            "invariant_results": [],
+            "reference_ok": failure is None,
+            "reference_detail": None,
+            **values,
+        }
+        elapsed_ms = int((time.monotonic() - started) * 1000)
+        return SandboxReport(
+            sim_id=spec.sim_id, attempt=attempt, duration_ms=elapsed_ms, failure=failure, **fields
+        )
+
+    def check_time() -> None:
+        if time.monotonic() - started > WALL_LIMIT_S:
+            raise SandboxTimeout(f"Verification took longer than {WALL_LIMIT_S} s.")
+
+    def runtime_failure(errors: list[str]) -> SandboxReport:
+        failure = SimFailure(stage="runtime", message="; ".join(errors)[:800])
+        return report(failure, runtime_ok=False, runtime_errors=errors)
+
+    failure = static_scan(spec.html)
+    if failure:
+        return report(failure, static_scan_ok=False, runtime_ok=False)
+    try:
+        with chromium() as browser:
+            run = run_widget(browser, spec.html)
+            if run.errors:
+                return runtime_failure(run.errors)
+            results = [check_invariant(invariant, run.trace) for invariant in spec.invariants]
+            done = {"series": summarize(run.trace), "invariant_results": results}
+            broken = [f"{result.name}: {result.detail}" for result in results if not result.passed]
+            if broken:
+                failure = SimFailure(stage="invariant", message="; ".join(broken)[:800])
+                return report(failure, **done)
+            problems = param_problems(spec.reference_case.params, spec.controls)
+            if not problems:
+                check_time()
+                reference = run_widget(browser, spec.html, spec.reference_case.params)
+                if reference.errors:
+                    return runtime_failure(reference.errors)
+                problems = reference_problems(spec.reference_case, reference.trace)
+            check_time()
+    except SandboxTimeout as error:
+        failure = SimFailure(stage="timeout", message=str(error))
+        return report(failure, runtime_ok=False)
+    if problems:
+        detail = "; ".join(problems)[:800]
+        failure = SimFailure(stage="reference", message=detail)
+        return report(failure, reference_detail=detail, **done)
+    return report(None, **done)
