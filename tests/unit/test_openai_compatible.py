@@ -9,7 +9,12 @@ from app.settings import Settings
 from contracts.models.reviewer import ComparatorVerdict
 from orchestrator.calls import JOBS, answer_schema
 from orchestrator.clients.base import ModelRequest, NotConfigured, TransientError
-from orchestrator.clients.openai_compatible import Endpoint, OpenAICompatibleClient, role_of
+from orchestrator.clients.openai_compatible import (
+    Endpoint,
+    OpenAICompatibleClient,
+    endpoints,
+    role_of,
+)
 
 from tests.conftest import ENV_EXAMPLE
 from tests.llm_server import Server, serve
@@ -108,3 +113,33 @@ def test_server_errors_are_transient(server: Server) -> None:
 
 def test_the_real_path_is_off_by_default() -> None:
     assert Settings(_env_file=ENV_EXAMPLE).model_clients == "fixtures"
+
+
+def test_stand_in_roles_default_to_no_provider_and_no_model() -> None:
+    settings = Settings(_env_file=ENV_EXAMPLE)
+    for role in ("story", "maker", "review", "small"):
+        model = settings.standin(role)
+        assert (model.provider, model.model_id, model.standin) == ("fixtures", "", True)
+        assert model.key_env == f"STANDIN_{role.upper()}_API_KEY"
+
+
+def test_stand_in_roles_are_read_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MODEL_CLIENTS", "openai_compatible")
+    monkeypatch.setenv("STANDIN_REVIEW__PROVIDER", "stub")
+    monkeypatch.setenv("STANDIN_REVIEW__MODEL_ID", "mistral-large-test")
+    monkeypatch.setenv("STANDIN_REVIEW__BASE_URL", "http://127.0.0.1:1/v1")
+    monkeypatch.setenv("STANDIN_REVIEW__KEY_ENV", KEY_ENV)
+    settings = Settings(_env_file=ENV_EXAMPLE)
+    assert endpoints(settings)["review"] == Endpoint(
+        "stub", "mistral-large-test", "http://127.0.0.1:1/v1", KEY_ENV
+    )
+    # Jobs report the stand-in model, and the pinned one is left alone.
+    assert settings.model_for("model_review_id") == "mistral-large-test"
+    assert settings.model_for("model_story_id") == ""
+    assert settings.model_for("tts_model_id") == settings.tts_model_id
+    assert settings.model_review_id == "mistralai/Mistral-Large-Instruct-2411"
+
+
+def test_pinned_models_are_used_outside_stand_in_mode() -> None:
+    settings = Settings(_env_file=ENV_EXAMPLE)
+    assert settings.model_for("model_review_id") == settings.model_review_id

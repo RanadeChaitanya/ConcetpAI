@@ -292,7 +292,7 @@ class Caller:
             self.budget.count_worker(reply.latency_ms)
 
     def model_id(self, job: Job) -> str:
-        return str(getattr(self.budget.settings, job.model)) if job.model else job.role
+        return self.budget.settings.model_for(job.model) if job.model else job.role
 
     @staticmethod
     def input_hash(request: ModelRequest) -> str:

@@ -1,21 +1,29 @@
 """One chat client for any OpenAI-compatible provider. Each role has its own endpoint and key."""
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from time import perf_counter
 from typing import Any
 
 import httpx
+from app.settings import STANDIN_ROLES, Settings
 
 from orchestrator.calls import JOBS
 from orchestrator.clients.base import (
+    Clients,
     ModelReply,
     ModelRequest,
     NotConfigured,
     ToolCall,
     TransientError,
 )
+from orchestrator.clients.fixtures import fixture_clients
 from orchestrator.clients.llm import arguments, messages, output_rules
+from orchestrator.clients.mermaid import MermaidClient
+from orchestrator.store import ObjectStore
+
+# The workers that have no real build yet. A stand-in run says so in its report.
+FIXTURE_WORKERS = ("tts", "align", "image", "sandbox", "search")
 
 
 @dataclass(frozen=True)
@@ -24,6 +32,22 @@ class Endpoint:
     model_id: str
     base_url: str
     key_env: str  # the name of the environment variable that holds the key, never the key
+
+
+def endpoints(settings: Settings) -> dict[str, Endpoint]:
+    return {
+        role: Endpoint(model.provider, model.model_id, model.base_url, model.key_env)
+        for role in STANDIN_ROLES
+        for model in [settings.standin(role)]
+    }
+
+
+def standin_clients(settings: Settings, store: ObjectStore, concept: str) -> Clients:
+    """Real chat calls and the local Mermaid parser. The other workers replay fixtures."""
+    workers = fixture_clients(store, concept)
+    return replace(
+        workers, llm=OpenAICompatibleClient(endpoints(settings)), mermaid=MermaidClient()
+    )
 
 
 def role_of(job: str) -> str:

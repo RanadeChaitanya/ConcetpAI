@@ -1,9 +1,10 @@
 from typing import Literal
 
-from pydantic import SecretStr, model_validator
+from pydantic import BaseModel, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 FAMILIES = ("deepseek", "qwen", "mistral")
+STANDIN_ROLES = ("story", "maker", "review", "small")  # term_writer uses the story role
 
 
 def model_family(repo_id: str) -> str:
@@ -14,8 +15,22 @@ def model_family(repo_id: str) -> str:
     return found[0]
 
 
+class StandinModel(BaseModel):
+    """A hosted model that stands in for a pinned one until the owner decides on hosting."""
+
+    provider: str = "fixtures"  # fixtures means: no provider chosen
+    model_id: str = ""  # empty until the owner fills it in, so a real run refuses to start
+    base_url: str = ""
+    key_env: str = ""  # the name of the variable that holds the key, never the key
+    standin: bool = True
+
+
+def standin_default(role: str) -> StandinModel:
+    return StandinModel(key_env=f"STANDIN_{role.upper()}_API_KEY")
+
+
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_nested_delimiter="__")
 
     # `fixtures` replays saved answers. `real` calls the model servers. `openai_compatible` calls
     # the stand-in provider of each role (see the standin_* settings).
@@ -33,6 +48,11 @@ class Settings(BaseSettings):
     model_small_id: str = "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
     model_small_revision: str = "6422280d08bb8453a133c022ef110d6fdef41559"
     model_small_url: str = "http://vllm-small:8000/v1"
+    # Set as STANDIN_STORY__MODEL_ID and so on. Used only when MODEL_CLIENTS=openai_compatible.
+    standin_story: StandinModel = standin_default("story")
+    standin_maker: StandinModel = standin_default("maker")
+    standin_review: StandinModel = standin_default("review")
+    standin_small: StandinModel = standin_default("small")
     tts_model_id: str = "hexgrad/Kokoro-82M"
     tts_voice_id: str = "af_heart"
     align_model_id: str = "openai/whisper-large-v3"
@@ -84,6 +104,17 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr
     searxng_url: str = "http://searxng:8080"
     admin_token_hash: SecretStr
+
+    def standin(self, role: str) -> StandinModel:
+        model: StandinModel = getattr(self, f"standin_{role}")
+        return model
+
+    def model_for(self, setting: str) -> str:
+        """The model id a job uses: its stand-in when the stand-in providers are on."""
+        role = setting.removeprefix("model_").removesuffix("_id")
+        if self.model_clients == "openai_compatible" and role in STANDIN_ROLES:
+            return self.standin(role).model_id
+        return str(getattr(self, setting))
 
     @model_validator(mode="after")
     def check_family_separation(self) -> "Settings":

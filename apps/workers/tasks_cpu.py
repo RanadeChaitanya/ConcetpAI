@@ -11,6 +11,7 @@ from celery.signals import worker_init
 from contracts.models.request import ConceptRequest
 from orchestrator.clients.base import Clients
 from orchestrator.clients.fixtures import fixture_clients, seed_glossary
+from orchestrator.clients.openai_compatible import standin_clients
 from orchestrator.clients.real import real_clients
 from orchestrator.runner import RunBusy, Runner, due_runs
 from orchestrator.store import ObjectStore
@@ -36,6 +37,8 @@ def runner() -> Runner:
     def clients(request: ConceptRequest) -> Clients:
         if settings.model_clients == "real":
             return real_clients(settings)
+        if settings.model_clients == "openai_compatible":
+            return standin_clients(settings, store, request.concept)
         return fixture_clients(store, request.concept, SCENARIO)
 
     return Runner(settings, engine, store, clients)
