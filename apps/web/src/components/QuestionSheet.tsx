@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { ArchitectQuestion } from "../api/contracts";
 import styles from "./QuestionSheet.module.css";
 import { PrimaryButton, SecondaryButton } from "./PrimaryButton";
@@ -23,9 +24,18 @@ export function QuestionSheet({
   timeoutNote: string;
   busy?: boolean;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  // Move focus into the sheet when it opens, so keyboard users start on the questions.
+  useEffect(() => dialog.current?.focus(), []);
   return (
     <div className={styles.backdrop}>
-      <div role="dialog" aria-labelledby="questions-title" className={styles.sheet}>
+      <div
+        ref={dialog}
+        role="dialog"
+        aria-labelledby="questions-title"
+        tabIndex={-1}
+        className={styles.sheet}
+      >
         <h2 id="questions-title" className={styles.title}>
           A few quick choices
         </h2>
