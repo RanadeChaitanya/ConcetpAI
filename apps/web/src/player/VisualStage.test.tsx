@@ -58,15 +58,19 @@ describe("visual stage", () => {
     ]);
   });
 
-  it("starts the simulation paused when reduced motion is set", () => {
-    const sent: string[] = [];
+  it("keeps the simulation paused on its static frame when reduced motion is set", () => {
+    const sent: unknown[] = [];
     vi.spyOn(window.HTMLIFrameElement.prototype, "contentWindow", "get").mockReturnValue({
-      postMessage: (message: { op: string }) => sent.push(message.op),
+      postMessage: (message: { op: string; args: unknown }) =>
+        sent.push([message.op, message.args]),
     } as unknown as Window);
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduce") }));
-    stage(at("seg-003"), true);
+    stage(at("seg-003"), true); // audio playing, 1.5 s into the segment
     vi.unstubAllGlobals();
-    expect(sent).toEqual(["seek", "pause"]);
+    expect(sent).toEqual([
+      ["seek", { t: at("seg-003").sim?.static_frame_t }],
+      ["pause", {}],
+    ]);
   });
 
   it.each(["static_fallback", "human_review"] as const)(

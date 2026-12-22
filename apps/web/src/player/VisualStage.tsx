@@ -48,11 +48,13 @@ export function VisualStage({
     };
   }, [bridge, onBridge]);
 
-  // Seek on entry and on every scrub; the sim plays only while the audio plays.
+  // Seek on entry and on every scrub; the sim plays only while the audio plays. With reduced
+  // motion it stays paused on its static frame (16.7).
   useEffect(() => {
-    if (!bridge || simTimeS === null) return;
-    bridge.send("seek", { t: simTimeS }).catch(ignore);
-    bridge.send(playing && !reducedMotion() ? "play" : "pause").catch(ignore);
+    if (!bridge || simTimeS === null || !sim) return;
+    const still = reducedMotion();
+    bridge.send("seek", { t: still ? sim.static_frame_t : simTimeS }).catch(ignore);
+    bridge.send(playing && !still ? "play" : "pause").catch(ignore);
     // simTimeS is read on entry, seek and play changes only, not on every frame
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bridge, segment?.segment_id, seekVersion, playing]);
