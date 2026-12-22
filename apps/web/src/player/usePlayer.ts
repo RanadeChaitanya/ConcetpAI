@@ -14,6 +14,7 @@ export function usePlayer(src: string, durationS: number, onEnded: () => void = 
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [seekVersion, setSeekVersion] = useState(0);
 
   // Smoother than timeupdate (about 4 Hz), so word highlights follow speech.
   useEffect(() => {
@@ -31,6 +32,7 @@ export function usePlayer(src: string, durationS: number, onEnded: () => void = 
     const next = Math.min(Math.max(t, 0), durationS);
     apply(audio, { currentTime: next }); // audio first, then what follows it
     setTime(next);
+    setSeekVersion((version) => version + 1);
   };
   const play = () =>
     audio?.play().then(
@@ -43,6 +45,7 @@ export function usePlayer(src: string, durationS: number, onEnded: () => void = 
   };
 
   return {
+    seekVersion,
     time,
     playing,
     failed,

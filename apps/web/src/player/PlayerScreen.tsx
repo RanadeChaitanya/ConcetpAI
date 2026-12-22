@@ -8,8 +8,9 @@ import { StatItem } from "../components/StatItem";
 import { SegmentedControl } from "../components/SegmentedControl";
 import { PlayerBar } from "./PlayerBar";
 import styles from "./Player.module.css";
-import { clock } from "./sync";
+import { clock, cue } from "./sync";
 import { usePlayer } from "./usePlayer";
+import { VisualStage } from "./VisualStage";
 
 const DEPTHS = [
   { value: 1, label: "1" },
@@ -24,6 +25,9 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
   const player = usePlayer(pkg.audio_mp3_url, pkg.duration_s);
   const [buildUpon, setBuildUpon] = useState(false);
+  const words = pkg.segments.flatMap((segment) => segment.words);
+  const now = cue(player.time, words, pkg.segments);
+  const segment = pkg.segments.find((item) => item.segment_id === now.segmentId) ?? null;
   const verified = pkg.segments.filter((segment) => segment.status === "passed").length;
   return (
     <div className={styles.player}>
@@ -75,6 +79,12 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
           )}
         </div>
       </div>
+      <VisualStage
+        segment={segment}
+        simTimeS={now.simTimeS}
+        playing={player.playing}
+        seekVersion={player.seekVersion}
+      />
       <PlayerBar player={player} durationS={pkg.duration_s} segments={pkg.segments} />
       <audio {...player.audio} />
     </div>
