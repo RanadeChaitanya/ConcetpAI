@@ -85,3 +85,18 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
   before it is sent; `seek` needs a finite time of at least 0.
 - Added: a command without a reply fails after 5 s, and state faster than 10 per second is dropped,
   so a widget cannot flood the host.
+
+## Serving simulations
+
+- Date: 2026-12-22
+- `GET /v1/simulations/{sim_id}` (`apps/api/app/routes/simulations.py`) reads the existing
+  `sim_artifacts` table. No table or migration changed.
+- The newest artifact of the `sim_id` decides. It is served only when its status is `passed`;
+  `human_review`, `static_fallback` and unknown ids return 404 `not_found`, as "API behaviour the
+  specification leaves open" in `docs/DECISIONS.md` already says for simulations.
+- The HTML comes from `spec_json`, which holds the verified `SimSpec`. `object_uri` holds the same
+  bytes in object storage; reading the row avoids a second store on the request path.
+- The route needs a learner token like every endpoint of Section 10. The browser sends the
+  HTTP-only cookie with the iframe request, because the iframe's address is on the app's own site.
+- The headers are the constants in `apps/sandbox/headers.py`, shared with the runner, so a widget
+  is verified under the headers it is served with. The API image copies that one module.

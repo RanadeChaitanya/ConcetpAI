@@ -6,6 +6,7 @@ RUN uv sync --frozen --no-dev
 COPY apps/api apps/api
 COPY apps/orchestrator apps/orchestrator
 COPY apps/workers apps/workers
+COPY apps/sandbox/headers.py apps/sandbox/__init__.py apps/sandbox/
 COPY packages packages
 COPY prompts prompts
 COPY evals/fixtures evals/fixtures
