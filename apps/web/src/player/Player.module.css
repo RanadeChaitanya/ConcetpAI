@@ -1,0 +1,13 @@
+.player {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.subtitle {
+  color: var(--color-text-muted);
+}
+
+.note {
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}

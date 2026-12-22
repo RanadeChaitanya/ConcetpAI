@@ -41,6 +41,11 @@
   font-weight: var(--font-weight-medium);
 }
 
+.input:disabled + .label {
+  color: var(--color-text-muted);
+  border-style: dashed;
+}
+
 .input:focus-visible + .label {
   outline: 2px solid var(--color-primary-strong);
   outline-offset: 2px;

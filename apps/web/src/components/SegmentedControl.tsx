@@ -1,7 +1,7 @@
 import { useId } from "react";
 import styles from "./SegmentedControl.module.css";
 
-export type Option<T> = { value: T; label: string };
+export type Option<T> = { value: T; label: string; disabled?: boolean };
 
 /** A pill group built on native radios, so arrow keys and screen readers work as usual. */
 export function SegmentedControl<T extends string | number>({
@@ -27,6 +27,7 @@ export function SegmentedControl<T extends string | number>({
               name={name}
               className={styles.input}
               checked={option.value === value}
+              disabled={option.disabled}
               onChange={() => onChange(option.value)}
             />
             <span className={styles.label}>{option.label}</span>
