@@ -14,6 +14,7 @@ from orchestrator.clients.fixtures import fixture_clients, seed_glossary
 from orchestrator.clients.openai_compatible import standin_clients
 from orchestrator.clients.real import real_clients
 from orchestrator.runner import RunBusy, Runner, due_runs
+from orchestrator.standin import require
 from orchestrator.store import ObjectStore
 from sqlalchemy import create_engine
 
@@ -29,6 +30,8 @@ celery.conf.beat_schedule = {"sweep": {"task": "runs.sweep", "schedule": SWEEP_S
 def runner() -> Runner:
     """Built on first use, so that every worker process has its own connections."""
     settings = Settings()
+    if settings.model_clients == "openai_compatible":
+        require(settings, os.environ)  # refuse to start, by variable name, before any run
     engine = create_engine(
         settings.database_url.get_secret_value(), pool_pre_ping=True, hide_parameters=True
     )
