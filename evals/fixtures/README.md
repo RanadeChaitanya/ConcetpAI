@@ -9,3 +9,5 @@ Hand-written test fixtures, not model output. No model has produced any of these
 - `<concept>/glossary.json` seeds the glossary with the terms of the fixture story.
 - Run ids, provenance and word counts are filled in by the orchestrator, as for a real model.
 - The audio files are placeholders. Word timings are evenly spaced.
+- `audio/` holds short test tones, not speech, written by `audio/make_fixtures.py`. They stand in for
+  the voice of single segments.
