@@ -427,3 +427,25 @@ Merged track decisions:
 | Settings | `test_settings.py` 5 | 5 |
 | Migrations | `test_migrations.py` 5 | 5 |
 | **Total** | 21 files | **468** |
+
+## Phase 5 reviewer loop and the Phase 10 player
+
+- Date: 2026-12-22
+- **Owner decisions.** None of the five open items had a reply, so the `GlossaryMatch.label` and
+  `VisualSpec.fallback_mermaid` amendments were not made. Colours stay as Section 16.2 gives them,
+  with the three contrast failures listed under "Open owner decisions".
+- **Fact checks.** Search goes to `SEARXNG_URL` (JSON format) and is offered only when
+  `fact_sensitive` is true, at most 3 times a run. A review that copies 7 or more words in a row
+  from a search snippet is invalid. `fact_sensitive` cannot come from the request without a new
+  `ConceptRequest` field, which is a contract change, so it stays false. Contract request pending.
+- **Player.** Built on the pendulum fixture package (`apps/web/src/player/pendulum.package.json`,
+  made by `evals/fixtures/pendulum/make_package.py` and checked against `ConceptPackage`). Known
+  limits, each marked `shortcut:` in the code:
+  - Depths 2 and 3 are shown but disabled until Phase 9.
+  - Mermaid diagrams show their checked source as text; no Mermaid renderer is installed.
+  - The simulation iframe title names the segment, because `SimPackageRef` has no `claims_shown`.
+  - Linked concepts call `onOpenConcept`; the app has no concept route yet, and the player is not
+    yet reachable from the app's screens.
+- **Verification.** `docs/runs/verification_2026-12-22.txt` holds the full outputs. Integration
+  tests need Postgres, Redis and MinIO and are pending locally while Docker is not running; CI runs
+  them.
