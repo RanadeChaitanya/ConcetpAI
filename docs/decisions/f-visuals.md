@@ -22,3 +22,16 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
 - Format: the PNG signature and an IHDR chunk. An equation image must also be transparent
   (Section 5.10): color type 4 or 6, or a tRNS chunk. The code is `image_opaque`.
 - The pendulum fixture gets `equation.png` (640 x 160, transparent) for `seg-004`.
+
+## Image safety check
+
+- `apps/orchestrator/guards/output_guard.py` holds the `ImageClassifier` interface. The fixture
+  classifier flags an image that contains the bytes `fixture-nsfw` (the `image_unsafe` scenario
+  puts them in a PNG text chunk). The real classifier raises `NotConfigured`. `MODEL_CLIENTS`
+  chooses between them.
+- A flagged image is discarded with the error `image_unsafe`. The segment then gets the Mermaid
+  diagram in `VisualState.fallback_mermaid` if there is one, or no visual (Section 13.3).
+- Contract request (not made, owner to decide): `VisualSpec` has one `kind`, so an image segment has
+  no Mermaid source to fall back to, and `fallback_mermaid` is never filled by a run today. An
+  optional `VisualSpec.fallback_mermaid: str | None` (Section 8.6) written by the storyteller would
+  fill it. Until then a discarded image always leaves the segment without a visual.

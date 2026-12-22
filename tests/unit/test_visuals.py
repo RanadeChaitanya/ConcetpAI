@@ -1,14 +1,24 @@
 """Visuals with fixtures only (spec 5.10, 9.3, 13.3 and 16.7). No model is called."""
 
 import json
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from contracts.models.visual import VisualResult
+from contracts.models.visual import VisualRequest, VisualResult
 from orchestrator.clients.base import ModelRequest, NotConfigured
 from orchestrator.clients.fixtures import FIXTURES, FixtureClient
 from orchestrator.clients.image import ImageClient
 from orchestrator.clients.mermaid import MermaidClient, validate
+from orchestrator.context import Node
+from orchestrator.guards.output_guard import (
+    FixtureImageClassifier,
+    RealImageClassifier,
+    image_classifier,
+)
+from orchestrator.nodes.media import visualize
+from orchestrator.state import VisualState
 from orchestrator.validators import IMAGE_MAX_BYTES, visual_issues
 
 PENDULUM = FIXTURES / "pendulum"
@@ -156,3 +166,79 @@ def test_an_equation_image_must_be_transparent() -> None:
     trns = b"\0\0\0\x02tRNS\0\0\0\0"
     at = SCENE.find(b"IDAT") - 4
     assert codes(image("equation", width=1280, height=720), SCENE[:at] + trns + SCENE[at:]) == []
+
+
+# The image safety check (spec 13.3), with the fixture classifier
+
+UNSAFE_SCENARIO = PENDULUM / "scenarios" / "image_unsafe"
+
+
+class FixtureCaller:
+    """Answers node.call from the fixture files, stamped as the real caller does."""
+
+    def __init__(self, folders: list[Path], store: MemoryStore) -> None:
+        self.client = FixtureClient(folders, store)
+        self.jobs: list[str] = []
+
+    def call(self, job: str, payload: Any, schema: Any, **options: Any) -> Any:
+        self.jobs.append(job)
+        reply = self.client.call(model_request(job, options["subject"], **payload.model_dump()))
+        return schema.model_validate(
+            json.loads(reply.text) | options["stamp"] | {"provenance": None}
+        )
+
+
+def run_visualize(state: VisualState, *folders: Path) -> tuple[Node, FixtureCaller, Any]:
+    store = MemoryStore()
+    caller = FixtureCaller([*folders, PENDULUM], store)
+    settings = SimpleNamespace(model_clients="fixtures")
+    node = Node("visualize", SimpleNamespace(caller=caller, store=store, settings=settings))
+    return node, caller, visualize(node, state)
+
+
+def scene_request() -> VisualRequest:
+    return VisualRequest(
+        run_id="run",
+        segment_id="seg-001",
+        kind="scene",
+        spec="A child on a park swing.",
+        alt_text="A child on a swing, seen from the side.",
+        style_profile="app-default",
+    )
+
+
+def test_the_classifiers() -> None:
+    assert FixtureImageClassifier().unsafe(SCENE) is False
+    assert FixtureImageClassifier().unsafe((UNSAFE_SCENARIO / "unsafe.png").read_bytes()) is True
+    with pytest.raises(NotConfigured):
+        RealImageClassifier().unsafe(SCENE)
+    real = image_classifier(SimpleNamespace(model_clients="real"))
+    assert isinstance(real, RealImageClassifier)
+
+
+def test_a_safe_image_is_kept() -> None:
+    node, caller, update = run_visualize({"request": scene_request(), "mermaid": False})
+    assert caller.jobs == ["image"]
+    assert update["visuals"]["seg-001"].kind == "scene"
+    assert node.errors == []
+
+
+def test_an_unsafe_image_falls_back_to_no_visual() -> None:
+    state: VisualState = {"request": scene_request(), "mermaid": False}
+    node, caller, update = run_visualize(state, UNSAFE_SCENARIO)
+    assert update == {"visuals": {}}
+    assert caller.jobs == ["image"]
+    assert [error.code for error in node.errors] == ["image_unsafe"]
+    assert node.events[-1].payload == {"segment_id": "seg-001", "status": "missing"}
+
+
+def test_an_unsafe_image_falls_back_to_a_diagram() -> None:
+    source = "flowchart LR\n  A[Pulled back] --> B[Through the middle]"
+    state: VisualState = {"request": scene_request(), "mermaid": False, "fallback_mermaid": source}
+    node, caller, update = run_visualize(state, UNSAFE_SCENARIO)
+    assert caller.jobs == ["image", "mermaid"]
+    diagram = update["visuals"]["seg-001"]
+    assert (diagram.kind, diagram.mermaid_source, diagram.image_uri) == ("mermaid", source, None)
+    assert diagram.alt_text == scene_request().alt_text
+    assert [error.code for error in node.errors] == ["image_unsafe"]
+    assert node.events[-1].payload == {"segment_id": "seg-001", "status": "ready"}
