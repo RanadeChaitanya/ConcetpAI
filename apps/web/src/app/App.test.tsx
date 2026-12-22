@@ -4,5 +4,5 @@ import { App } from "./App";
 
 test("shows the entry question", () => {
   render(<App />);
-  expect(screen.getByRole("heading").textContent).toBe("What do you want to understand?");
+  expect(screen.getByRole("heading", { name: "What do you want to understand?" })).toBeTruthy();
 });
