@@ -27,7 +27,10 @@ def reply(name: str) -> Any:
 def build() -> dict[str, Any]:
     story, words = reply("storyteller"), reply("align")["words"]
     bounds = {b["segment_id"]: b for b in reply("tts")["boundaries"]}
-    maker = reply("maker")
+    # The golden widget speaks the host message protocol of Section 14.2; maker.json does not.
+    maker = json.loads((ROOT / "evals/fixtures/sims/maker.pendulum.json").read_text("utf-8"))[
+        "replies"
+    ][0]["response"]
     segments = []
     for item in story["segments"]:
         id_ = item["segment_id"]
@@ -51,9 +54,9 @@ def build() -> dict[str, Any]:
         sim = None
         if item["animation"]["kind"] == "simulation":
             sim = {
-                "sim_id": "sim-pendulum-two-swings",
+                "sim_id": maker["sim_id"],
                 "status": "passed",
-                "object_uri": "/v1/simulations/sim-pendulum-two-swings",
+                "object_uri": f"/v1/simulations/{maker['sim_id']}",
                 "fallback_visual_uri": None,
                 "controls": maker["controls"],
                 "playback_api": maker["playback_api"],

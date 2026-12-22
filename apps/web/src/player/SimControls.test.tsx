@@ -31,14 +31,15 @@ describe("simulation controls", () => {
   it("send setParam and reset through the bridge", async () => {
     render(<PlayerScreen pkg={PENDULUM} domain="Mechanics" />);
     scrub(50);
-    const slider = screen.getByRole("slider", { name: "Width of the second swing" });
-    expect(screen.getByText("0.2")).toBeTruthy();
-    fireEvent.change(slider, { target: { value: "0.3" } });
-    expect(sent).toContainEqual(["setParam", { name: "wide", value: 0.3 }]);
-    expect(screen.getByText("0.3")).toBeTruthy();
+    const slider = screen.getByRole("slider", { name: "Length (m)" });
+    const shown = () => slider.closest("label")?.querySelector("output")?.textContent;
+    expect(shown()).toBe("1");
+    fireEvent.change(slider, { target: { value: "1.5" } });
+    expect(sent).toContainEqual(["setParam", { name: "length", value: 1.5 }]);
+    expect(shown()).toBe("1.5");
     await userEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(sent.at(-1)).toEqual(["reset", {}]);
-    expect(screen.getByText("0.2")).toBeTruthy();
+    expect(shown()).toBe("1");
   });
 
   it("let the learner play the simulation only while the audio is paused", async () => {

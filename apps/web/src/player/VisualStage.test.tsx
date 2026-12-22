@@ -41,7 +41,7 @@ describe("visual stage", () => {
     stage(at("seg-003"));
     const frame = screen.getByTitle("Simulation for seg-003") as HTMLIFrameElement;
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
-    expect(frame.getAttribute("src")).toBe("/v1/simulations/sim-pendulum-two-swings");
+    expect(frame.getAttribute("src")).toBe("/v1/simulations/golden%3Apendulum");
   });
 
   it("seeks the simulation on entry and plays it only with the audio", () => {
