@@ -1,12 +1,15 @@
 """One chat client for any OpenAI-compatible provider. Each role has its own endpoint and key."""
 
+import json
 import os
 import random
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from pathlib import Path
 from time import perf_counter
 from typing import Any
 
@@ -26,6 +29,7 @@ from orchestrator.clients.base import (
 from orchestrator.clients.fixtures import fixture_clients
 from orchestrator.clients.llm import arguments, messages, output_rules
 from orchestrator.clients.mermaid import MermaidClient
+from orchestrator.records import digest
 from orchestrator.state import RunFailed
 from orchestrator.store import ObjectStore
 
@@ -77,8 +81,14 @@ def endpoints(settings: Settings) -> dict[str, Endpoint]:
 def standin_clients(settings: Settings, store: ObjectStore, concept: str) -> Clients:
     """Real chat calls and the local Mermaid parser. The other workers replay fixtures."""
     workers = fixture_clients(store, concept)
-    llm = OpenAICompatibleClient(endpoints(settings), settings.max_calls_per_run)
+    llm = OpenAICompatibleClient(
+        endpoints(settings), settings.max_calls_per_run, concept, Path(settings.raw_capture_dir)
+    )
     return replace(workers, llm=llm, mermaid=MermaidClient())
+
+
+def slug(concept: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", concept.lower()).strip("-") or "concept"
 
 
 def role_of(job: str) -> str:
@@ -91,11 +101,15 @@ class OpenAICompatibleClient:
         self,
         endpoints: dict[str, Endpoint],
         max_calls: int = 200,
+        concept: str = "",
+        capture_dir: Path | None = None,
         sleep: Callable[[float], None] = time.sleep,
         jitter: Callable[[], float] = random.random,
     ) -> None:
         self.endpoints = endpoints
         self.max_calls = max_calls
+        self.concept = concept
+        self.capture_dir = capture_dir
         self.sleep = sleep
         self.jitter = jitter
         # shortcut: counted in memory, so a worker that restarts a run counts again from zero
@@ -119,6 +133,7 @@ class OpenAICompatibleClient:
         for retry in range(MAX_RETRIES + 1):
             started = perf_counter()
             response = self.post(request, endpoint, body, key)
+            self.capture(request, endpoint, body, response)
             if response.status_code not in RATE_LIMITED:
                 return self.reply(response, endpoint, started)
             wait = retry_after_s(response.headers.get("Retry-After"))
@@ -146,6 +161,51 @@ class OpenAICompatibleClient:
             )
         except httpx.TransportError as error:
             raise TransientError(type(error).__name__) from error
+
+    def capture(
+        self,
+        request: ModelRequest,
+        endpoint: Endpoint,
+        body: dict[str, Any],
+        response: httpx.Response,
+    ) -> None:
+        """Keep the raw answer for the run report. Headers are never kept, so no key is."""
+        if self.capture_dir is None:
+            return
+        now = datetime.now(UTC)
+        try:
+            answer: Any = response.json()
+        except ValueError:
+            answer = response.text
+        content = ""
+        if isinstance(answer, dict) and answer.get("choices"):
+            content = answer["choices"][0].get("message", {}).get("content") or ""
+        record = {
+            "role": role_of(request.job),
+            "job": request.job,
+            "subject": request.subject,
+            "attempt": request.attempt,
+            "repair": request.repair,
+            "model_id": endpoint.model_id,
+            "provider": endpoint.provider,
+            "standin": True,
+            "timestamp": now.isoformat(),
+            "status": response.status_code,
+            "request_hash": digest(body),
+            "output_hash": digest(content) if content else None,  # matches model_calls
+            "response": answer,
+        }
+        folder = self.capture_dir / slug(self.concept) / record["role"]
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = now.strftime("%Y%m%dT%H%M%S%fZ")
+        for index in range(100):  # parallel calls can share a microsecond
+            path = folder / (f"{stamp}.json" if index == 0 else f"{stamp}-{index}.json")
+            try:
+                with path.open("x", encoding="utf-8") as file:
+                    json.dump(record, file, ensure_ascii=False, indent=1)
+                return
+            except FileExistsError:
+                continue
 
     @staticmethod
     def reply(response: httpx.Response, endpoint: Endpoint, started: float) -> ModelReply:

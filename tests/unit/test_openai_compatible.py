@@ -1,7 +1,10 @@
 """The provider-agnostic client against a local stub server. No provider is contacted."""
 
+import json
 from collections.abc import Iterator
 from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -17,6 +20,7 @@ from orchestrator.clients.openai_compatible import (
     retry_after_s,
     role_of,
 )
+from orchestrator.records import digest
 from orchestrator.state import RunFailed
 
 from tests.conftest import ENV_EXAMPLE
@@ -213,3 +217,40 @@ def test_the_call_cap_counts_retries_and_stops_the_run(server: Server) -> None:
     with pytest.raises(RunFailed, match="call_cap_reached"):
         client.call(request())
     assert len(server.bodies) == 4
+
+
+def test_every_answer_is_saved_without_headers_or_key(
+    server: Server, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    server.queue = [limited(**{"Retry-After": "1"})]
+    client = OpenAICompatibleClient(
+        {"small": endpoint(server)},
+        concept="Simple Pendulum",
+        capture_dir=tmp_path,
+        sleep=list().append,
+    )
+    client.call(request())
+    files = sorted((tmp_path / "simple-pendulum" / "small").glob("*.json"))
+    assert len(files) == 2
+    first, second = (json.loads(path.read_text(encoding="utf-8")) for path in files)
+    assert (first["status"], second["status"]) == (429, 200)
+    assert second["role"] == "small" and second["job"] == "comparator"
+    assert (second["model_id"], second["provider"], second["standin"]) == (
+        "mistral-small-test",
+        "stub",
+        True,
+    )
+    assert second["request_hash"] == digest(server.bodies[1])
+    assert second["output_hash"] == digest('{"ok": true}')
+    assert second["response"]["choices"][0]["message"]["content"] == '{"ok": true}'
+    assert datetime.fromisoformat(second["timestamp"]).tzinfo is not None
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        assert "authorization" not in text.lower()
+        assert "bearer" not in text.lower()
+        assert KEY not in text
+
+
+def test_nothing_is_saved_without_a_capture_folder(server: Server, tmp_path: Path) -> None:
+    client(server).call(request())
+    assert list(tmp_path.iterdir()) == []

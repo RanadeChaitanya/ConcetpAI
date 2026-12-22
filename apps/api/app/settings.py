@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     # Stand-in providers only: HTTP requests per run, retries included, and pauses for rate limits.
     max_calls_per_run: int = 200
     rate_limit_max_pauses: int = 3
+    raw_capture_dir: str = "evals/runs"  # every stand-in answer, as received, for the run report
     max_followups_per_run: int = 2
     max_searches_per_run: int = 3
     max_revisions_per_segment: int = 3
