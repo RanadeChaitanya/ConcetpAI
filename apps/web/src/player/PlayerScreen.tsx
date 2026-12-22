@@ -9,6 +9,7 @@ import { SegmentedControl } from "../components/SegmentedControl";
 import type { SimBridge } from "../sim-bridge/bridge";
 import { PlayerBar } from "./PlayerBar";
 import { SimControls } from "./SimControls";
+import { TermsList } from "./TermsList";
 import { TranscriptView } from "./TranscriptView";
 import styles from "./Player.module.css";
 import { clock, cue } from "./sync";
@@ -26,7 +27,8 @@ const DOMAIN_ICONS: Record<string, () => JSX.Element> = { mechanics: AtomIcon };
 
 export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: string }) {
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
-  const player = usePlayer(pkg.audio_mp3_url, pkg.duration_s);
+  const [terms, setTerms] = useState(false);
+  const player = usePlayer(pkg.audio_mp3_url, pkg.duration_s, () => setTerms(true));
   const [buildUpon, setBuildUpon] = useState(false);
   const [bridge, setBridge] = useState<SimBridge | null>(null);
   const words = pkg.segments.flatMap((segment) => segment.words);
@@ -105,6 +107,10 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
         activeSegment={now.segmentId}
         onSeek={player.seek}
       />
+      <button type="button" aria-expanded={terms} onClick={() => setTerms(!terms)}>
+        Terms
+      </button>
+      {terms && <TermsList pkg={pkg} onJump={player.seek} />}
       <audio {...player.audio} />
     </div>
   );
