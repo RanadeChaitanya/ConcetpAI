@@ -41,7 +41,8 @@ MODELS: dict[str, type[BaseModel]] = {
     "image": VisualResult,
     "mermaid": VisualResult,
 }
-FILES = [path for path in sorted(FIXTURES.rglob("*.json")) if path.name != "glossary.json"]
+GLOSSARIES = {"glossary.json", "mechanics.json"}
+FILES = [path for path in sorted(FIXTURES.rglob("*.json")) if path.name not in GLOSSARIES]
 INVALID = ("reviewer_invalid", "comparator_invalid")
 
 
