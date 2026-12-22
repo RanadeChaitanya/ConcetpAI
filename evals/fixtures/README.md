@@ -7,5 +7,6 @@ Hand-written test fixtures, not model output. No model has produced any of these
   next one.
 - `<concept>/scenarios/<name>/` overrides only the files that differ from the clear path.
 - `<concept>/glossary.json` seeds the glossary with the terms of the fixture story.
+- `glossary/mechanics.json` is a small mechanics glossary for the lookup tests. It is not seeded.
 - Run ids, provenance and word counts are filled in by the orchestrator, as for a real model.
 - The audio files are placeholders. Word timings are evenly spaced.

@@ -1,0 +1,159 @@
+{
+  "note": "Hand-written test fixture, not model output.",
+  "entries": [
+    {
+      "term_id": "momentum",
+      "label": "Momentum",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "momentum-physics",
+          "label": "momentum of a body",
+          "definition": "Mass times velocity of a moving body.",
+          "domains": [
+            "mechanics"
+          ]
+        },
+        {
+          "sense_id": "momentum-sport",
+          "label": "momentum in a game",
+          "definition": "A run of success that seems to carry a team.",
+          "domains": [
+            "sport"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "force",
+      "label": "Force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "force-push-pull",
+          "label": "force",
+          "definition": "A push or a pull on an object.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "restoring-force",
+      "label": "Restoring force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "restoring-force-mechanics",
+          "label": "restoring force",
+          "definition": "A force that pulls an object back toward its resting place.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "net-force",
+      "label": "Net force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "net-force-sum",
+          "label": "net force",
+          "definition": "The sum of all forces acting on an object.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "normal-force",
+      "label": "Normal force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "normal-force-surface",
+          "label": "normal force",
+          "definition": "The push of a surface on an object resting on it.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "friction-force",
+      "label": "Friction force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "friction-force-sliding",
+          "label": "friction force",
+          "definition": "A force that resists sliding between two surfaces.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "spring-force",
+      "label": "Spring force",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "spring-force-hooke",
+          "label": "spring force",
+          "definition": "The force a stretched or squeezed spring exerts.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "centripetal-force",
+      "label": "Centripetal force",
+      "domain": "mechanics",
+      "aliases": [
+        "center-seeking force"
+      ],
+      "senses": [
+        {
+          "sense_id": "centripetal-force-circle",
+          "label": "centripetal force",
+          "definition": "The force that keeps an object moving in a circle.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    },
+    {
+      "term_id": "kinetic-energy",
+      "label": "Energy of motion",
+      "domain": "mechanics",
+      "aliases": [],
+      "senses": [
+        {
+          "sense_id": "kinetic-energy-moving",
+          "label": "kinetic energy",
+          "definition": "The energy a body has because it moves.",
+          "domains": [
+            "mechanics"
+          ]
+        }
+      ]
+    }
+  ]
+}
