@@ -441,13 +441,15 @@ Merged track decisions:
 - **Player.** Built on the pendulum fixture package (`apps/web/src/player/pendulum.package.json`,
   made by `evals/fixtures/pendulum/make_package.py` and checked against `ConceptPackage`). Known
   limits, each marked `shortcut:` in the code:
-  - Depths 2 and 3 are shown but disabled until Phase 9.
+  - Depths 2 and 3 are shown but disabled until Phase 9. Still open; it belongs to Phase 9.
   - ~~Mermaid diagrams show their checked source as text; no Mermaid renderer is installed.~~
     Closed: the player draws diagrams with `mermaid` 12.4.1 when `mermaid_ok` is true, and shows
     the source as text with a label when it is false or drawing fails. See "Mermaid in the player".
-  - The simulation iframe title names the segment, because `SimPackageRef` has no `claims_shown`.
-  - Linked concepts call `onOpenConcept`; the app has no concept route yet, and the player is not
-    yet reachable from the app's screens.
+  - ~~The simulation iframe title names the segment, because `SimPackageRef` has no
+    `claims_shown`.~~ Closed by the title rule in "Player reachable and checked in a browser".
+  - ~~Linked concepts call `onOpenConcept`; the app has no concept route yet, and the player is
+    not yet reachable from the app's screens.~~ Closed: `/concepts/:conceptId` opens the player,
+    and a linked concept navigates there.
 - **Verification.** `docs/runs/verification_2026-12-22.txt` holds the full outputs. Integration
   tests need Postgres, Redis and MinIO and are pending locally while Docker is not running; CI runs
   them.
@@ -463,3 +465,33 @@ Merged track decisions:
   once 13.0.0 is older than 14 days (from 2026-12-30).
 - **Rendering.** Only a visual with `mermaid_ok: true` is drawn, with `securityLevel: "strict"`.
   Mermaid loads on first use, in its own chunks.
+
+## Player reachable and checked in a browser
+
+- Date: 2026-12-22
+- **Concept route.** `/concepts/:conceptId` loads `GET /v1/concepts/{id}` (for the domain) and
+  `GET /v1/concepts/{id}/packages/1`. Both are checked with Zod schemas added to
+  `apps/web/src/api/schemas.ts`, compared with the contract snapshots in `contract.test.ts`; none
+  existed before. A package that fails validation shows the generic error and reports only schema
+  name and paths. Answers the API gave on purpose (not found, not ready, refused) are not retried.
+- **Mock API.** `apps/web/mock/` serves the pendulum package for `pendulum`, 404 for any other
+  concept, the golden pendulum widget with the Section 14.5 headers, the fixture images and a
+  silent WAV as long as the story (with byte ranges, so seeking works). Only the dev server uses
+  it, when started with `MOCK_API=1`, and tests import it directly. Nothing under `src` imports it;
+  the production build contains no trace of its marker string.
+- **Fixture widget.** The player fixture package now points to the golden pendulum widget
+  (`evals/fixtures/sims/maker.pendulum.json`), because the pendulum `maker.json` widget does not
+  answer the host messages of Section 14.2.
+- **Iframe title rule.** The title is "Simulation: " followed by the segment narration's first
+  sentence, because the package carries no `claims_shown`. If `SimPackageRef` gains claims, the
+  title should use the first claim, as Section 14.5 says.
+- **Reduced motion.** The simulation is seeked to `static_frame_t` and paused, and does not follow
+  the audio.
+- **Mobile bar.** On narrow screens the player bar is placed last in the column, so sticky keeps it
+  at the bottom of the screen while the page scrolls.
+- **Pinned versions.** `mermaid` 12.4.1 (published 2026-12-01) and `@types/node` 24.19.4
+  (2026-11-25) meet the 14-day rule. `@playwright/test` 1.66.1 (2026-12-17) does not; it was chosen
+  because the repository already pins Python Playwright 1.66.1 and its browser build is installed,
+  so nothing had to be downloaded. Revisit on 2026-12-31.
+- **What ran where.** Browser checks ran against the mock API in Chromium (headless shell 1260),
+  one worker. A run against the real stack is pending: it needs Docker and the owner decisions.
