@@ -1,13 +1,15 @@
 // Screen 4: the concept player (spec 16.3). It plays a package; loading one is outside this screen.
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type { ConceptPackage } from "../../../../packages/contracts/typescript/contracts";
 import { Card, CardHeader } from "../components/Card";
 import { AtomIcon, BulbIcon, ClockIcon, LayersIcon, ShieldCheckIcon } from "../components/icons";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { StatItem } from "../components/StatItem";
 import { SegmentedControl } from "../components/SegmentedControl";
+import { PlayerBar } from "./PlayerBar";
 import styles from "./Player.module.css";
 import { clock } from "./sync";
+import { usePlayer } from "./usePlayer";
 
 const DEPTHS = [
   { value: 1, label: "1" },
@@ -20,7 +22,7 @@ const DOMAIN_ICONS: Record<string, () => JSX.Element> = { mechanics: AtomIcon };
 
 export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: string }) {
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
-  const audio = useRef<HTMLAudioElement>(null);
+  const player = usePlayer(pkg.audio_mp3_url, pkg.duration_s);
   const [buildUpon, setBuildUpon] = useState(false);
   const verified = pkg.segments.filter((segment) => segment.status === "passed").length;
   return (
@@ -49,7 +51,7 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
       <Card header={<CardHeader icon={<BulbIcon />} title="About" />}>
         <p>{pkg.summary}</p>
         <div className={styles.actions}>
-          <PrimaryButton onClick={() => void audio.current?.play()}>Play story</PrimaryButton>
+          <PrimaryButton onClick={() => void player.play()}>Play story</PrimaryButton>
           <PrimaryButton aria-expanded={buildUpon} onClick={() => setBuildUpon(!buildUpon)}>
             Build upon
           </PrimaryButton>
@@ -73,7 +75,8 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
           )}
         </div>
       </div>
-      <audio ref={audio} src={pkg.audio_mp3_url} preload="metadata" />
+      <PlayerBar player={player} durationS={pkg.duration_s} segments={pkg.segments} />
+      <audio {...player.audio} />
     </div>
   );
 }

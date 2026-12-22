@@ -24,3 +24,75 @@
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-4);
 }
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.bar:focus-visible {
+  outline: 2px solid var(--color-primary-strong);
+}
+
+.round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-text);
+}
+
+.scrub {
+  position: relative;
+  flex: 1 1 200px;
+}
+
+.scrub input {
+  width: 100%;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 6px;
+  background: var(--color-primary-strong);
+  pointer-events: none;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+}
+
+.speed {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .bar {
+    position: sticky;
+    bottom: env(safe-area-inset-bottom, 0);
+    z-index: 1;
+  }
+}
