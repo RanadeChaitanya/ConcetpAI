@@ -8,6 +8,10 @@ export const reducedMotion = () =>
   typeof window.matchMedia === "function" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** The iframe title (16.7). The package carries no claims, so it is the narration's first sentence. */
+export const simTitle = (narration: string) =>
+  `Simulation: ${narration.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? narration}`;
+
 const noBridge = () => {};
 const ignore = () => {}; // a sim that does not answer is shown as it is; audio keeps going
 
@@ -65,8 +69,7 @@ export function VisualStage({
         className={styles.frame}
         sandbox={SIM_IFRAME_SANDBOX}
         src={simulationUrl(sim.sim_id)}
-        // shortcut: the package has no claims_shown, so the title names the segment instead
-        title={`Simulation for ${segment.title ?? segment.segment_id}`}
+        title={simTitle(segment.narration)}
       />
     );
   } else if (sim) {

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PackageSegment } from "../../../../packages/contracts/typescript/contracts";
 import { PENDULUM } from "./fixture";
 import { PlayerScreen } from "./PlayerScreen";
-import { VisualStage } from "./VisualStage";
+import { simTitle, VisualStage } from "./VisualStage";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -20,6 +20,12 @@ const stage = (segment: PackageSegment | null, playing = false) =>
   );
 
 describe("visual stage", () => {
+  it("titles the simulation with the first sentence of its narration", () => {
+    expect(simTitle("Watch it. Then more.")).toBe("Simulation: Watch it.");
+    expect(simTitle("No full stop here")).toBe("Simulation: No full stop here");
+    expect(simTitle("g is 9.81 m/s here. Next.")).toBe("Simulation: g is 9.81 m/s here.");
+  });
+
   it("shows the image of the segment the audio is in, with its alt text as caption", () => {
     render(<PlayerScreen pkg={PENDULUM} domain="Mechanics" />);
     fireEvent.change(screen.getByRole("slider", { name: "Position" }), {
@@ -32,7 +38,9 @@ describe("visual stage", () => {
 
   it("runs a simulation in an iframe with only allow-scripts", () => {
     stage(at("seg-003"));
-    const frame = screen.getByTitle("Simulation for seg-003") as HTMLIFrameElement;
+    const frame = screen.getByTitle(
+      "Simulation: Now watch one swing closely.",
+    ) as HTMLIFrameElement;
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
     expect(frame.getAttribute("src")).toBe("/v1/simulations/golden%3Apendulum");
   });
@@ -68,7 +76,7 @@ describe("visual stage", () => {
       const sim = { ...seg.sim, status, fallback_visual_uri: "/fixtures/pendulum/fallback.png" };
       const visual = { ...at("seg-001").visual, alt_text: "Two swings" };
       stage({ ...seg, sim, visual } as PackageSegment);
-      expect(screen.queryByTitle("Simulation for seg-003")).toBeNull();
+      expect(screen.queryByTitle("Simulation: Now watch one swing closely.")).toBeNull();
       expect(screen.getByRole("img", { name: "Two swings" }).getAttribute("src")).toBe(
         "/fixtures/pendulum/fallback.png",
       );
