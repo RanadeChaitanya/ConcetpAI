@@ -2,10 +2,12 @@
 import { useRef, useState } from "react";
 import type { ConceptPackage } from "../../../../packages/contracts/typescript/contracts";
 import { Card, CardHeader } from "../components/Card";
-import { AtomIcon, BulbIcon } from "../components/icons";
+import { AtomIcon, BulbIcon, ClockIcon, LayersIcon, ShieldCheckIcon } from "../components/icons";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { StatItem } from "../components/StatItem";
 import { SegmentedControl } from "../components/SegmentedControl";
 import styles from "./Player.module.css";
+import { clock } from "./sync";
 
 const DEPTHS = [
   { value: 1, label: "1" },
@@ -20,6 +22,7 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
   const audio = useRef<HTMLAudioElement>(null);
   const [buildUpon, setBuildUpon] = useState(false);
+  const verified = pkg.segments.filter((segment) => segment.status === "passed").length;
   return (
     <div className={styles.player}>
       <Card
@@ -52,6 +55,24 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
           </PrimaryButton>
         </div>
       </Card>
+      <div className={styles.stats}>
+        <StatItem icon={<ClockIcon />} label="Duration" value={clock(pkg.duration_s)} />
+        <StatItem
+          icon={<LayersIcon />}
+          label="Depth"
+          value={`${pkg.depth}, ${DEPTH_NAMES[pkg.depth]}`}
+        />
+        <div>
+          <StatItem
+            icon={<ShieldCheckIcon />}
+            label="Verified"
+            value={`${verified} of ${pkg.segments.length} segments`}
+          />
+          {pkg.status === "completed_with_review" && (
+            <p className={styles.note}>Some parts are still being reviewed.</p>
+          )}
+        </div>
+      </div>
       <audio ref={audio} src={pkg.audio_mp3_url} preload="metadata" />
     </div>
   );

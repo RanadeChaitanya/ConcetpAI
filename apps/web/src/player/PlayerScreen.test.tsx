@@ -41,3 +41,27 @@ describe("about card", () => {
     expect(build.getAttribute("aria-expanded")).toBe("true");
   });
 });
+
+describe("stats row", () => {
+  it("shows duration, depth and verified segments", () => {
+    show();
+    expect(screen.getByText("1:58")).toBeTruthy();
+    expect(screen.getByText("1, Simple")).toBeTruthy();
+    expect(screen.getByText("5 of 5 segments")).toBeTruthy();
+    expect(screen.queryByText("Some parts are still being reviewed.")).toBeNull();
+  });
+
+  it("notes a package that is completed with review", () => {
+    const segments = PENDULUM.segments.map((segment, index) =>
+      index === 2 ? { ...segment, status: "human_review" as const } : segment,
+    );
+    render(
+      <PlayerScreen
+        pkg={{ ...PENDULUM, segments, status: "completed_with_review" }}
+        domain="Mechanics"
+      />,
+    );
+    expect(screen.getByText("4 of 5 segments")).toBeTruthy();
+    expect(screen.getByText("Some parts are still being reviewed.")).toBeTruthy();
+  });
+});

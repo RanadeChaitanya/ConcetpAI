@@ -18,3 +18,9 @@
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-4);
+}
