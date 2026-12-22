@@ -1,7 +1,7 @@
 """Graph state (spec 7.1) and types that must not leave the orchestrator (docs/DECISIONS.md)."""
 
 import operator
-from typing import Annotated, Any, Literal, TypedDict
+from typing import Annotated, Any, Literal, NotRequired, TypedDict
 
 from contracts.models.architect import ArchitectPhaseAResult, StorytellerPrompt
 from contracts.models.audio import AlignResult, TtsResult
@@ -167,6 +167,7 @@ class SimState(SimOutput, total=False):
 class VisualState(TypedDict):
     request: VisualRequest
     mermaid: bool
+    fallback_mermaid: NotRequired[str]  # drawn when the safety check discards the image
 
 
 Update = dict[str, Any]

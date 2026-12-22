@@ -167,20 +167,29 @@ def png_size(data: bytes) -> tuple[int, int] | None:
     return int.from_bytes(data[16:20]), int.from_bytes(data[20:24])
 
 
+def png_transparent(data: bytes) -> bool:
+    """Color types 4 and 6 have alpha. A tRNS chunk, which comes before IDAT, adds it to others."""
+    return data[25:26] in (b"\x04", b"\x06") or b"tRNS" in data[: data.find(b"IDAT")]
+
+
 def visual_issues(result: VisualResult, image: bytes | None) -> list[ValidationIssue]:
     id_ = result.segment_id
-    if result.kind == "mermaid":
-        if result.mermaid_ok and result.mermaid_source:
-            return []
-        return [issue("mermaid_invalid", "the diagram source does not parse", id_)]
     issues = []
     if not result.alt_text.strip():
-        issues.append(issue("alt_text_missing", "the image has no alt text", id_))
+        issues.append(issue("alt_text_missing", "the visual has no alt text", id_))
+    if result.kind == "mermaid":
+        if not (result.mermaid_ok and result.mermaid_source):
+            issues.append(issue("mermaid_invalid", "the diagram source does not parse", id_))
+        return issues
     size = png_size(image or b"")
     if size is None:
         issues.append(issue("image_format", "the image is not a PNG", id_))
     elif size != (result.width, result.height) or (result.kind == "scene" and size != SCENE_SIZE):
         issues.append(issue("image_size", f"the image is {size[0]} x {size[1]}", id_))
+    elif result.kind == "equation" and not png_transparent(image or b""):
+        issues.append(
+            issue("image_opaque", "an equation image needs a transparent background", id_)
+        )
     if len(image or b"") >= IMAGE_MAX_BYTES:
         issues.append(issue("image_bytes", "the image is 2 MB or larger", id_))
     return issues

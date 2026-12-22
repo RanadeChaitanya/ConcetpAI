@@ -1,8 +1,10 @@
 from contracts.models.audio import AlignInput, AlignResult, TtsRequest, TtsResult, TtsSegmentInput
 from contracts.models.visual import VisualRequest, VisualResult
 
+from orchestrator.alt_text import equation_alt_text
 from orchestrator.calls import SchemaError
 from orchestrator.context import Node
+from orchestrator.guards.output_guard import image_classifier
 from orchestrator.nodes.story import time_budget
 from orchestrator.state import RunFailed, RunState, SegmentStatus, Update, VisualState
 from orchestrator.validators import (
@@ -121,6 +123,7 @@ def visual_requests(state: RunState, style: str) -> list[VisualState]:
         kind, spec, alt_text = segment.visual.kind, segment.visual.spec, segment.visual.alt_text
         if segment.equation:
             spec = segment.equation.latex
+            alt_text = equation_alt_text(alt_text, spec)
         elif kind == "none" and segment.segment_id in fallbacks:
             spec = segment.animation.intent or segment.narration
             alt_text = alt_text or spec[:240]
@@ -138,28 +141,37 @@ def visual_requests(state: RunState, style: str) -> list[VisualState]:
     return requests
 
 
+def draw(node: Node, request: VisualRequest, mermaid: bool) -> tuple[VisualResult | None, bytes]:
+    """A valid visual and its image, or None after reporting why."""
+    id_ = request.segment_id
+    stamp = {"run_id": request.run_id, "segment_id": id_, "alt_text": request.alt_text}
+    stamp["kind"] = "mermaid" if mermaid else request.kind
+    if mermaid:
+        stamp["mermaid_source"] = request.spec
+    job = "mermaid" if mermaid else "image"
+    try:
+        result: VisualResult = node.call(job, request, VisualResult, subject=id_, stamp=stamp)
+    except SchemaError as error:
+        node.error("schema_error", "the visual is invalid", id_, raw=error.output_hash)
+        return None, b""
+    image = node.context.store.read(result.image_uri) if result.image_uri else None
+    issues = visual_issues(result, image)
+    for issue in issues:
+        node.error(issue.code, issue.message, id_)
+    return (None if issues else result), image or b""
+
+
 def visualize(node: Node, state: VisualState) -> Update:
     request = state["request"]
     id_ = request.segment_id
     node.details["segment_id"] = id_
-    stamp = {"run_id": request.run_id, "segment_id": id_, "alt_text": request.alt_text}
-    stamp["kind"] = "mermaid" if state["mermaid"] else request.kind
-    if state["mermaid"]:
-        stamp["mermaid_source"] = request.spec
-    job = "mermaid" if state["mermaid"] else "image"
-    status = "ready"
-    visuals = {}
-    try:
-        result: VisualResult = node.call(job, request, VisualResult, subject=id_, stamp=stamp)
-        image = node.context.store.read(result.image_uri) if result.image_uri else None
-        issues = visual_issues(result, image)
-        if not issues:
-            visuals[id_] = result
-        for issue in issues:
-            node.error(issue.code, issue.message, id_)
-    except SchemaError as error:
-        node.error("schema_error", "the visual is invalid", id_, raw=error.output_hash)
-    if not visuals:
-        status = "missing"  # the segment plays without a visual (spec 13.3)
+    result, image = draw(node, request, state["mermaid"])
+    if result and image and image_classifier(node.settings).unsafe(image):
+        node.error("image_unsafe", "the image safety check discarded the image", id_)
+        result = None
+        # Spec 13.3: the segment falls back to a Mermaid diagram, or to no visual.
+        if source := state.get("fallback_mermaid"):
+            result, _ = draw(node, request.model_copy(update={"spec": source}), True)
+    status = "ready" if result else "missing"  # a segment without one plays without (spec 13.3)
     node.emit("visuals.progress", segment_id=id_, status=status)
-    return {"visuals": visuals}
+    return {"visuals": {id_: result} if result else {}}
