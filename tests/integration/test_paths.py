@@ -30,7 +30,7 @@ from tests.integration.orchestration import Orchestra, fixture_reply, reply
 
 Build = Callable[..., Orchestra]
 
-CLEAR_NODES = [
+CLEAR_STAGES = [
     "load_context",
     "architect_a",
     "architect_b",
@@ -39,12 +39,9 @@ CLEAR_NODES = [
     "review_p1",
     "review_p2",
     "route_story",
-    "write_terms",
-    "review_terms",
+    "terms",
     "terms_done",
-    "sim_make",
-    "sim_verify",
-    "review_sims",
+    "sims",
     "synthesize",
     "align",
     "sync_check",
@@ -52,6 +49,19 @@ CLEAR_NODES = [
     "assemble",
     "persist",
 ]
+# Each term and each simulation runs its own write-then-review branch in parallel,
+# so their steps interleave; only the stage they belong to is ordered.
+STAGE = {
+    "write_terms": "terms",
+    "review_terms": "terms",
+    "sim_make": "sims",
+    "sim_verify": "sims",
+    "review_sims": "sims",
+}
+
+
+def stages(nodes: list[str]) -> list[str]:
+    return [name for name, _ in groupby(STAGE.get(node, node) for node in nodes)]
 
 
 def answer_questions(run: Orchestra, **values: str) -> None:
@@ -89,7 +99,7 @@ def test_events_show_every_phase_in_order(orchestra: Build) -> None:
     run = orchestra()
     run.start()
     # Parallel items finish in any order, but always within their own stage.
-    assert [name for name, _ in groupby(run.nodes())] == CLEAR_NODES
+    assert stages(run.nodes()) == CLEAR_STAGES
     assert [event.seq for event in run.events] == list(range(1, len(run.events) + 1))
     progress = [e.payload["progress"] for e in run.events if e.type == "run.status"]
     assert progress == sorted(progress)
@@ -107,7 +117,7 @@ def test_events_of_a_run_are_visible_via_sse(
     lines = client.get(f"/v1/runs/{run.run_id}/events").text.splitlines()
     sent = [RunEvent.model_validate_json(x[6:]) for x in lines if x.startswith("data: ")]
     assert sent == run.events
-    assert [name for name, _ in groupby(run.nodes())] == CLEAR_NODES
+    assert stages(run.nodes()) == CLEAR_STAGES
     # A client that lost its connection gets only what it missed.
     last = str(len(sent) - 2)
     missed = client.get(f"/v1/runs/{run.run_id}/events", headers={"Last-Event-ID": last}).text
