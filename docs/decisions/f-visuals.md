@@ -45,3 +45,10 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
   covers fractions, roots, powers, indices and named symbols, not matrices or cases.
 - The storyteller's own alt text is kept first, because the reviewer's phase 2 compares it with
   the LaTeX (Section 5.10).
+
+## Assembler
+
+- The assembler already puts each segment's `VisualResult` (Section 8.12) in `PackageSegment.visual`,
+  or `None` when the segment has no visual. No code change was needed; the integration test
+  `test_the_package_carries_one_visual_result_per_drawn_segment` covers it. It needs Postgres and
+  MinIO, so it runs in CI only.
