@@ -8,3 +8,5 @@ node_modules/
 dist/
 *.tsbuildinfo
 BUILD_SPEC.md
+test-results/
+playwright-report/
