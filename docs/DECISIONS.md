@@ -346,6 +346,7 @@ Merged track decisions:
 
 - Track B, deterministic sandbox: [docs/decisions/b-sandbox.md](decisions/b-sandbox.md)
 - Track E, terms: [docs/decisions/e-terms.md](decisions/e-terms.md)
+- Track F, visuals: [docs/decisions/f-visuals.md](decisions/f-visuals.md)
 
 ## How tests are counted
 
