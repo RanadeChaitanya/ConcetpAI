@@ -143,3 +143,34 @@
     height: 240px;
   }
 }
+
+.transcript {
+  display: grid;
+  gap: var(--space-3);
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.segment {
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.current {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Colour and an underline, so the highlight does not rely on colour alone (16.7). */
+.word {
+  background: var(--color-primary-soft);
+  text-decoration: underline 2px var(--color-primary-strong);
+  text-underline-offset: 3px;
+}
