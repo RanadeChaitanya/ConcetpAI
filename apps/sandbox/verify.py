@@ -56,18 +56,31 @@ class Run:
 
 def static_scan(html: str) -> SimFailure | None:
     """Section 14.1. The first finding, in document order, or None when the widget is clean."""
-    done = subprocess.run(
-        ["node", str(HERE / "static_scan.js")],
-        input=html.encode(),
-        capture_output=True,
-        timeout=SCAN_TIMEOUT_S,
-        check=True,
-    )
+    done = scan(html)
     failures = json.loads(done.stdout)["failures"]
     if not failures:
         return None
     first = min(failures, key=lambda failure: failure["line"] or 0)
     return SimFailure(stage="static_scan", message=first["message"][:800], line=first["line"])
+
+
+def scan(html: str) -> subprocess.CompletedProcess[bytes]:
+    """The Node scanner. Its timeout runs on the monotonic clock, which on Windows keeps counting
+    while the machine sleeps, so a sleep during a scan can use up the whole budget. One more try
+    then decides: a scanner that really hangs times out twice."""
+    for attempt in (1, 2):
+        try:
+            return subprocess.run(
+                ["node", str(HERE / "static_scan.js")],
+                input=html.encode(),
+                capture_output=True,
+                timeout=SCAN_TIMEOUT_S,
+                check=True,
+            )
+        except subprocess.TimeoutExpired:
+            if attempt == 2:
+                raise
+    raise AssertionError("unreachable")
 
 
 def allowed_request(url: str) -> bool:
