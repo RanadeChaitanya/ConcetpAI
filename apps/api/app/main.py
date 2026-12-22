@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from app import errors, middleware
 from app.queue import make_celery
 from app.rate_limit import RateLimiter
-from app.routes import concepts, health, learners, runs
+from app.routes import concepts, health, learners, runs, simulations
 from app.settings import Settings
 
 
@@ -29,4 +29,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(learners.router)
     app.include_router(runs.router)
     app.include_router(concepts.router)
+    app.include_router(simulations.router)
     return app
