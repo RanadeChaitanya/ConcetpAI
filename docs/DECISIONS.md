@@ -320,6 +320,60 @@ Where the code deviates from, or adds to, the build specification.
 - Still open: a real run, the measured cost values, and the model part of the input guard, for which
   Section 20.1 lists no prompt. See `docs/PLAN.md`.
 
+## Stand-in providers
+
+- Date: 2026-12-22
+- **Why.** Hosting is undecided, so the pinned models cannot be served. A hosted OpenAI-compatible
+  provider can stand in for each role, so the graph can run with real model output. Every result
+  of such a run is labelled stand-in and measures nothing about the pinned models.
+- **Switch.** `MODEL_CLIENTS=openai_compatible` turns it on. `fixtures` stays the default.
+- **Roles.** story (also the term writer), maker, review and small. Each has `provider`,
+  `model_id`, `base_url`, `key_env` and `standin`, set as `STANDIN_<ROLE>__<FIELD>`. `model_id`
+  is empty by default, so a real run refuses to start until the owner fills it in.
+- **Recorded stand-ins: none yet.** No provider or model id has been chosen. The owner records
+  each id and provider here when they are set.
+- **Keys.** Only the name of the variable is in settings. The key is read from that variable at
+  call time, sent only in the `Authorization` header and never saved, logged or printed.
+- **Refusals.** A run refuses to start, naming variables only, when a role has no provider, model,
+  URL or key, or when story, maker and review share a family. The family is the leading letters of
+  the model name, after any `owner/` prefix: `deepseek-chat` is deepseek, `Qwen/Qwen3-Coder` is
+  qwen. The small role may share a family.
+- **Rate limits.** On 429 or 503 the client retries up to 6 times. It waits 2 s doubling to 60 s,
+  half of it random, or the `Retry-After` value. When the retries run out, or `Retry-After` is
+  over 60 s, the run pauses and resumes from its last checkpoint, up to `RATE_LIMIT_MAX_PAUSES`
+  times. After that it fails as `model_unavailable`.
+- **Call cap.** `MAX_CALLS_PER_RUN` (200) counts HTTP requests, retries included. Past it, the run
+  fails as `call_cap_reached`. The count is kept in memory, so a restarted worker starts again
+  from zero.
+- **Raw answers.** Each response is saved to `evals/runs/<concept>/<role>/<timestamp>.json`
+  without headers.
+- **Workers.** Speech, alignment, images, sandbox and search have no real build, so a stand-in run
+  replays their fixtures and its summary lists them. Mermaid uses the local parser. Chat models
+  never fall back to fixtures.
+- **Package.** A stand-in run writes its package to the configured database like any run. Its
+  `canonical_hash` starts with `standin:`, so the run cache never serves it. Run it only against
+  a development database.
+
+## Open owner decisions
+
+None of these is decided. Each one waits for the owner.
+
+- **Stand-in keys: pending.** No provider is chosen and no key is set.
+  `python -m orchestrator.run_real` lists the missing variables and exits with code 2.
+- **Hosting:** undecided. It blocks serving the pinned models (track A).
+- **Mistral Large licence:** undecided. It blocks a commercial launch with the pinned review
+  model.
+- **Phase order:** the reordering in `docs/PLAN.md` is a proposal only. Section 21 stays the order.
+- **Contract request from track E:** add `label: str` to `GlossaryMatch`, as Section 6.1 lists it.
+  See `docs/decisions/e-terms.md`.
+- **Contract request from track F:** add an optional `VisualSpec.fallback_mermaid` (Section 8.6),
+  without which the image-to-diagram fallback of Section 13.3 never fires. See
+  `docs/decisions/f-visuals.md`.
+- **Track D colour contrast:** three checks are below 4.5. White on `--color-primary` is 2.26,
+  `--color-text-muted` is 4.00 on the surface and 3.79 on the background, and `--color-danger` on
+  13 px errors is 3.96. The tokens stay as Section 16.2 gives them. See
+  `docs/decisions/d-frontend.md`.
+
 ## Parallel tracks on the integration branch
 
 - Date: 2026-12-22
