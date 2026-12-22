@@ -342,6 +342,10 @@ Where the code deviates from, or adds to, the build specification.
 - Each track records its own decisions in `docs/decisions/<track>.md`. They are linked here when the
   track merges.
 
+Merged track decisions:
+
+- Track B, deterministic sandbox: [docs/decisions/b-sandbox.md](decisions/b-sandbox.md)
+
 ## How tests are counted
 
 - Date: 2026-12-21
