@@ -9,7 +9,13 @@ from pathlib import Path
 
 import pytest
 from contracts.models.audio import AlignInput, SegmentBoundary, TtsRequest, TtsSegmentInput
-from orchestrator.clients.align import FixtureAligner, WhisperXAligner
+from orchestrator.clients.align import (
+    FixtureAligner,
+    SpokenWord,
+    WhisperXAligner,
+    assign_segments,
+    needing_resynthesis,
+)
 from orchestrator.clients.audio import concatenate, duration_s, frames, to_wav
 from orchestrator.clients.base import NotConfigured
 from orchestrator.clients.tts import (
@@ -153,3 +159,18 @@ def test_speaking_one_segment_again_is_normalized_with_the_rest() -> None:
     second = narrate(request(), FixtureVoice(), previous=first.segments, again={"seg-002"})
     assert second.segments == first.segments
     assert second.boundaries == first.boundaries
+
+
+def test_words_outside_every_segment_go_to_the_nearest_and_count_as_unmatched() -> None:
+    boundaries = align_input([(0, 2), (2.25, 5)]).boundaries
+    words = [
+        SpokenWord("in", 0.5, 0.9),
+        SpokenWord("edge", 1.9, 2.1),  # 100 ms late, inside the tolerance
+        SpokenWord("gap", 2.12, 2.2),  # nearer the second segment
+        SpokenWord("late", 5.3, 5.6),
+    ]
+    timings, unmatched = assign_segments(words, boundaries)
+    assert [t.segment_id for t in timings] == ["seg-001", "seg-001", "seg-002", "seg-002"]
+    assert unmatched == {"seg-002": 1}
+    assert needing_resynthesis(timings, unmatched, 0.05) == ["seg-002"]
+    assert needing_resynthesis(timings, unmatched, 0.5) == []
