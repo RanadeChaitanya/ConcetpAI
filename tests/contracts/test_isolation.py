@@ -61,3 +61,20 @@ def test_claims_input_refuses_source_code() -> None:
     SimClaimsInput.model_validate(sample)
     with pytest.raises(ValidationError):
         SimClaimsInput.model_validate({**sample, "html": "<html></html>"})
+
+
+def test_comparator_takes_exactly_its_three_fields() -> None:
+    assert set(comparator_input(COMPARATOR).model_dump()) == {
+        "segment_id",
+        "restatement",
+        "narration_excerpt",
+    }
+    for field in COMPARATOR:
+        with pytest.raises(ValidationError):
+            comparator_input({key: value for key, value in COMPARATOR.items() if key != field})
+
+
+def test_phase1_rejects_any_extra_field() -> None:
+    for extra in ("title", "intuition_map", "story"):
+        with pytest.raises(ValidationError):
+            review_phase1_input({**PHASE1, extra: "text"})
