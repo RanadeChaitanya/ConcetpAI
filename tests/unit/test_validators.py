@@ -233,6 +233,58 @@ def test_a_word_outside_its_segment_is_flagged(story: StoryDraft) -> None:
     ]
 
 
+def drop_from_first_segment(count: int) -> Any:
+    def drop(words: list[WordTiming]) -> None:
+        del words[50 - count : 50]  # the last words of seg-001, so no pause appears
+
+    return drop
+
+
+def test_more_than_5_percent_unmatched_words_flag_the_segment(story: StoryDraft) -> None:
+    assert len(story.segments[0].narration.split()) == 50
+    assert sync(story, drop_from_first_segment(2)) == []
+    issues = sync(story, drop_from_first_segment(3))
+    assert [(i.code, i.segment_id) for i in issues] == [("words_unmatched", "seg-001")]
+
+
+def test_word_times_must_not_go_backwards(story: StoryDraft) -> None:
+    def swap(words: list[WordTiming]) -> None:
+        words[3].start_s, words[4].start_s = words[4].start_s, words[3].start_s
+
+    assert ("words_unordered", "seg-001") in [(i.code, i.segment_id) for i in sync(story, swap)]
+
+
+def test_a_word_may_end_up_to_150_ms_after_its_segment(story: StoryDraft) -> None:
+    def stretch(seconds: float) -> Any:
+        def change(words: list[WordTiming]) -> None:
+            last = max(i for i, word in enumerate(words) if word.segment_id == "seg-001")
+            words[last].end_s = 21.196 + seconds
+
+        return change
+
+    assert sync(story, stretch(0.14)) == []
+    assert codes(sync(story, stretch(0.16))) == ["word_outside_segment"]
+
+
+def test_a_word_of_an_unknown_segment_is_flagged(story: StoryDraft) -> None:
+    def rename(words: list[WordTiming]) -> None:
+        words[-1].segment_id = "seg-009"
+
+    assert ("word_outside_segment", "seg-009") in [
+        (issue.code, issue.segment_id) for issue in sync(story, rename)
+    ]
+
+
+def test_the_aligner_can_ask_to_speak_one_segment_again(story: StoryDraft) -> None:
+    audio = load(PENDULUM / "tts.json", TtsResult, audio_uri="a", wav_uri="b")
+    alignment = load(PENDULUM / "align.json", AlignResult)
+    alignment.segments_needing_resynthesis = ["seg-004"]
+    issues = sync_issues(
+        story, audio, alignment, unmatched_max=0.05, sentence_gap_s=0.6, boundary_gap_s=1.2
+    )
+    assert [(i.code, i.segment_id) for i in issues] == [("resynthesis_requested", "seg-004")]
+
+
 def test_boundaries_must_be_complete_and_in_order() -> None:
     audio = load(PENDULUM / "tts.json", TtsResult, audio_uri="a", wav_uri="b")
     ids = [boundary.segment_id for boundary in audio.boundaries]

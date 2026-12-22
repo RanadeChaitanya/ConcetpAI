@@ -43,6 +43,8 @@ jobs:
         run: |
           npm install -g pnpm@12.30.1
           pnpm install --frozen-lockfile --filter mermaid-worker
+      - name: ffmpeg for the audio tests
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: uv run pytest -n 4
 
   web:
