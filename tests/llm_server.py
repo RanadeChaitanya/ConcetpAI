@@ -19,6 +19,9 @@ class Server:
     delay_s: float = 0
     paths: list[str] = field(default_factory=list)
     bodies: list[dict[str, Any]] = field(default_factory=list)
+    headers: list[dict[str, str]] = field(default_factory=list)
+    # Answered first, one per request: (status, message, response headers).
+    queue: list[tuple[int, dict[str, Any], dict[str, str]]] = field(default_factory=list)
     url: str = ""
 
 
@@ -30,10 +33,16 @@ def serve() -> Iterator[Server]:
         def do_POST(self) -> None:
             state.paths.append(self.path)
             state.bodies.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            state.headers.append(dict(self.headers))
             time.sleep(state.delay_s)
+            status, message, extra = (
+                state.queue.pop(0) if state.queue else (state.status, state.message, {})
+            )
             usage = {"prompt_tokens": 11, "completion_tokens": 7}
-            data = json.dumps({"choices": [{"message": state.message}], "usage": usage}).encode()
-            self.send_response(state.status)
+            data = json.dumps({"choices": [{"message": message}], "usage": usage}).encode()
+            self.send_response(status)
+            for name, value in extra.items():
+                self.send_header(name, value)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)

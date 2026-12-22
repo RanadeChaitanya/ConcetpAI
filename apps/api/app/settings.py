@@ -17,8 +17,9 @@ def model_family(repo_id: str) -> str:
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    # `fixtures` replays saved answers. `real` calls the model servers.
-    model_clients: Literal["fixtures", "real"] = "fixtures"
+    # `fixtures` replays saved answers. `real` calls the model servers. `openai_compatible` calls
+    # the stand-in provider of each role (see the standin_* settings).
+    model_clients: Literal["fixtures", "real", "openai_compatible"] = "fixtures"
 
     model_story_id: str = "deepseek-ai/DeepSeek-V4-Pro"
     model_story_revision: str = "b5968e9190ef611bbf34a7229255be88a0e937c1"
