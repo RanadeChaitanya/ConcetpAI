@@ -348,6 +348,7 @@ Merged track decisions:
 - Track E, terms: [docs/decisions/e-terms.md](decisions/e-terms.md)
 - Track F, visuals: [docs/decisions/f-visuals.md](decisions/f-visuals.md)
 - Track C, audio and sync: [docs/decisions/c-audio.md](decisions/c-audio.md)
+- Track D, frontend foundation: [docs/decisions/d-frontend.md](decisions/d-frontend.md)
 
 ## How tests are counted
 
