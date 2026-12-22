@@ -2,7 +2,10 @@
 
 from collections.abc import Callable
 
+from app.tables import Term
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from tests.conftest import sign_up
 from tests.integration.orchestration import Orchestra
@@ -26,3 +29,12 @@ def test_each_term_names_the_segment_where_it_first_appears(
         "amplitude": "seg-003",
         "period": "seg-003",
     }
+
+
+def test_term_audio_stays_empty_until_phase_8(orchestra: Build) -> None:
+    run = orchestra()
+    run.start()
+    assert [term.audio_url for term in run.package.terms] == [None] * 4
+    with Session(run.engine) as session:
+        rows = session.execute(select(Term.audio_uri, Term.duration_s)).all()
+    assert [tuple(row) for row in rows] == [(None, None)] * 4
