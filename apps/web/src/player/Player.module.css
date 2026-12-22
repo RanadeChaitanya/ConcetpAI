@@ -244,3 +244,27 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
+
+.skeleton {
+  height: 120px;
+  border-radius: var(--radius-card);
+  background: var(--color-primary-soft);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.link {
+  justify-self: start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

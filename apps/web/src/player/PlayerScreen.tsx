@@ -113,6 +113,14 @@ export function PlayerScreen({
           audioPlaying={player.playing}
         />
       )}
+      {player.failed && (
+        <div className={styles.notice} role="alert">
+          <p>The audio could not be loaded. The transcript below can still be read.</p>
+          <button type="button" onClick={player.retry}>
+            Retry audio
+          </button>
+        </div>
+      )}
       <PlayerBar player={player} durationS={pkg.duration_s} segments={pkg.segments} />
       <TranscriptView
         segments={pkg.segments}
