@@ -345,6 +345,7 @@ Where the code deviates from, or adds to, the build specification.
 Merged track decisions:
 
 - Track B, deterministic sandbox: [docs/decisions/b-sandbox.md](decisions/b-sandbox.md)
+- Track E, terms: [docs/decisions/e-terms.md](decisions/e-terms.md)
 
 ## How tests are counted
 
