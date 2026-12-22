@@ -1,3 +1,23 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { AppBar } from "../components/AppBar";
+import { EntryScreen } from "../screens/EntryScreen";
+import styles from "./App.module.css";
+import { useAppStore } from "./store";
+
+function Screens() {
+  const run = useAppStore((state) => state.run);
+  return run ? null : <EntryScreen />;
+}
+
 export function App() {
-  return <h1>What do you want to understand?</h1>;
+  const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1 } } }));
+  return (
+    <QueryClientProvider client={client}>
+      <AppBar />
+      <main className={styles.main}>
+        <Screens />
+      </main>
+    </QueryClientProvider>
+  );
 }
