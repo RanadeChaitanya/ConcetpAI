@@ -6,7 +6,9 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from contracts.models.story import StoryDraft
 from contracts.models.visual import VisualRequest, VisualResult
+from orchestrator.alt_text import equation_alt_text, spoken_latex
 from orchestrator.clients.base import ModelRequest, NotConfigured
 from orchestrator.clients.fixtures import FIXTURES, FixtureClient
 from orchestrator.clients.image import ImageClient
@@ -17,9 +19,11 @@ from orchestrator.guards.output_guard import (
     RealImageClassifier,
     image_classifier,
 )
-from orchestrator.nodes.media import visualize
+from orchestrator.nodes.media import visual_requests, visualize
 from orchestrator.state import VisualState
 from orchestrator.validators import IMAGE_MAX_BYTES, visual_issues
+
+from tests.unit.fixture_files import load
 
 PENDULUM = FIXTURES / "pendulum"
 
@@ -242,3 +246,51 @@ def test_an_unsafe_image_falls_back_to_a_diagram() -> None:
     assert diagram.alt_text == scene_request().alt_text
     assert [error.code for error in node.errors] == ["image_unsafe"]
     assert node.events[-1].payload == {"segment_id": "seg-001", "status": "ready"}
+
+
+# Alt text (spec 5.10 and 16.7)
+
+
+@pytest.mark.parametrize(
+    ("latex", "reading"),
+    [
+        (r"T = 2\pi\sqrt{\frac{L}{g}}", "T equals 2 pi the square root of L over g"),
+        (r"E = mc^2", "E equals mc squared"),
+        (r"F = -kx", "F equals minus kx"),
+        (r"x_{n+1} \approx x^{3}", "x sub n plus 1 is about x to the power of 3"),
+        (r"\left( a \cdot b \right)", "a times b"),
+    ],
+)
+def test_the_spoken_reading_of_latex(latex: str, reading: str) -> None:
+    assert spoken_latex(latex) == reading
+
+
+def test_equation_alt_text_includes_the_spoken_reading() -> None:
+    latex = r"E = mc^2"
+    assert equation_alt_text("Energy and mass.", latex) == (
+        "Energy and mass. Read aloud: E equals mc squared."
+    )
+    assert equation_alt_text("", latex) == "Read aloud: E equals mc squared."
+    already = "Read aloud: e equals mc squared"
+    assert equation_alt_text(already, latex) == already
+
+
+def test_the_equation_request_carries_the_spoken_reading() -> None:
+    story = load(PENDULUM / "storyteller.json", StoryDraft)
+    state: Any = {"run_id": "run", "story": story, "sim_status": {}}
+    requests = {r["request"].segment_id: r for r in visual_requests(state, "app-default")}
+    assert sorted(requests) == ["seg-001", "seg-002", "seg-004"]
+    equation = requests["seg-004"]["request"]
+    assert (equation.kind, equation.spec) == ("equation", r"T = 2\pi\sqrt{\frac{L}{g}}")
+    assert equation.alt_text.startswith("The period equals two pi")
+    assert equation.alt_text.endswith("Read aloud: T equals 2 pi the square root of L over g.")
+
+
+@pytest.mark.parametrize("kind", ["scene", "equation", "mermaid"])
+def test_every_visual_needs_alt_text(kind: str) -> None:
+    data = {"scene": SCENE, "equation": EQUATION, "mermaid": None}[kind]
+    extra = {"image_uri": None, "mermaid_source": "flowchart LR", "mermaid_ok": True}
+    result = image(kind, **(extra if kind == "mermaid" else {}))
+    assert codes(result, data) == []
+    for empty in ("", "  \n"):
+        assert codes(result.model_copy(update={"alt_text": empty}), data) == ["alt_text_missing"]

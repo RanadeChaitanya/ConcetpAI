@@ -35,3 +35,13 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
   no Mermaid source to fall back to, and `fallback_mermaid` is never filled by a run today. An
   optional `VisualSpec.fallback_mermaid: str | None` (Section 8.6) written by the storyteller would
   fill it. Until then a discarded image always leaves the segment without a visual.
+
+## Alt text
+
+- Every visual, Mermaid diagrams included, needs alt text that is not blank (`alt_text_missing`).
+- An equation's alt text is the storyteller's alt text followed by "Read aloud:" and the spoken
+  reading of the LaTeX, made by code (`apps/orchestrator/alt_text.py`), unless the reading is
+  already in it. So it is never empty, and it always has the reading (Section 16.7). The reading
+  covers fractions, roots, powers, indices and named symbols, not matrices or cases.
+- The storyteller's own alt text is kept first, because the reviewer's phase 2 compares it with
+  the LaTeX (Section 5.10).

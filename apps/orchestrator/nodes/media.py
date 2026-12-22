@@ -1,6 +1,7 @@
 from contracts.models.audio import AlignInput, AlignResult, TtsRequest, TtsResult, TtsSegmentInput
 from contracts.models.visual import VisualRequest, VisualResult
 
+from orchestrator.alt_text import equation_alt_text
 from orchestrator.calls import SchemaError
 from orchestrator.context import Node
 from orchestrator.guards.output_guard import image_classifier
@@ -122,6 +123,7 @@ def visual_requests(state: RunState, style: str) -> list[VisualState]:
         kind, spec, alt_text = segment.visual.kind, segment.visual.spec, segment.visual.alt_text
         if segment.equation:
             spec = segment.equation.latex
+            alt_text = equation_alt_text(alt_text, spec)
         elif kind == "none" and segment.segment_id in fallbacks:
             spec = segment.animation.intent or segment.narration
             alt_text = alt_text or spec[:240]

@@ -174,13 +174,13 @@ def png_transparent(data: bytes) -> bool:
 
 def visual_issues(result: VisualResult, image: bytes | None) -> list[ValidationIssue]:
     id_ = result.segment_id
-    if result.kind == "mermaid":
-        if result.mermaid_ok and result.mermaid_source:
-            return []
-        return [issue("mermaid_invalid", "the diagram source does not parse", id_)]
     issues = []
     if not result.alt_text.strip():
-        issues.append(issue("alt_text_missing", "the image has no alt text", id_))
+        issues.append(issue("alt_text_missing", "the visual has no alt text", id_))
+    if result.kind == "mermaid":
+        if not (result.mermaid_ok and result.mermaid_source):
+            issues.append(issue("mermaid_invalid", "the diagram source does not parse", id_))
+        return issues
     size = png_size(image or b"")
     if size is None:
         issues.append(issue("image_format", "the image is not a PNG", id_))
