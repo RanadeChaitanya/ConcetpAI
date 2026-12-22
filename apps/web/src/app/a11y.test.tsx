@@ -117,3 +117,12 @@ test("body text meets WCAG AA contrast on every surface it sits on", () => {
     expect(contrast("text", surface)).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("the root keeps clear of the device safe areas", async () => {
+  const { default: indexHtml } = await import("../../index.html?raw");
+  expect(indexHtml).toContain("viewport-fit=cover");
+  const root = globalCss.slice(globalCss.indexOf("#root {"));
+  for (const side of ["top", "right", "bottom", "left"]) {
+    expect(root).toContain(`env(safe-area-inset-${side}`);
+  }
+});

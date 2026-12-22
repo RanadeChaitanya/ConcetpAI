@@ -54,3 +54,9 @@ textarea {
     transition: none !important;
   }
 }
+
+/* Keeps content and the sticky player bar clear of notches and the home indicator. */
+#root {
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+    env(safe-area-inset-left, 0);
+}
