@@ -12,3 +12,13 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
 - `apps/workers/mermaid` is a pnpm workspace package, so `pnpm install` installs the parser. CI
   installs Node and that package before pytest.
 - `test_real_clients_refuse_to_pretend` no longer expects `NotConfigured` from the Mermaid client.
+
+## Image validator
+
+- Size: Section 9.3 says "under 2 MB". An image of 2,000,000 bytes or more is rejected
+  (`IMAGE_MAX_BYTES`, decimal megabytes, as the existing code had it). 1,999,999 bytes pass.
+- Dimensions: `VisualRequest` carries no size, so the request's kind sets it. A scene is 1280 x 720
+  (Section 5.10). An equation must have the size the worker reports in `width` and `height`.
+- Format: the PNG signature and an IHDR chunk. An equation image must also be transparent
+  (Section 5.10): color type 4 or 6, or a tRNS chunk. The code is `image_opaque`.
+- The pendulum fixture gets `equation.png` (640 x 160, transparent) for `seg-004`.

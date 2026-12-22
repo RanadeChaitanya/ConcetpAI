@@ -9,7 +9,7 @@ from orchestrator.clients.base import ModelRequest, NotConfigured
 from orchestrator.clients.fixtures import FIXTURES, FixtureClient
 from orchestrator.clients.image import ImageClient
 from orchestrator.clients.mermaid import MermaidClient, validate
-from orchestrator.validators import visual_issues
+from orchestrator.validators import IMAGE_MAX_BYTES, visual_issues
 
 PENDULUM = FIXTURES / "pendulum"
 
@@ -109,3 +109,50 @@ def test_the_mermaid_client_rejects_an_invalid_diagram() -> None:
         result = stamped(reply.text, "seg-002", "mermaid", source)
         assert result.mermaid_ok is ok
         assert [issue.code for issue in visual_issues(result, None)] == codes
+
+
+# Image validator (spec 9.3): PNG, the requested size, under 2 MB, transparent for equations
+
+
+def image(kind: str = "scene", **changes: Any) -> VisualResult:
+    width, height = (1280, 720) if kind == "scene" else (640, 160)
+    values = {"run_id": "r", "segment_id": "seg-001", "kind": kind, "image_uri": "x"}
+    values |= {"mermaid_source": None, "mermaid_ok": None, "alt_text": "A swing."}
+    values |= {"width": width, "height": height, "provenance": None}
+    return VisualResult.model_validate(values | changes)
+
+
+def codes(result: VisualResult, data: bytes | None) -> list[str]:
+    return [issue.code for issue in visual_issues(result, data)]
+
+
+SCENE = (PENDULUM / "image.png").read_bytes()
+EQUATION = (PENDULUM / "equation.png").read_bytes()
+
+
+def test_an_image_must_be_a_png() -> None:
+    assert codes(image(), SCENE) == []
+    assert codes(image(), b"\xff\xd8\xff\xe0 a JPEG") == ["image_format"]
+    assert codes(image(), SCENE[:20]) == ["image_format"]
+    assert codes(image(), None) == ["image_format"]
+
+
+def test_the_dimensions_must_match_the_request() -> None:
+    assert codes(image(height=721), SCENE) == ["image_size"]
+    # A scene is always 1280 x 720 (spec 5.10), even when the worker reports another size.
+    assert codes(image(width=640, height=160), EQUATION) == ["image_size"]
+    assert codes(image("equation"), EQUATION) == []
+    assert codes(image("equation", width=1280, height=720), EQUATION) == ["image_size"]
+
+
+def test_the_file_must_be_under_2_mb() -> None:
+    assert codes(image(), SCENE + b"\0" * (IMAGE_MAX_BYTES - 1 - len(SCENE))) == []
+    assert codes(image(), SCENE + b"\0" * (IMAGE_MAX_BYTES - len(SCENE))) == ["image_bytes"]
+
+
+def test_an_equation_image_must_be_transparent() -> None:
+    assert codes(image("equation", width=1280, height=720), SCENE) == ["image_opaque"]
+    # An RGB image with a tRNS chunk before its data is transparent too.
+    trns = b"\0\0\0\x02tRNS\0\0\0\0"
+    at = SCENE.find(b"IDAT") - 4
+    assert codes(image("equation", width=1280, height=720), SCENE[:at] + trns + SCENE[at:]) == []
