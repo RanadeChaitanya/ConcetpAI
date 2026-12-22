@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PackageSegment } from "../../../../packages/contracts/typescript/contracts";
 import { SIM_IFRAME_SANDBOX, SimBridge, simulationUrl } from "../sim-bridge/bridge";
+import { MermaidDiagram } from "./MermaidDiagram";
 import styles from "./Player.module.css";
 
 export const reducedMotion = () =>
@@ -76,11 +77,12 @@ export function VisualStage({
   } else if (visual?.image_uri) {
     body = <img className={styles.image} src={visual.image_uri} alt={visual.alt_text} />;
   } else if (visual?.mermaid_source) {
-    // shortcut: no Mermaid renderer is installed, so the checked source is shown as text
     body = (
-      <pre className={styles.mermaid} role="img" aria-label={visual.alt_text}>
-        {visual.mermaid_source}
-      </pre>
+      <MermaidDiagram
+        source={visual.mermaid_source}
+        valid={visual.mermaid_ok === true}
+        alt={visual.alt_text}
+      />
     );
   }
   return (

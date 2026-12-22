@@ -30,13 +30,6 @@ describe("visual stage", () => {
     expect(screen.getAllByText(at("seg-004").visual?.alt_text as string)).toHaveLength(1);
   });
 
-  it("shows a checked Mermaid diagram by its source and alt text", () => {
-    stage(at("seg-002"));
-    expect(screen.getByRole("img", { name: at("seg-002").visual?.alt_text }).textContent).toContain(
-      "flowchart LR",
-    );
-  });
-
   it("runs a simulation in an iframe with only allow-scripts", () => {
     stage(at("seg-003"));
     const frame = screen.getByTitle("Simulation for seg-003") as HTMLIFrameElement;
