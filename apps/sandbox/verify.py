@@ -10,7 +10,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from contracts.models.simulation import InvariantResult, InvariantSpec, SeriesSummary, SimFailure
+from contracts.models.simulation import (
+    InvariantResult,
+    InvariantSpec,
+    ReferenceCase,
+    SeriesSummary,
+    SimFailure,
+    SimParam,
+)
 from playwright.sync_api import Browser, ConsoleMessage, Request, Route, sync_playwright
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
@@ -234,3 +241,41 @@ def check_invariant(spec: InvariantSpec, trace: list[Sample]) -> InvariantResult
         if series[index] < series[index - 1]:
             return result(f"{spec.series} decreases at t={times[index]}")
     return result(None)
+
+
+def param_problems(params: dict[str, float], controls: list[SimParam]) -> list[str]:
+    """The reference parameters must be controls of the widget, within their range."""
+    limits = {control.name: control for control in controls}
+    problems = []
+    for name, value in params.items():
+        control = limits.get(name)
+        if control is None:
+            problems.append(f"{name} is not a control of the widget")
+        elif not control.min <= value <= control.max:
+            problems.append(f"{name}={value} is outside [{control.min}, {control.max}]")
+    return problems
+
+
+def value_at(trace: list[Sample], series: str, at_t: float) -> float | None:
+    """Linear between the two samples around `at_t`; None outside the trace."""
+    for before, after in zip(trace, trace[1:], strict=False):
+        low, high = before["t"], after["t"]
+        if low <= at_t <= high and finite(before.get(series)) and finite(after.get(series)):
+            share = 0.0 if high == low else (at_t - low) / (high - low)
+            return float(before[series] + share * (after[series] - before[series]))
+    return None
+
+
+def reference_problems(case: ReferenceCase, trace: list[Sample]) -> list[str]:
+    """Section 14.4, step 4, on the trace of a run with `case.params`."""
+    problems = []
+    for expected in case.expected:
+        value = value_at(trace, expected.series, expected.at_t)
+        if value is None:
+            problems.append(f"No value of {expected.series} at t={expected.at_t}")
+        elif abs(value - expected.value) > expected.tolerance:
+            problems.append(
+                f"{expected.series} at t={expected.at_t} is {value:.6g}, "
+                f"expected {expected.value} +/- {expected.tolerance}"
+            )
+    return problems

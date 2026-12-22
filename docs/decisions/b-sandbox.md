@@ -62,3 +62,12 @@ Track decisions. Binding for this track only. Linked from docs/DECISIONS.md when
 - A rule fails when its series is missing from any sample, or holds a NaN or infinite value.
 - `within_range` takes either bound alone. `monotonic_non_decreasing` allows equal neighbours and has
   no tolerance.
+
+## Reference case
+
+- Date: 2026-12-22
+- The reference run sets `reference_case.params` through `setParam` and seeks to the widget's
+  `duration()`. A value at `at_t` between two samples is interpolated linearly. A time outside the
+  trace fails the case.
+- Each parameter must be one of the widget's controls and lie within its range, because the host
+  bridge would refuse any other value (Section 14.2).
