@@ -6,7 +6,9 @@ import { AtomIcon, BulbIcon, ClockIcon, LayersIcon, ShieldCheckIcon } from "../c
 import { PrimaryButton } from "../components/PrimaryButton";
 import { StatItem } from "../components/StatItem";
 import { SegmentedControl } from "../components/SegmentedControl";
+import type { SimBridge } from "../sim-bridge/bridge";
 import { PlayerBar } from "./PlayerBar";
+import { SimControls } from "./SimControls";
 import { TranscriptView } from "./TranscriptView";
 import styles from "./Player.module.css";
 import { clock, cue } from "./sync";
@@ -26,6 +28,7 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
   const DomainIcon = DOMAIN_ICONS[domain.toLowerCase()] ?? BulbIcon;
   const player = usePlayer(pkg.audio_mp3_url, pkg.duration_s);
   const [buildUpon, setBuildUpon] = useState(false);
+  const [bridge, setBridge] = useState<SimBridge | null>(null);
   const words = pkg.segments.flatMap((segment) => segment.words);
   const now = cue(player.time, words, pkg.segments);
   const segment = pkg.segments.find((item) => item.segment_id === now.segmentId) ?? null;
@@ -85,7 +88,16 @@ export function PlayerScreen({ pkg, domain }: { pkg: ConceptPackage; domain: str
         simTimeS={now.simTimeS}
         playing={player.playing}
         seekVersion={player.seekVersion}
+        onBridge={setBridge}
       />
+      {bridge && segment?.sim && (
+        <SimControls
+          key={segment.sim.sim_id}
+          bridge={bridge}
+          controls={segment.sim.controls}
+          audioPlaying={player.playing}
+        />
+      )}
       <PlayerBar player={player} durationS={pkg.duration_s} segments={pkg.segments} />
       <TranscriptView
         segments={pkg.segments}

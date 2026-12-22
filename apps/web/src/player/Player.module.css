@@ -174,3 +174,18 @@
   text-decoration: underline 2px var(--color-primary-strong);
   text-underline-offset: 3px;
 }
+
+.controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.slider {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.error {
+  font-size: var(--font-size-small);
+  color: var(--color-danger);
+}
