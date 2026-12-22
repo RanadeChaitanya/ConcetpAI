@@ -5,7 +5,13 @@ from collections.abc import Callable
 import pytest
 from contracts.models.audio import TtsRequest, TtsResult
 from orchestrator.calls import GPU, JOBS, LARGE_LLM, MAKER, SANDBOX, SMALL_LLM, SchemaError
-from orchestrator.clients.base import ModelReply, ModelRequest, NotConfigured, TransientError
+from orchestrator.clients.base import (
+    ModelReply,
+    ModelRequest,
+    NotConfigured,
+    RateLimited,
+    TransientError,
+)
 from orchestrator.clients.real import real_clients
 from orchestrator.context import Context
 from orchestrator.records import digest
@@ -154,3 +160,24 @@ def test_real_clients_refuse_to_pretend(orchestra: Build) -> None:
 
 def test_schema_error_carries_the_hash_but_no_text() -> None:
     assert str(SchemaError("r2", digest("secret"))) == "r2: invalid output"
+
+
+def limited_once() -> Callable[[ModelRequest], ModelReply | None]:
+    calls: list[str] = []
+
+    def answer(request: ModelRequest) -> ModelReply | None:
+        calls.append(request.job)
+        if len(calls) == 1:
+            raise RateLimited(45)
+        return None
+
+    return answer
+
+
+def test_a_rate_limited_run_pauses_and_resumes_from_its_checkpoint(orchestra: Build) -> None:
+    run = orchestra("", {"r2": limited_once()})
+    assert run.start().status == "completed"
+    assert run.slept == [45]
+    # Resumed after the last finished node: the story is not written again.
+    assert len(run.jobs("storyteller")) == 1
+    assert len(run.jobs("r2")) == 2

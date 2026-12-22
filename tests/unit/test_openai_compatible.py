@@ -8,13 +8,16 @@ import pytest
 from app.settings import Settings
 from contracts.models.reviewer import ComparatorVerdict
 from orchestrator.calls import JOBS, answer_schema
-from orchestrator.clients.base import ModelRequest, NotConfigured, TransientError
+from orchestrator.clients.base import ModelRequest, NotConfigured, RateLimited, TransientError
 from orchestrator.clients.openai_compatible import (
     Endpoint,
     OpenAICompatibleClient,
+    backoff_s,
     endpoints,
+    retry_after_s,
     role_of,
 )
+from orchestrator.state import RunFailed
 
 from tests.conftest import ENV_EXAMPLE
 from tests.llm_server import Server, serve
@@ -143,3 +146,70 @@ def test_stand_in_roles_are_read_from_the_environment(monkeypatch: pytest.Monkey
 def test_pinned_models_are_used_outside_stand_in_mode() -> None:
     settings = Settings(_env_file=ENV_EXAMPLE)
     assert settings.model_for("model_review_id") == settings.model_review_id
+
+
+def limited(status: int = 429, **headers: str) -> tuple[int, dict[str, Any], dict[str, str]]:
+    return (status, {"content": "busy"}, headers)
+
+
+def slept_client(server: Server, slept: list[float], **options: Any) -> OpenAICompatibleClient:
+    return OpenAICompatibleClient(
+        {"small": endpoint(server)}, sleep=slept.append, jitter=lambda: 0.5, **options
+    )
+
+
+def test_backoff_doubles_from_2_s_with_jitter_up_to_60_s() -> None:
+    assert [backoff_s(retry, 1.0) for retry in range(7)] == [2, 4, 8, 16, 32, 60, 60]
+    assert [backoff_s(retry, 0.0) for retry in range(3)] == [1, 2, 4]
+
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_rate_limits_back_off_and_then_succeed(server: Server, status: int) -> None:
+    server.queue = [limited(status), limited(status)]
+    slept: list[float] = []
+    reply = slept_client(server, slept).call(request())
+    assert reply.text == '{"ok": true}'
+    assert slept == [1.5, 3.0]
+    assert len(server.bodies) == 3
+
+
+def test_retry_after_is_honoured(server: Server) -> None:
+    server.queue = [limited(**{"Retry-After": "7"})]
+    slept: list[float] = []
+    slept_client(server, slept).call(request())
+    assert slept == [7.0]
+
+
+def test_retry_after_may_be_a_date() -> None:
+    assert retry_after_s("Wed, 21 Oct 2015 07:28:00 GMT") == 0.0
+    assert retry_after_s("12") == 12.0
+    assert retry_after_s("soon") is None
+    assert retry_after_s(None) is None
+
+
+def test_after_6_retries_the_run_pauses_instead_of_failing(server: Server) -> None:
+    server.queue = [limited() for _ in range(7)]
+    slept: list[float] = []
+    with pytest.raises(RateLimited) as error:
+        slept_client(server, slept).call(request())
+    assert error.value.wait_s == 60
+    assert len(slept) == 6 and len(server.bodies) == 7
+
+
+def test_a_long_retry_after_pauses_the_run_at_once(server: Server) -> None:
+    server.queue = [limited(**{"Retry-After": "600"})]
+    slept: list[float] = []
+    with pytest.raises(RateLimited) as error:
+        slept_client(server, slept).call(request())
+    assert (error.value.wait_s, slept) == (600, [])
+
+
+def test_the_call_cap_counts_retries_and_stops_the_run(server: Server) -> None:
+    server.queue = [limited()]
+    client = slept_client(server, [], max_calls=3)
+    client.call(request())  # two requests
+    client.call(request(run_id="other"))  # another run has its own count
+    client.call(request())
+    with pytest.raises(RunFailed, match="call_cap_reached"):
+        client.call(request())
+    assert len(server.bodies) == 4

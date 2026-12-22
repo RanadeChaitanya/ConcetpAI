@@ -12,6 +12,14 @@ class NotConfigured(Exception):
     pass
 
 
+class RateLimited(Exception):
+    """The provider still refuses after the client's retries. The run pauses, then resumes."""
+
+    def __init__(self, wait_s: float) -> None:
+        super().__init__(f"rate limited, wait {wait_s:.0f} s")
+        self.wait_s = wait_s
+
+
 @dataclass(frozen=True)
 class ModelRequest:
     run_id: str

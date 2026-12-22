@@ -1,5 +1,6 @@
 """Moves one run forward: start it, resume it after a wait or a crash, and end it."""
 
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -21,7 +22,7 @@ from psycopg.rows import dict_row
 from sqlalchemy import Engine, exists, func, make_url, or_, select, text, update
 from sqlalchemy.orm import Session
 
-from orchestrator.clients.base import Clients, NotConfigured, TransientError
+from orchestrator.clients.base import Clients, NotConfigured, RateLimited, TransientError
 from orchestrator.context import Context
 from orchestrator.graph import build_graph, initial_state, serializer
 from orchestrator.guards.isolation import IsolationViolation
@@ -86,7 +87,7 @@ class Runner:
             try:
                 if run.status == "awaiting_answers":
                     records.apply_timeout(timedelta(minutes=self.settings.answer_timeout_min))
-                self.advance(run_id, run.learner_id, ConceptRequest(**run.request_json))
+                self.advance_with_pauses(run_id, run.learner_id, ConceptRequest(**run.request_json))
             except RunCancelled:
                 log.info("run_cancelled", run_id=run_id)
             except RunFailed as error:
@@ -103,11 +104,26 @@ class Runner:
                 log.error("run_crashed", run_id=run_id, error=type(error).__name__, trace=trace)
                 self.fail(records, run_id, "internal")
 
-    def advance(self, run_id: str, learner_id: UUID | None, request: ConceptRequest) -> None:
+    def advance_with_pauses(
+        self, run_id: str, learner_id: UUID | None, request: ConceptRequest
+    ) -> None:
+        """A rate-limited provider pauses the run. It resumes after its last finished node."""
+        clients = self.clients(request)  # one set per run, so the client's call cap holds
+        for pause in range(self.settings.rate_limit_max_pauses + 1):
+            try:
+                self.advance(run_id, learner_id, request, clients)
+                return
+            except RateLimited as error:
+                if pause == self.settings.rate_limit_max_pauses:
+                    raise TransientError("still rate limited") from error
+                log.warning("run_paused", run_id=run_id, wait_s=error.wait_s, pause=pause + 1)
+                (self.sleep or time.sleep)(error.wait_s)
+
+    def advance(
+        self, run_id: str, learner_id: UUID | None, request: ConceptRequest, clients: Clients
+    ) -> None:
         options = {"sleep": self.sleep} if self.sleep else {}
-        context = Context.build(
-            run_id, self.settings, self.engine, self.store, self.clients(request), **options
-        )
+        context = Context.build(run_id, self.settings, self.engine, self.store, clients, **options)
         config: RunnableConfig = {
             "configurable": {"thread_id": run_id},
             "recursion_limit": MAX_STEPS,

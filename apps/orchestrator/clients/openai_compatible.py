@@ -1,7 +1,12 @@
 """One chat client for any OpenAI-compatible provider. Each role has its own endpoint and key."""
 
 import os
+import random
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from time import perf_counter
 from typing import Any
 
@@ -14,16 +19,43 @@ from orchestrator.clients.base import (
     ModelReply,
     ModelRequest,
     NotConfigured,
+    RateLimited,
     ToolCall,
     TransientError,
 )
 from orchestrator.clients.fixtures import fixture_clients
 from orchestrator.clients.llm import arguments, messages, output_rules
 from orchestrator.clients.mermaid import MermaidClient
+from orchestrator.state import RunFailed
 from orchestrator.store import ObjectStore
 
 # The workers that have no real build yet. A stand-in run says so in its report.
 FIXTURE_WORKERS = ("tts", "align", "image", "sandbox", "search")
+
+BACKOFF_START_S = 2.0
+BACKOFF_CAP_S = 60.0
+MAX_RETRIES = 6
+RATE_LIMITED = (429, 503)
+
+
+def backoff_s(retry: int, jitter: float) -> float:
+    """Doubles from 2 s up to 60 s. Half is random, so parallel calls spread out."""
+    base = min(BACKOFF_CAP_S, BACKOFF_START_S * 2**retry)
+    return base / 2 + jitter * base / 2
+
+
+def retry_after_s(value: str | None) -> float | None:
+    """Seconds from a Retry-After header, which holds seconds or an HTTP date."""
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        pass
+    try:
+        return max(0.0, (parsedate_to_datetime(value) - datetime.now(UTC)).total_seconds())
+    except (TypeError, ValueError):
+        return None
 
 
 @dataclass(frozen=True)
@@ -45,9 +77,8 @@ def endpoints(settings: Settings) -> dict[str, Endpoint]:
 def standin_clients(settings: Settings, store: ObjectStore, concept: str) -> Clients:
     """Real chat calls and the local Mermaid parser. The other workers replay fixtures."""
     workers = fixture_clients(store, concept)
-    return replace(
-        workers, llm=OpenAICompatibleClient(endpoints(settings)), mermaid=MermaidClient()
-    )
+    llm = OpenAICompatibleClient(endpoints(settings), settings.max_calls_per_run)
+    return replace(workers, llm=llm, mermaid=MermaidClient())
 
 
 def role_of(job: str) -> str:
@@ -56,8 +87,19 @@ def role_of(job: str) -> str:
 
 
 class OpenAICompatibleClient:
-    def __init__(self, endpoints: dict[str, Endpoint]) -> None:
+    def __init__(
+        self,
+        endpoints: dict[str, Endpoint],
+        max_calls: int = 200,
+        sleep: Callable[[float], None] = time.sleep,
+        jitter: Callable[[], float] = random.random,
+    ) -> None:
         self.endpoints = endpoints
+        self.max_calls = max_calls
+        self.sleep = sleep
+        self.jitter = jitter
+        # shortcut: counted in memory, so a worker that restarts a run counts again from zero
+        self.calls: dict[str, int] = {}
 
     def call(self, request: ModelRequest) -> ModelReply:
         endpoint = self.endpoints.get(role_of(request.job))
@@ -74,9 +116,29 @@ class OpenAICompatibleClient:
             "max_tokens": request.max_tokens,
             **output_rules(request),
         }
-        started = perf_counter()
+        for retry in range(MAX_RETRIES + 1):
+            started = perf_counter()
+            response = self.post(request, endpoint, body, key)
+            if response.status_code not in RATE_LIMITED:
+                return self.reply(response, endpoint, started)
+            wait = retry_after_s(response.headers.get("Retry-After"))
+            if wait is not None and wait > BACKOFF_CAP_S:
+                raise RateLimited(wait)  # longer than a retry should block: pause the run
+            if retry == MAX_RETRIES:
+                raise RateLimited(BACKOFF_CAP_S if wait is None else wait)
+            self.sleep(backoff_s(retry, self.jitter()) if wait is None else wait)
+        raise AssertionError("unreachable")
+
+    def post(
+        self, request: ModelRequest, endpoint: Endpoint, body: dict[str, Any], key: str
+    ) -> httpx.Response:
+        """One HTTP request. Each one counts against the run's call cap, retries included."""
+        sent = self.calls.get(request.run_id, 0)
+        if sent >= self.max_calls:
+            raise RunFailed("call_cap_reached")
+        self.calls[request.run_id] = sent + 1
         try:
-            response = httpx.post(
+            return httpx.post(
                 f"{endpoint.base_url.rstrip('/')}/chat/completions",
                 json=body,
                 headers={"Authorization": f"Bearer {key}"},
@@ -84,11 +146,10 @@ class OpenAICompatibleClient:
             )
         except httpx.TransportError as error:
             raise TransientError(type(error).__name__) from error
-        return self.reply(response, endpoint, started)
 
     @staticmethod
     def reply(response: httpx.Response, endpoint: Endpoint, started: float) -> ModelReply:
-        if response.status_code == 429 or response.status_code >= 500:
+        if response.status_code >= 500:
             raise TransientError(str(response.status_code))
         if response.status_code in (401, 403, 404):
             # The provider refused the key or does not know the model: retrying cannot help.
