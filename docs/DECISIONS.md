@@ -320,6 +320,28 @@ Where the code deviates from, or adds to, the build specification.
 - Still open: a real run, the measured cost values, and the model part of the input guard, for which
   Section 20.1 lists no prompt. See `docs/PLAN.md`.
 
+## Parallel tracks on the integration branch
+
+- Date: 2026-12-22
+- **Integration branch.** `integration` starts from `phase-4`, so it contains the Phase 4 scaffolding
+  (prompt files, model client, serving scripts), which is not merged to `main`. Merging to `main` is
+  the owner's decision.
+- **Owner decision: parallel tracks.** Tracks B (sandbox), C (audio and sync), D (frontend), E (terms)
+  and F (visuals) may proceed with fixtures only, before Phase 4 meets its criteria.
+- **Owner decision: Phase 7 split.** The deterministic sandbox parts are built now. The Simulation Maker
+  and R4 with real models come later.
+- **Out of scope:** track A (real model serving) and track G (the reviewer loop with real models).
+  Hosting and the Mistral Large license are undecided.
+- **Phase order.** The order in Section 21 stays. The reordering proposed in `docs/PLAN.md` is not
+  approved.
+- **Contracts.** No track edits `packages/contracts`. A track that needs a contract change writes the
+  request to `docs/decisions/<track>.md` and stops that part.
+- **Test isolation.** Each track runs its tests with its own `TEST_SLOT`, which gives it its own
+  database `test_*_<slot>`, Redis database `15 - slot` and bucket `test-<slot>`: B 5, E 6, F 7, C 8,
+  D 9. A track runs pytest in one process, because the slot replaces the per-process number.
+- Each track records its own decisions in `docs/decisions/<track>.md`. They are linked here when the
+  track merges.
+
 ## How tests are counted
 
 - Date: 2026-12-21
